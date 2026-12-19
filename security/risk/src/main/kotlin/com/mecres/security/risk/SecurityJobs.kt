@@ -28,7 +28,7 @@ class SecurityJobs(
     private val bootCount: () -> Int?,
     private val findings: FindingStore,
     private val remind: (Finding) -> Unit,
-    private val prefs: () -> AlertPrefs,
+    private val prefs: suspend () -> AlertPrefs,
     private val clock: () -> ZonedDateTime,
 ) {
     /** The watch state (sequence, boot count, last full scan) is read and written by several jobs. */

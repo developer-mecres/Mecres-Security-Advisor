@@ -111,7 +111,8 @@ fun stringByKey(key: String, vararg args: Any): String {
 fun IdentityScreen(vm: IdentityViewModel, data: IdentityData, simIso: String?, onPasswordSafety: () -> Unit, onLeak: () -> Unit) {
     val c = MecresTheme.colors
     val start = data.countries.firstOrNull() ?: simIso ?: "IN"
-    var iso by rememberSaveable { mutableStateOf(start) }
+    // Keyed on start: the saved countries arrive after the first frame.
+    var iso by rememberSaveable(start) { mutableStateOf(start) }
     var picker by rememberSaveable { mutableStateOf(false) }
     val list = remember(iso, data) { IdentityPresenter.items(vm.catalogue, iso, data.done, data.passwordManagerFound) }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(10.dp)) {

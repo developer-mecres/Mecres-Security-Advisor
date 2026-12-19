@@ -13,7 +13,7 @@ import java.time.ZonedDateTime
  */
 class AlertPipeline(
     private val ranker: AlertRanker,
-    private val prefs: () -> AlertPrefs,
+    private val prefs: suspend () -> AlertPrefs,
     private val phone: () -> PhoneState,
     private val log: AlertLog,
     private val held: HeldStore,

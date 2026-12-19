@@ -3,6 +3,7 @@ package com.mecres.security.feature.apps
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -125,13 +126,18 @@ fun AppsScreen(data: AppsData, onOpen: (String) -> Unit, onSensors: () -> Unit) 
     val c = MecresTheme.colors
     var filter by rememberSaveable { mutableIntStateOf(0) }
     val rows = remember(data, filter) { AppsPresenter.list(data.apps, data.findings, AppFilter.entries[filter]) }
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.apps_body), color = c.sub)
-        ChoiceChips(
+    // Lazy: a phone can have 300+ apps.
+    androidx.compose.foundation.lazy.LazyColumn(
+        Modifier.fillMaxWidth(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(MecresTheme.sizes.pad),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item { Text(stringResource(R.string.apps_body), color = c.sub) }
+        item { ChoiceChips(
             listOf(stringResource(R.string.apps_chip_all), stringResource(R.string.apps_chip_sms), stringResource(R.string.apps_chip_notif), stringResource(R.string.apps_chip_acc)),
             filter, { filter = it },
-        )
-        rows.forEach { row ->
+        ) }
+        items(rows, key = { it.pkg }) { row ->
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 64.dp).background(c.card, RoundedCornerShape(18.dp))
                     .clickable(role = Role.Button) { onOpen(row.pkg) }.padding(12.dp),
@@ -156,7 +162,7 @@ fun AppsScreen(data: AppsData, onOpen: (String) -> Unit, onSensors: () -> Unit) 
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.sub, modifier = Modifier.align(Alignment.CenterVertically))
             }
         }
-        MecresCard { NavRow(stringResource(R.string.apps_sensors), stringResource(R.string.apps_sensors_sub), onSensors, icon = Icons.Filled.Mic) }
+        item { MecresCard { NavRow(stringResource(R.string.apps_sensors), stringResource(R.string.apps_sensors_sub), onSensors, icon = Icons.Filled.Mic) } }
     }
 }
 

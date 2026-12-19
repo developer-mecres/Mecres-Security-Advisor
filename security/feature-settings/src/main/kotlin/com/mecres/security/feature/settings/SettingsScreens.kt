@@ -260,9 +260,9 @@ fun TimeDialog(title: String, minute: Int, is24h: Boolean, onDismiss: () -> Unit
 
 /** Countries (prototype "countries"), shared by Settings and onboarding. */
 @Composable
-fun CountriesScreen(catalogue: IdentityCatalogue, initial: List<String>, simIso: String?, onSave: (List<String>) -> Unit) {
+fun CountriesScreen(catalogue: IdentityCatalogue, initial: List<String>, simIso: String?, buttonLabel: String? = null, onSave: (List<String>) -> Unit) {
     val locale = appLocale()
-    var sel by rememberSaveable { mutableStateOf(initial) }
+    var sel by rememberSaveable(initial) { mutableStateOf(initial) }
     var warn by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val items = catalogue.countries.map {
@@ -279,7 +279,7 @@ fun CountriesScreen(catalogue: IdentityCatalogue, initial: List<String>, simIso:
                 sel = t.selection.picked
             },
         )
-        PrimaryButton(stringResource(R.string.common_save), { onSave(sel) }, Modifier.fillMaxWidth(), enabled = sel.isNotEmpty())
+        PrimaryButton(buttonLabel ?: stringResource(R.string.common_save), { onSave(sel) }, Modifier.fillMaxWidth(), enabled = sel.isNotEmpty())
     }
 }
 

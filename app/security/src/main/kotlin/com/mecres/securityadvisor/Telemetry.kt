@@ -26,6 +26,11 @@ class SentrySink(private val context: Context, private val dsn: String) : Teleme
         o.isAttachScreenshot = false
         o.isAttachViewHierarchy = false
         o.isEnableUserInteractionBreadcrumbs = false
+        o.isEnableActivityLifecycleBreadcrumbs = false
+        o.isEnableAppComponentBreadcrumbs = false
+        o.isEnableSystemEventBreadcrumbs = false
+        o.isEnableNetworkEventBreadcrumbs = false
+        o.isEnableAutoSessionTracking = false
         o.release = BuildConfig.VERSION_NAME
         o.beforeSend = SentryOptions.BeforeSendCallback { event, _ -> event.apply { user = null; serverName = null } }
     }

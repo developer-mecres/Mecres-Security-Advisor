@@ -220,7 +220,7 @@ private fun TopBar(
 ) {
     val ctx = LocalContext.current
     val settingsVm: SettingsViewModel = hiltViewModel()
-    val home: com.mecres.security.feature.home.HomeViewModel = hiltViewModel()
+    val home: com.mecres.security.feature.home.HomeViewModel = activityViewModel()
     var menu by remember { mutableStateOf(false) }
     TopAppBar(
         title = { Text(title, maxLines = 1) },

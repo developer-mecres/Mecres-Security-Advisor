@@ -55,6 +55,11 @@ import com.mecres.security.resources.R
 import com.mecres.security.risk.FixActions
 import java.time.Year
 
+/** One instance per activity (the top bar's Check now and Home share it). */
+@Composable
+inline fun <reified VM : androidx.lifecycle.ViewModel> activityViewModel(): VM =
+    hiltViewModel(androidx.activity.compose.LocalActivity.current as androidx.activity.ComponentActivity)
+
 @Composable
 fun simCountry(): String? {
     val ctx = LocalContext.current
@@ -67,7 +72,7 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
     val sim = simCountry()
     NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.fillMaxSize()) {
         composable(Routes.HOME) {
-            val vm: HomeViewModel = hiltViewModel()
+            val vm: HomeViewModel = activityViewModel()
             val identity: IdentityViewModel = hiltViewModel()
             val state by vm.state.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) {
@@ -162,7 +167,7 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
         composable(Routes.PERMISSIONS) {
             val vm: SettingsViewModel = hiltViewModel()
             PermissionsStep(settings.xiaomiAutostartConfirmed, settings.xiaomiShortcutsConfirmed,
-                { on -> vm.update { it.copy(xiaomiAutostartConfirmed = on) } }, { on -> vm.update { it.copy(xiaomiShortcutsConfirmed = on) } }) { nav.popBackStack() }
+                { on -> vm.update { it.copy(xiaomiAutostartConfirmed = on) } }, { on -> vm.update { it.copy(xiaomiShortcutsConfirmed = on) } }, fromSettings = true) { nav.popBackStack() }
         }
         composable(Routes.PRIVACY) { PrivacyPromiseScreen { nav.navigate(Routes.POLICY) } }
         composable(Routes.POLICY) {
@@ -186,7 +191,7 @@ fun OnboardingHost() {
     NavHost(nav, startDestination = Routes.ONBOARDING) {
         composable(Routes.ONBOARDING) {
             val vm: SettingsViewModel = hiltViewModel()
-            val home: HomeViewModel = hiltViewModel()
+            val home: HomeViewModel = activityViewModel()
             val s by vm.settings.collectAsStateWithLifecycle()
             val initial = remember(s.countries) {
                 s.countries.ifEmpty {

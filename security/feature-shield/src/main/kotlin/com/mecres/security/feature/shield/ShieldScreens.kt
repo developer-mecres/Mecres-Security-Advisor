@@ -83,7 +83,7 @@ fun hasScreeningRole(context: Context): Boolean =
 fun ScamShieldScreen(vm: ScamShieldViewModel, ui: ScamUi?, warnCalls: Boolean, sharedText: String?) {
     val context = LocalContext.current
     val c = MecresTheme.colors
-    var text by rememberSaveable { mutableStateOf(sharedText.orEmpty()) }
+    var text by rememberSaveable(sharedText) { mutableStateOf(sharedText.orEmpty()) }
     var roleHeld by rememberSaveable { mutableStateOf(hasScreeningRole(context)) }
     val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         roleHeld = hasScreeningRole(context)

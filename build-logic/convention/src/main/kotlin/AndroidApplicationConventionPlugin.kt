@@ -21,7 +21,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         pluginManager.apply("com.android.application")
         val propsFile = rootProject.file("version.properties")
         val today = LocalDate.now(ZoneOffset.UTC)
-        val version = MecresVersion.fromProperties(
+        val appVersion = MecresVersion.fromProperties(
             MecresVersion.readProperties(propsFile),
             today,
         )
@@ -32,8 +32,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             defaultConfig {
                 minSdk = MecresBuild.MIN_SDK
                 targetSdk = MecresBuild.TARGET_SDK
-                versionCode = version.code
-                versionName = version.name
+                versionCode = appVersion.code
+                versionName = appVersion.name
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
             }
             compileOptions {

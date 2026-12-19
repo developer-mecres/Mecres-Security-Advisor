@@ -33,7 +33,7 @@ object LanguageRows {
     const val FOLLOW = "follow"
 
     fun build(selected: String, appLocale: Locale): List<LanguageRow> =
-        listOf(LanguageRow(FOLLOW, "", "", selected == FOLLOW)) + AppLocales.all.map {
+        listOf(LanguageRow(FOLLOW, "", "", selected == FOLLOW || AppLocales.byTag(selected) == null)) + AppLocales.all.map {
             LanguageRow(it.tag, it.nativeName, Locale.forLanguageTag(it.tag).getDisplayName(appLocale).ifEmpty { it.englishName }, it.tag == selected)
         }
 
@@ -69,13 +69,15 @@ object SupportEmail {
 object Feedback {
     const val MAX_CHARS = 2000
     private val moods = listOf("good", "okay", "bad")
+    private val scrubber = com.mecres.core.telemetry.PiiScrubber()
 
     fun canSend(mood: Int, text: String) = mood in moods.indices || text.isNotBlank()
 
     fun request(mood: Int, text: String, version: String) = FeedbackRequest(
         app = "security_advisor",
         category = "feedback",
-        text = text.trim().take(MAX_CHARS),
+        // The privacy promise says no email, phone number or app list leaves the phone, even typed into feedback.
+        text = scrubber.scrub(text.trim()).take(MAX_CHARS),
         version = version,
         mood = moods.getOrNull(mood),
     )

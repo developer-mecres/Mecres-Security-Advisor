@@ -91,7 +91,7 @@ fun OnboardingScreen(
         Step.Countries -> Column(Modifier.fillMaxSize().padding(top = 16.dp)) {
             Text(stringResource(R.string.onb_where), Modifier.padding(horizontal = MecresTheme.sizes.pad), style = MaterialTheme.typography.headlineSmall)
             Box(Modifier.weight(1f)) {
-                CountriesScreen(catalogue, countries, simIso) { picked -> countries = picked; step = 2 }
+                CountriesScreen(catalogue, countries, simIso, stringResource(R.string.common_continue)) { picked -> countries = picked; step = 2 }
             }
             Dots(1)
         }
@@ -186,7 +186,14 @@ fun readPermStatus(context: Context, autostart: Boolean, shortcuts: Boolean): Pe
 
 /** Permissions (prototype "perms"): Needed vs Optional; Allow turns green Done; Xiaomi rows are confirmed by the user. */
 @Composable
-fun PermissionsStep(autostart: Boolean, shortcuts: Boolean, onAutostart: (Boolean) -> Unit, onShortcuts: (Boolean) -> Unit, onStart: () -> Unit) {
+fun PermissionsStep(
+    autostart: Boolean,
+    shortcuts: Boolean,
+    onAutostart: (Boolean) -> Unit,
+    onShortcuts: (Boolean) -> Unit,
+    fromSettings: Boolean = false,
+    onStart: () -> Unit,
+) {
     val ctx = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     var opened by rememberSaveable { mutableStateOf(setOf<PermId>()) }
@@ -234,7 +241,7 @@ fun PermissionsStep(autostart: Boolean, shortcuts: Boolean, onAutostart: (Boolea
                 Rows(rows.xiaomi)
             }
         }
-        PrimaryButton(stringResource(R.string.onb_start), onStart, Modifier.fillMaxWidth())
+        PrimaryButton(stringResource(if (fromSettings) R.string.common_done else R.string.onb_start), onStart, Modifier.fillMaxWidth())
     }
     confirming?.let { id ->
         SelfConfirmDialog(id, onYes = { if (id == PermId.AUTOSTART) onAutostart(true) else onShortcuts(true); confirming = null },

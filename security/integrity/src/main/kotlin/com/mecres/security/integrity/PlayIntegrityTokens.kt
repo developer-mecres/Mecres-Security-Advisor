@@ -1,6 +1,7 @@
 package com.mecres.security.integrity
 
 import android.content.Context
+import kotlinx.coroutines.sync.withLock
 import com.google.android.play.core.integrity.IntegrityManagerFactory
 import com.google.android.play.core.integrity.StandardIntegrityManager
 import com.mecres.security.data.IntegrityStore
@@ -14,10 +15,11 @@ import kotlin.coroutines.resumeWithException
  * environment details (playProtectVerdict) are enabled in Play Console, and the daily quota.
  */
 class PlayIntegrityTokens(private val context: Context, private val cloudProjectNumber: Long) : IntegrityTokens {
-    private var provider: StandardIntegrityManager.StandardIntegrityTokenProvider? = null
+    private val providerLock = kotlinx.coroutines.sync.Mutex()
+    @Volatile private var provider: StandardIntegrityManager.StandardIntegrityTokenProvider? = null
 
     override suspend fun token(requestHash: String): String {
-        val p = provider ?: prepare().also { provider = it }
+        val p = providerLock.withLock { provider ?: prepare().also { provider = it } }
         return suspendCancellableCoroutine { cont ->
             p.request(StandardIntegrityManager.StandardIntegrityTokenRequest.builder().setRequestHash(requestHash).build())
                 .addOnSuccessListener { cont.resume(it.token()) }

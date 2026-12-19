@@ -12,6 +12,11 @@ class TimeTextTest {
         assertThat(TimeText.format(0, false, Locale.US)).isEqualTo("12:00 AM")
     }
 
+    @Test fun `last minute of the day`() {
+        assertThat(TimeText.format(1439, false, Locale.US)).isEqualTo("11:59 PM")
+        assertThat(TimeText.format(1439, true, Locale.UK)).isEqualTo("23:59")
+    }
+
     @Test fun `24 hour clock`() {
         assertThat(TimeText.format(22 * 60, is24h = true, Locale.UK)).isEqualTo("22:00")
         assertThat(TimeText.format(7 * 60 + 5, true, Locale.UK)).isEqualTo("07:05")
@@ -45,6 +50,11 @@ class LanguageRowsTest {
         assertThat(hi.nativeName).isEqualTo("हिन्दी")
         assertThat(hi.localName.lowercase()).isEqualTo("hindi")
         assertThat(hi.selected).isTrue()
+    }
+
+    @Test fun `an unknown saved language falls back to Follow phone`() {
+        val rows = LanguageRows.build("xx", Locale.ENGLISH)
+        assertThat(rows.single { it.selected }.tag).isEqualTo("follow")
     }
 
     @Test fun `app locale list for AppCompat`() {
@@ -81,6 +91,14 @@ class FeedbackTest {
         assertThat(r.text).isEqualTo("more countries please")
         assertThat(Feedback.request(2, "x".repeat(5000), "v").text).hasLength(Feedback.MAX_CHARS)
         assertThat(Feedback.request(-1, "hi", "v").mood).isNull()
+    }
+
+    @Test fun `email, phone number and app names typed into feedback are taken out`() {
+        val r = Feedback.request(1, "Mail me at a@b.com or call +91 98765 43210, com.quickloan.pro is flagged", "v")
+        assertThat(r.text).doesNotContain("a@b.com")
+        assertThat(r.text).doesNotContain("98765")
+        assertThat(r.text).doesNotContain("com.quickloan.pro")
+        assertThat(r.text).contains("is flagged")
     }
 
     @Test fun `empty feedback can't be sent`() {

@@ -53,16 +53,11 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import java.time.Instant
 import java.time.ZonedDateTime
 import javax.inject.Named
 import javax.inject.Singleton
-import com.mecres.security.data.AppSettings
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -70,11 +65,6 @@ object AppModule {
     @Provides @Singleton fun appScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     @Provides @Named("versionName") fun versionName(): String = BuildConfig.VERSION_NAME
-
-    /** Settings as a hot value for the synchronous callers (alert prefs, call screening). */
-    @Provides @Singleton
-    fun liveSettings(repo: SettingsRepository, scope: CoroutineScope): StateFlow<AppSettings> =
-        repo.settings.stateIn(scope, SharingStarted.Eagerly, runBlocking { repo.current() })
 
     /**
      * Remote config needs the Worker's /config/security route and the signing public key, which
@@ -126,11 +116,11 @@ object AppModule {
 
     @Provides @Singleton
     fun pipeline(
-        live: StateFlow<AppSettings>, phone: AndroidPhoneState, log: RoomAlertLog, held: SettingsHeldStore,
+        phone: AndroidPhoneState, log: RoomAlertLog, held: SettingsHeldStore,
         alerts: AndroidAlertPresenter, scheduler: WorkScheduler, settings: SettingsRepository, scope: CoroutineScope,
     ) = AlertPipeline(
         ranker = AlertRanker(),
-        prefs = { live.value.alertPrefs() },
+        prefs = { settings.current().alertPrefs() },
         phone = { phone.read() },
         log = log,
         held = held,
@@ -167,7 +157,7 @@ object AppModule {
     @Provides @Singleton
     fun jobs(
         coordinator: ScanCoordinator, settings: SettingsRepository, changes: PackageChanges, findings: RoomFindingStore,
-        alerts: AndroidAlertPresenter, live: StateFlow<AppSettings>,
+        alerts: AndroidAlertPresenter,
     ) = SecurityJobs(
         scans = coordinator,
         watch = SettingsWatchStore(settings),
@@ -176,7 +166,7 @@ object AppModule {
         bootCount = { changes.bootCount() },
         findings = findings,
         remind = { alerts.sideloadReminder(it) },
-        prefs = { live.value.alertPrefs() },
+        prefs = { settings.current().alertPrefs() },
         clock = { ZonedDateTime.now() },
     )
 

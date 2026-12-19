@@ -29,6 +29,8 @@ class PackageChanges(private val context: Context) {
 class LivePackageReceiver(private val onChanged: (String) -> Unit) : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pkg = intent.data?.schemeSpecificPart ?: return
+        // An update sends REMOVED and ADDED with EXTRA_REPLACING, then REPLACED: scan once, on REPLACED.
+        if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false) && intent.action != Intent.ACTION_PACKAGE_REPLACED) return
         onChanged(pkg)
     }
 
