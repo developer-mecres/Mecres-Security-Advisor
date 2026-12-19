@@ -47,7 +47,7 @@ class PostHogSink(private val context: Context, private val key: String) : Telem
 
     override fun start() {
         if (started) { PostHog.optIn(); return }
-        val c = PostHogAndroidConfig(apiKey = key, host = BuildConfig.POSTHOG_HOST).apply {
+        val c = PostHogAndroidConfig(projectToken = key, host = BuildConfig.POSTHOG_HOST).apply {
             captureApplicationLifecycleEvents = false
             captureDeepLinks = false
             captureScreenViews = false
