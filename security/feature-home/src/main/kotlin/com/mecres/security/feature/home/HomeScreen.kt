@@ -116,7 +116,7 @@ private fun ScoreRing(score: Int, progress: Float) {
                 Text(score.toString(), style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.home_score_of), style = MaterialTheme.typography.titleMedium, color = c.sub)
             }
-            SelfHealingText(stringResource(R.string.home_score), "home_score", style = MaterialTheme.typography.labelLarge, color = c.sub)
+            SelfHealingText(stringResource(R.string.home_score), "home_score", style = MaterialTheme.typography.labelLarge, color = c.sub, componentMaxLines = 2)
         }
     }
 }

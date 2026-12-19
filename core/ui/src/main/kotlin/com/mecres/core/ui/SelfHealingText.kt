@@ -1,7 +1,10 @@
 package com.mecres.core.ui
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -79,7 +82,12 @@ fun SelfHealingText(
         state = tooltip,
         enableUserInput = gaveUp,
     ) {
-        Box(modifier = if (gaveUp) modifier.combinedClickable(onClick = {}, onLongClick = { scope.launch { tooltip.show() } }) else modifier) {
+        // Long press shows the full text. Not a click target (it does nothing on tap), so screen
+        // readers get a "long press" action instead of an empty button.
+        val longPress = if (!gaveUp) modifier else modifier
+            .pointerInput(text) { detectTapGestures(onLongPress = { scope.launch { tooltip.show() } }) }
+            .semantics { onLongClick { scope.launch { tooltip.show() }; true } }
+        Box(modifier = longPress) {
             Text(
                 text = shown,
                 style = style.copy(fontSize = size),

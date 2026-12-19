@@ -355,13 +355,8 @@ fun PrivacyPolicyScreen(sharing: Boolean, onSharing: (Boolean) -> Unit) {
                 Numbered("1", stringResource(R.string.pp_features_used), stringResource(R.string.pp_sa_usage_note))
                 Numbered("2", stringResource(R.string.pp_crashes), stringResource(R.string.pp_sa_crash_note))
                 Text(stringResource(R.string.pp_sa_only_improve))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.set_share_data), style = MaterialTheme.typography.titleSmall)
-                        Text(stringResource(R.string.pp_sa_default_on), color = c.sub, style = MaterialTheme.typography.bodySmall)
-                    }
-                    Switch(sharing, onSharing)
-                }
+                // Whole row toggles (48dp target), not just the 32dp switch.
+                SwitchRow(stringResource(R.string.set_share_data), stringResource(R.string.pp_sa_default_on), sharing, onSharing)
                 Numbered("3", stringResource(R.string.pp_sa_pp), stringResource(R.string.pp_sa_pp_body))
             }
             MecresCard {
