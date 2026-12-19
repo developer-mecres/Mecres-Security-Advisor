@@ -5,6 +5,7 @@ import com.mecres.security.model.Finding
 import com.mecres.security.model.FindingState
 import com.mecres.security.model.FindingType
 import com.mecres.security.model.Severity
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.time.ZoneId
@@ -100,5 +101,43 @@ class AlertPipelineTest {
         val r = Recorder()
         pipeline(r, noon).opened(listOf(f(1, Severity.P1)), firstScan = true)
         assertThat(r.shown).isEmpty()
+    }
+
+    private class SlowHeldStore : HeldStore {
+        private var saved = ""
+        override suspend fun load(): HeldSummary { val v = saved; kotlinx.coroutines.delay(20); return HeldSummary.restore(v) }
+        override suspend fun save(summary: HeldSummary) { kotlinx.coroutines.delay(20); saved = summary.save() }
+    }
+
+    @Test fun `two scans at night holding alerts at the same time lose neither`() = runTest {
+        val r = Recorder()
+        val held = SlowHeldStore()
+        val p = AlertPipeline(AlertRanker(), { AlertPrefs() }, { PhoneState(true, false, true) }, InMemoryAlertLog(), held, r, r, { night })
+        kotlinx.coroutines.coroutineScope {
+            launch { p.opened(listOf(f(1, Severity.P2)), false) }
+            launch { p.opened(listOf(f(2, Severity.P2, FindingType.USB_DEBUGGING)), false) }
+        }
+        p.releaseHeld()
+        assertThat(r.summaries).containsExactly(2)
+    }
+
+    @Test fun `a finding fixed while the summary is released is not counted twice`() = runTest {
+        val r = Recorder()
+        val held = SlowHeldStore()
+        val p = AlertPipeline(AlertRanker(), { AlertPrefs() }, { PhoneState(true, false, true) }, InMemoryAlertLog(), held, r, r, { night })
+        p.opened(listOf(f(1, Severity.P2), f(2, Severity.P2, FindingType.USB_DEBUGGING)), false)
+        kotlinx.coroutines.coroutineScope {
+            launch { p.fixed(listOf(f(1, Severity.P2))) }
+            launch { p.releaseHeld() }
+        }
+        p.releaseHeld()
+        assertThat(r.summaries.sum()).isAtMost(2)
+        assertThat(r.summaries.last()).isAtMost(1)
+    }
+
+    @Test fun `nothing held means no summary at the end of quiet hours`() = runTest {
+        val r = Recorder()
+        pipeline(r, night).releaseHeld()
+        assertThat(r.summaries).isEmpty()
     }
 }

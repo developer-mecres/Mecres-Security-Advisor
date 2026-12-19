@@ -5,6 +5,7 @@ import com.mecres.security.model.Finding
 import com.mecres.security.model.FindingState
 import com.mecres.security.model.FindingType
 import com.mecres.security.model.Severity
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.time.Instant
@@ -94,5 +95,28 @@ class SecurityJobsTest {
         f.prefs = AlertPrefs()
         jobs(f, Instant.parse("2026-12-19T18:00:00Z")).sideloadReminder() // 23:30 in India
         assertThat(f.reminded).isEmpty()
+    }
+
+    @Test fun `a watch and a full scan at the same time never move the sequence backwards`() = runTest {
+        val f = Fixture()
+        f.changed = ChangedPackagesResult(12, listOf("com.a"))
+        val slowWatch = object : WatchStore {
+            override suspend fun load(): WatchState { val s = f.state; kotlinx.coroutines.delay(10); return s }
+            override suspend fun save(state: WatchState) { kotlinx.coroutines.delay(10); f.state = state }
+        }
+        val j = SecurityJobs(f.scans, slowWatch, { f.changed }, { 9 }, { f.boot }, f.findings, { }, { f.prefs }, { now.atZone(zone) })
+        kotlinx.coroutines.coroutineScope {
+            launch { j.fullScan() }
+            launch { j.changeWatch() }
+        }
+        // fullScan saved 9 first, then the watch moved it on to 12; never 12 then back to 9.
+        assertThat(f.state.lastSequence).isEqualTo(12)
+    }
+
+    @Test fun `a full scan runs on open when none has finished yet`() = runTest {
+        val f = Fixture()
+        f.state = f.state.copy(lastFullScan = null)
+        assertThat(jobs(f).onAppOpen()).isTrue()
+        assertThat(f.scans.calls).containsExactly("full")
     }
 }

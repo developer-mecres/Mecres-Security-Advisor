@@ -10,6 +10,7 @@ import com.mecres.security.model.PlayProtect
 import com.mecres.security.model.SecurityConfig
 import com.mecres.security.model.Severity
 import com.mecres.security.model.WifiSecurity
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.time.LocalDate
@@ -126,5 +127,79 @@ class ScanCoordinatorTest {
         f.apps[0] = f.apps[0].copy(userTrusted = true)
         coordinator(f).partialScan(listOf("com.quickloan.pro"))
         assertThat(f.findings.all().single().severity).isEqualTo(Severity.P3)
+    }
+
+    // ---- Edge cases and races (review, 2026-12-19) ----
+
+    @Test fun `an empty app list after a good scan is a read failure, not every app uninstalled`() = runTest {
+        val f = Fakes()
+        f.apps += app("com.quickloan.pro", installer = null)
+        coordinator(f).fullScan()
+        f.apps.clear()
+        val e = runCatching { coordinator(f).fullScan() }.exceptionOrNull()
+        assertThat(e).isInstanceOf(AppListUnavailable::class.java)
+        assertThat(f.findings.all().single { it.type == FindingType.SIDELOADED }.state).isEqualTo(FindingState.OPEN)
+        assertThat(f.snapshots.knownPackages()).containsExactly("com.quickloan.pro")
+        assertThat(f.fixed).isEmpty()
+    }
+
+    @Test fun `a partial scan with no packages changes nothing`() = runTest {
+        val f = Fakes()
+        f.apps += app("com.quickloan.pro", installer = null)
+        coordinator(f).fullScan()
+        val before = f.findings.all()
+        val r = coordinator(f).partialScan(emptyList())
+        assertThat(r.opened).isEmpty()
+        assertThat(f.findings.all()).isEqualTo(before)
+    }
+
+    @Test fun `our own app is never flagged`() = runTest {
+        val f = Fakes()
+        coordinator(f).fullScan()
+        f.apps += app("com.mecres.securityadvisor", installer = null, flags = setOf(com.mecres.security.model.PermFlag.SMS))
+        coordinator(f).partialScan(listOf("com.mecres.securityadvisor"))
+        assertThat(f.alerted).isEmpty()
+    }
+
+    @Test fun `an app update doesn't create a second finding or alert again`() = runTest {
+        val f = Fakes()
+        coordinator(f).fullScan()
+        f.apps += app("com.quickloan.pro", installer = null)
+        coordinator(f).partialScan(listOf("com.quickloan.pro"))
+        f.apps[0] = f.apps[0].copy(versionCode = 2)
+        coordinator(f).partialScan(listOf("com.quickloan.pro"))
+        assertThat(f.findings.all().filter { it.subject == "com.quickloan.pro" }).hasSize(1)
+        assertThat(f.alerted).hasSize(1)
+    }
+
+    @Test fun `scans never overlap, even when started together`() = runTest {
+        val f = Fakes()
+        var running = 0
+        var maxRunning = 0
+        val slowApps = object : AppSource {
+            override suspend fun all(): List<AppSnapshot> { running++; maxRunning = maxOf(maxRunning, running); kotlinx.coroutines.delay(50); running--; return f.apps.toList() }
+            override suspend fun only(packages: Collection<String>): List<AppSnapshot> { running++; maxRunning = maxOf(maxRunning, running); kotlinx.coroutines.delay(50); running--; return f.apps.filter { it.packageName in packages } }
+        }
+        val c = ScanCoordinator(
+            apps = slowApps, device = object : DeviceSource { override suspend fun read() = f.device },
+            sims = object : SimSource { override suspend fun read() = f.sims }, findings = f.findings, snapshots = f.snapshots,
+            simStore = f.sim, playProtect = object : PlayProtectSource { override suspend fun current() = PlayProtect.ON },
+            config = { SecurityConfig.Defaults }, defaultSms = { null }, engine = RiskEngine("com.mecres.securityadvisor"),
+            reconciler = FindingReconciler(),
+            onChange = object : FindingListener {
+                override suspend fun opened(findings: List<Finding>, firstScan: Boolean) { if (!firstScan) f.alerted += findings }
+                override suspend fun fixed(findings: List<Finding>) { f.fixed += findings }
+            },
+            clock = { T0.atZone(zone) },
+        )
+        c.fullScan()
+        f.apps += app("com.quickloan.pro", installer = null)
+        kotlinx.coroutines.coroutineScope {
+            repeat(5) { launch { c.partialScan(listOf("com.quickloan.pro")) } }
+            launch { c.fullScan() }
+        }
+        assertThat(maxRunning).isEqualTo(1)
+        assertThat(f.findings.all().filter { it.subject == "com.quickloan.pro" }).hasSize(1)
+        assertThat(f.alerted).hasSize(1)
     }
 }
