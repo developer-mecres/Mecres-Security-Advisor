@@ -54,7 +54,10 @@ object ScamShieldPresenter {
 
     /** Text shared to the app (ACTION_SEND text/plain): EXTRA_TEXT, else EXTRA_SUBJECT. */
     fun fromShare(text: String?, subject: String?): String? =
-        (text?.trim()?.takeIf { it.isNotEmpty() } ?: subject?.trim()?.takeIf { it.isNotEmpty() })
+        (text?.trim()?.takeIf { it.isNotEmpty() } ?: subject?.trim()?.takeIf { it.isNotEmpty() })?.take(MAX_SHARED_CHARS)
+
+    /** A shared document can be huge; the check reads 2,000 characters, the field keeps a little more. */
+    const val MAX_SHARED_CHARS = 10_000
 }
 
 data class AntivirusUi(val ppTitleKey: String, val found: List<String>, val showSuggestion: Boolean, val ppNeedsAction: Boolean)

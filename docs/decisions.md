@@ -31,6 +31,7 @@ The release workflow refuses to build while the support email, Worker URL, Bitde
 - **Quiet hours wording**: `set_quiet_sub` from the refreshed translations (no placeholders; times show in their own rows).
 - **Contact support**: opens the user's own mail app with the details (doc); **Send feedback** posts to the Worker with a Play Integrity token. If the Worker can't be reached, a toast says so.
 - **Wide screens**: from 700dp Home shows the Apps list beside it (two panes); other screens stay single.
+- **Screen sizes tested** (screenshot matrix): 320x640, 360x800, 393x873, 412x915 dp phones, 800x360 phone landscape, 673x841 foldable inner screen, 600x960 and 800x1280 tablets, 1280x800 tablet landscape. PR runs 5 of them; nightly runs all 9.
 
 ## What isn't proven here
 

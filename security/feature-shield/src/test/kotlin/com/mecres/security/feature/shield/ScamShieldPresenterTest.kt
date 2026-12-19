@@ -48,4 +48,12 @@ class ScamShieldPresenterTest {
         assertThat(ScamShieldPresenter.fromShare(null, "Your parcel")).isEqualTo("Your parcel")
         assertThat(ScamShieldPresenter.fromShare("", null)).isNull()
     }
+
+    @Test fun `a huge share is cut so the screen stays quick`() {
+        assertThat(ScamShieldPresenter.fromShare("a".repeat(1_000_000), null)).hasLength(ScamShieldPresenter.MAX_SHARED_CHARS)
+    }
+
+    @Test fun `whitespace-only share gives nothing to check`() {
+        assertThat(ScamShieldPresenter.fromShare(" \n\t ", "  ")).isNull()
+    }
 }

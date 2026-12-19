@@ -64,6 +64,8 @@ interface SimDao {
     suspend fun latest(): String?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(item: SimFingerprintEntity)
+
+    @Query("DELETE FROM sim_fingerprint") suspend fun clear()
 }
 
 @Dao

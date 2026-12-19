@@ -41,6 +41,8 @@ fun Project.configureTests() {
             exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
         }
         maxHeapSize = "2g"
+        // Real text measuring in Robolectric, so overflow and layout tests mean something.
+        systemProperty("robolectric.graphicsMode", "NATIVE")
     }
 }
 

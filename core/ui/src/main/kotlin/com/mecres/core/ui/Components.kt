@@ -2,6 +2,7 @@ package com.mecres.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -130,7 +131,8 @@ fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boo
         modifier
             .fillMaxWidth()
             .heightIn(min = MecresTheme.sizes.compactRow)
-            .clickable(role = Role.Switch) { onChange(!checked) }
+            // toggleable, not clickable: TalkBack then reads "on" or "off" for the whole row.
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
             .padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

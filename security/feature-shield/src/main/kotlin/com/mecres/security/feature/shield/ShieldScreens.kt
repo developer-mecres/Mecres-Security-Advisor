@@ -92,12 +92,12 @@ fun ScamShieldScreen(vm: ScamShieldViewModel, ui: ScamUi?, warnCalls: Boolean, s
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         com.mecres.core.ui.SectionLabel(stringResource(R.string.scam_calls))
         MecresCard {
-            SwitchRow(stringResource(R.string.scam_calls_warn), stringResource(R.string.scam_calls_note), warnCalls && roleHeld) { on ->
+            SwitchRow(stringResource(R.string.scam_calls_warn), stringResource(R.string.scam_calls_note), warnCalls && roleHeld, onChange = { on ->
                 if (on && !roleHeld) {
                     val rm = context.getSystemService(RoleManager::class.java)
                     if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
                 } else vm.setWarnCalls(on)
-            }
+            })
             if (warnCalls && !roleHeld) Text(stringResource(R.string.scam_calls_role_needed), color = c.sub, style = MaterialTheme.typography.bodySmall)
         }
         com.mecres.core.ui.SectionLabel(stringResource(R.string.scam_check_title))

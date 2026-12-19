@@ -105,7 +105,11 @@ class RoomSnapshotStore(private val db: SecurityDatabase, private val trustedSto
 
 class RoomSimStore(private val db: SecurityDatabase, private val now: () -> Instant) : SimStore {
     override suspend fun stored(): String? = db.sims().latest()
-    override suspend fun store(hash: String) = db.sims().insert(SimFingerprintEntity(hash, now().toEpochMilli()))
+    /** One row only: "latest" by time is ambiguous when two writes share a millisecond. */
+    override suspend fun store(hash: String) = db.withTransaction {
+        db.sims().clear()
+        db.sims().insert(SimFingerprintEntity(hash, now().toEpochMilli()))
+    }
 }
 
 class RoomAlertLog(private val db: SecurityDatabase) : AlertLog {
