@@ -31,7 +31,8 @@ jobs:
       - name: Strings check (pending strings don't clash with the translated files)
         run: python3 -I tools/strings/generate.py "$PWD" && git diff --exit-code security/resources/src/main/res/values/strings_pending_translation.xml
       - name: Unit tests (pure Kotlin and Robolectric)
-        run: ./gradlew test testDebugUnitTest --continue
+        # The app module's tests (the screen matrix) run once, in the screenshot step below.
+        run: ./gradlew test testDebugUnitTest --continue -x :app:security:testDebugUnitTest
       - name: Lint and static checks
         run: ./gradlew lintDebug detekt --continue
       - name: Screenshots (PR set) and touch targets
