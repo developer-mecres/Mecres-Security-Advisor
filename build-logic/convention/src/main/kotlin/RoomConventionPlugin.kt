@@ -9,7 +9,8 @@ import org.gradle.kotlin.dsl.dependencies
 
 /** Room with exported schemas in schemas/ for migration tests (S13). */
 class RoomConventionPlugin : Plugin<Project> {
-    override fun apply(target: Project) = with(target) {
+    override fun apply(target: Project) {
+        with(target) {
         pluginManager.apply("com.google.devtools.ksp")
         pluginManager.apply("androidx.room")
         extensions.configure<RoomExtension> { schemaDirectory("$projectDir/schemas") }
@@ -20,6 +21,7 @@ class RoomConventionPlugin : Plugin<Project> {
             add("implementation", libs.lib("androidx-room-ktx"))
             add("ksp", libs.lib("androidx-room-compiler"))
             add("testImplementation", libs.lib("androidx-room-testing"))
+        }
         }
     }
 }

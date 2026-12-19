@@ -2,7 +2,12 @@ package com.mecres.security.risk
 
 import com.mecres.security.model.Finding
 import com.mecres.security.model.SecurityConfig
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.ZonedDateTime
+
+/** Android returned no apps at all after a good scan: treat as a failed read, not a mass uninstall. */
+class AppListUnavailable : IllegalStateException("App list came back empty")
 
 data class ScanResult(val firstScan: Boolean, val opened: List<Finding>, val fixed: List<Finding>, val appCount: Int)
 
@@ -25,17 +30,26 @@ class ScanCoordinator(
     private val onChange: FindingListener,
     private val clock: () -> ZonedDateTime,
 ) : Scans {
-    override suspend fun fullScan(): ScanResult {
+    /** Workers, the live install receiver, app open and Check now can all start scans: one at a time. */
+    private val lock = Mutex()
+    override suspend fun fullScan(): ScanResult = lock.withLock {
         val known = snapshots.knownPackagesOrNull()
         val installed = withTrust(apps.all())
+        if (installed.isEmpty() && !known.isNullOrEmpty()) throw AppListUnavailable()
         val candidates = engine.evaluate(input(installed, known, simChanged()))
         val result = apply(candidates, ReconcileScope.Full, firstScan = known == null)
         snapshots.replaceAll(installed)
-        return result.copy(appCount = installed.size)
+        result.copy(appCount = installed.size)
     }
 
     override suspend fun partialScan(packages: List<String>): ScanResult {
-        val known = snapshots.knownPackagesOrNull() ?: return fullScan()
+        if (packages.isEmpty()) return ScanResult(false, emptyList(), emptyList(), 0)
+        if (snapshots.knownPackagesOrNull() == null) return fullScan()
+        return lock.withLock { partialLocked(packages.distinct()) }
+    }
+
+    private suspend fun partialLocked(packages: List<String>): ScanResult {
+        val known = snapshots.knownPackagesOrNull() ?: emptySet()
         val present = withTrust(apps.only(packages))
         val scope = ReconcileScope.Packages(packages.toSet())
         val candidates = engine.evaluate(input(present, known, simChanged = false))
@@ -48,10 +62,13 @@ class ScanCoordinator(
 
     /** Device settings, SIM and Play Protect, without re-reading apps (every 6 h / 1 h). */
     override suspend fun deviceCheck(): ScanResult {
-        val known = snapshots.knownPackagesOrNull() ?: return fullScan()
-        val stored = snapshots.all()
-        val candidates = engine.evaluate(input(stored, known, simChanged())).filter { !it.type.isAppFinding }
-        return apply(candidates, ReconcileScope.Device, firstScan = false)
+        if (snapshots.knownPackagesOrNull() == null) return fullScan()
+        return lock.withLock {
+            val known = snapshots.knownPackagesOrNull() ?: emptySet()
+            val stored = snapshots.all()
+            val candidates = engine.evaluate(input(stored, known, simChanged())).filter { !it.type.isAppFinding }
+            apply(candidates, ReconcileScope.Device, firstScan = false)
+        }
     }
 
     private suspend fun withTrust(list: List<com.mecres.security.model.AppSnapshot>): List<com.mecres.security.model.AppSnapshot> {

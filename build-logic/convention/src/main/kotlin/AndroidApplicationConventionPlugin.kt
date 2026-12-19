@@ -16,7 +16,8 @@ import java.time.ZoneOffset
  * YYYYMMDDNN with NN from version.properties (S8).
  */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
-    override fun apply(target: Project) = with(target) {
+    override fun apply(target: Project) {
+        with(target) {
         pluginManager.apply("com.android.application")
         val propsFile = rootProject.file("version.properties")
         val today = LocalDate.now(ZoneOffset.UTC)
@@ -45,6 +46,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             group = "release"
             description = "Writes today's UTC date and the next same-day counter to version.properties."
             file.set(propsFile)
+        }
         }
     }
 }

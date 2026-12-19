@@ -8,7 +8,8 @@ import org.gradle.kotlin.dsl.dependencies
 
 /** Compose + screenshot tests (Roborazzi on Robolectric). Apply after an Android plugin. */
 class AndroidComposeConventionPlugin : Plugin<Project> {
-    override fun apply(target: Project) = with(target) {
+    override fun apply(target: Project) {
+        with(target) {
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
         pluginManager.apply("io.github.takahirom.roborazzi")
         extensions.findByType(LibraryExtension::class.java)?.buildFeatures?.compose = true
@@ -27,6 +28,7 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
             add("testImplementation", libs.lib("roborazzi"))
             add("testImplementation", libs.lib("roborazzi-compose"))
             add("testImplementation", libs.lib("roborazzi-junit-rule"))
+        }
         }
     }
 }

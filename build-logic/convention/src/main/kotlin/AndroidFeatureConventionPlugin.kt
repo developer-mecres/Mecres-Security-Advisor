@@ -6,7 +6,8 @@ import org.gradle.kotlin.dsl.dependencies
 
 /** A feature screen module: Android library + Compose + Hilt + the shared UI kit. */
 class AndroidFeatureConventionPlugin : Plugin<Project> {
-    override fun apply(target: Project) = with(target) {
+    override fun apply(target: Project) {
+        with(target) {
         pluginManager.apply("mecres.android.library")
         pluginManager.apply("mecres.android.compose")
         pluginManager.apply("mecres.hilt")
@@ -21,6 +22,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             add("implementation", libs.lib("androidx-hilt-navigation-compose"))
             add("implementation", libs.lib("kotlinx-serialization-json"))
             add("testImplementation", project(":core:testing"))
+        }
         }
     }
 }

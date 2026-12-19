@@ -16,7 +16,8 @@ import org.gradle.kotlin.dsl.dependencies
  * org.jetbrains.kotlin.android plugin is applied.
  */
 class AndroidLibraryConventionPlugin : Plugin<Project> {
-    override fun apply(target: Project) = with(target) {
+    override fun apply(target: Project) {
+        with(target) {
         pluginManager.apply("com.android.library")
         pluginManager.apply("org.jetbrains.kotlinx.kover")
         extensions.configure<LibraryExtension> {
@@ -52,6 +53,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             add("testImplementation", libs.lib("robolectric"))
             add("testImplementation", libs.lib("androidx-test-core"))
             add("testImplementation", libs.lib("androidx-test-ext-junit"))
+        }
         }
     }
 }

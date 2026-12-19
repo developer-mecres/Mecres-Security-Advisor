@@ -3,6 +3,8 @@ package com.mecres.security.risk
 import com.mecres.security.model.Finding
 import com.mecres.security.model.FindingType
 import com.mecres.security.model.Severity
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.ZonedDateTime
 
 /**
@@ -19,8 +21,10 @@ class AlertPipeline(
     private val scheduler: SummaryScheduler,
     private val clock: () -> ZonedDateTime,
 ) : FindingListener {
+    /** The held summary and the daily P2 count are read, changed and saved: one caller at a time. */
+    private val lock = Mutex()
 
-    override suspend fun opened(findings: List<Finding>, firstScan: Boolean) {
+    override suspend fun opened(findings: List<Finding>, firstScan: Boolean) = lock.withLock {
         val p = prefs()
         val summary = held.load()
         var heldAny = false
@@ -59,7 +63,7 @@ class AlertPipeline(
         if (heldAny) held.save(summary)
     }
 
-    override suspend fun fixed(findings: List<Finding>) {
+    override suspend fun fixed(findings: List<Finding>) = lock.withLock {
         val summary = held.load()
         findings.forEach { summary.forget(it.id) }
         held.save(summary)
@@ -67,9 +71,10 @@ class AlertPipeline(
 
     /** Called by the one-time job at the end of quiet hours. */
     suspend fun releaseHeld() {
-        val summary = held.load()
-        val count = summary.release()
-        held.save(summary)
+        val count = lock.withLock {
+            val summary = held.load()
+            summary.release().also { held.save(summary) }
+        }
         if (count > 0) presenter.showSummary(count)
     }
 

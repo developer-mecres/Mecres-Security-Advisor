@@ -11,7 +11,8 @@ import org.gradle.kotlin.dsl.dependencies
 
 /** Pure Kotlin module: no Android APIs, so its tests run on any JVM. */
 class JvmLibraryConventionPlugin : Plugin<Project> {
-    override fun apply(target: Project) = with(target) {
+    override fun apply(target: Project) {
+        with(target) {
         pluginManager.apply("org.jetbrains.kotlin.jvm")
         pluginManager.apply("org.jetbrains.kotlinx.kover")
         extensions.configure<JavaPluginExtension> {
@@ -27,6 +28,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
             add("testImplementation", libs.lib("turbine"))
             add("testImplementation", libs.lib("mockk"))
             add("testImplementation", libs.lib("kotlinx-coroutines-test"))
+        }
         }
     }
 }
