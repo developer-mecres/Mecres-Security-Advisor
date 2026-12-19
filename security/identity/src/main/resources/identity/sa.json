@@ -1,0 +1,16 @@
+{
+  "iso": "SA",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "sa_330",
+      "title_key": "sa_330",
+      "body_key": "sa_330_s",
+      "url": null,
+      "source_url": "https://www.spa.gov.sa",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

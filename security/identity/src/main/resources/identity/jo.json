@@ -1,0 +1,16 @@
+{
+  "iso": "JO",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "jo_cyber",
+      "title_key": "jo_cyber",
+      "body_key": "jo_cyber_s",
+      "url": null,
+      "source_url": "https://www.psd.gov.jo",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

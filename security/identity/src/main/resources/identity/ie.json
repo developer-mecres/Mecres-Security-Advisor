@@ -1,0 +1,24 @@
+{
+  "iso": "IE",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "ie_ccr",
+      "title_key": "nz_report",
+      "body_key": "ie_ccr_s",
+      "url": null,
+      "source_url": "https://www.centralcreditregister.ie",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "ie_notice",
+      "title_key": "ie_notice",
+      "body_key": "ie_notice_s",
+      "url": null,
+      "source_url": "https://www.centralcreditregister.ie",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

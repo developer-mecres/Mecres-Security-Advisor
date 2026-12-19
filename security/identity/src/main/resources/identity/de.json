@@ -1,0 +1,16 @@
+{
+  "iso": "DE",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "de_schufa",
+      "title_key": "de_schufa",
+      "body_key": "de_schufa_s",
+      "url": null,
+      "source_url": "https://www.schufa.de",
+      "verified_on": null
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

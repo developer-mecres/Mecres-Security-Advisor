@@ -1,0 +1,16 @@
+{
+  "iso": "FI",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "fi_block",
+      "title_key": "fi_block",
+      "body_key": "fi_block_s",
+      "url": null,
+      "source_url": "https://www.asiakastieto.fi",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

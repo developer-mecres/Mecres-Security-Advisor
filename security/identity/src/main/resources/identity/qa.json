@@ -1,0 +1,16 @@
+{
+  "iso": "QA",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "qa_metrash",
+      "title_key": "qa_metrash",
+      "body_key": "qa_metrash_s",
+      "url": null,
+      "source_url": "https://hukoomi.gov.qa",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

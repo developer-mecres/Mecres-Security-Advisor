@@ -1,0 +1,42 @@
+{
+  "iso": "NZ",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "nz_report",
+      "title_key": "nz_report",
+      "body_key": "nz_report_s",
+      "url": null,
+      "source_url": "https://www.govt.nz",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "nz_freeze",
+      "title_key": "nz_freeze",
+      "body_key": "nz_freeze_s",
+      "url": null,
+      "source_url": "https://www.govt.nz",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "nz_idcare",
+      "title_key": "step_save_idcare",
+      "body_key": "nz_idcare_s",
+      "url": null,
+      "source_url": "https://www.idcare.org",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [
+    {
+      "id": "nz_idcare_l",
+      "name_key": "helpline_nz_idcare_l",
+      "web_key": null,
+      "number": "0800 121 068",
+      "url": "https://www.idcare.org",
+      "source_url": "https://www.idcare.org",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "help_step_keys": []
+}

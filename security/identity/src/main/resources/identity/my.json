@@ -1,0 +1,26 @@
+{
+  "iso": "MY",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "my_997",
+      "title_key": "my_997",
+      "body_key": "my_997_s",
+      "url": null,
+      "source_url": "https://nfcc.jpm.gov.my",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [
+    {
+      "id": "my_997_l",
+      "name_key": "helpline_my_997_l",
+      "web_key": null,
+      "number": "997",
+      "url": null,
+      "source_url": "https://nfcc.jpm.gov.my",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "help_step_keys": []
+}

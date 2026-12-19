@@ -1,0 +1,58 @@
+{
+  "countries": [
+    "IN",
+    "US",
+    "GB",
+    "CA",
+    "AU",
+    "NZ",
+    "IE",
+    "DE",
+    "FR",
+    "ES",
+    "IT",
+    "PT",
+    "NL",
+    "BE",
+    "CH",
+    "AT",
+    "SE",
+    "NO",
+    "DK",
+    "FI",
+    "MY",
+    "ID",
+    "PK",
+    "BD",
+    "LK",
+    "AE",
+    "SA",
+    "QA",
+    "KW",
+    "BH",
+    "OM",
+    "JO",
+    "IL",
+    "TR",
+    "EG"
+  ],
+  "common": [
+    "g2",
+    "wa",
+    "bk",
+    "pm",
+    "fmd"
+  ],
+  "common_keys": {
+    "g2": "id_2fa_google",
+    "wa": "id_2fa_whatsapp",
+    "bk": "id_2fa_bank",
+    "pm": "id_use_pm",
+    "fmd": "id_fmd"
+  },
+  "generic_help": [
+    "help_call_bank_card",
+    "help_change_pw",
+    "help_keep_proof"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "iso": "NL",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "nl_cmi",
+      "title_key": "nl_cmi",
+      "body_key": "nl_cmi_s",
+      "url": null,
+      "source_url": "https://www.rijksoverheid.nl",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

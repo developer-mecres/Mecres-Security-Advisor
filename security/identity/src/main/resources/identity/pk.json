@@ -1,0 +1,16 @@
+{
+  "iso": "PK",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "pk_668",
+      "title_key": "pk_668",
+      "body_key": "pk_668_s",
+      "url": null,
+      "source_url": "https://www.pta.gov.pk",
+      "verified_on": null
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

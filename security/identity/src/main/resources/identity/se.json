@@ -1,0 +1,24 @@
+{
+  "iso": "SE",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "se_block",
+      "title_key": "se_block",
+      "body_key": "se_block_s",
+      "url": null,
+      "source_url": "https://polisen.se",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "se_police",
+      "title_key": "se_police",
+      "body_key": "se_police_s",
+      "url": null,
+      "source_url": "https://polisen.se",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

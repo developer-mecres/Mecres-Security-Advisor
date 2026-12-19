@@ -1,0 +1,16 @@
+{
+  "iso": "PT",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "pt_bdp",
+      "title_key": "pt_bdp",
+      "body_key": "pt_bdp_s",
+      "url": null,
+      "source_url": "https://www.bportugal.pt",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

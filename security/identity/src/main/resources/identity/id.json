@@ -1,0 +1,16 @@
+{
+  "iso": "ID",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "id_nik",
+      "title_key": "id_nik",
+      "body_key": "id_nik_s",
+      "url": null,
+      "source_url": "https://www.komdigi.go.id",
+      "verified_on": null
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

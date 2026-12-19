@@ -1,0 +1,34 @@
+{
+  "iso": "FR",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "fr_bdf",
+      "title_key": "fr_bdf",
+      "body_key": "fr_bdf_s",
+      "url": null,
+      "source_url": "https://www.cybermalveillance.gouv.fr",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "fr_info",
+      "title_key": "fr_info",
+      "body_key": "fr_info_s",
+      "url": null,
+      "source_url": "https://www.cybermalveillance.gouv.fr",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [
+    {
+      "id": "fr_info_l",
+      "name_key": "helpline_fr_info_l",
+      "web_key": null,
+      "number": "0 805 805 817",
+      "url": null,
+      "source_url": "https://www.cybermalveillance.gouv.fr",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "help_step_keys": []
+}

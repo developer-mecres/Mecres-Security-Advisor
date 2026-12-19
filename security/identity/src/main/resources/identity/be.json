@@ -1,0 +1,16 @@
+{
+  "iso": "BE",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "be_sow",
+      "title_key": "be_sow",
+      "body_key": "be_sow_s",
+      "url": null,
+      "source_url": "https://safeonweb.be",
+      "verified_on": null
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

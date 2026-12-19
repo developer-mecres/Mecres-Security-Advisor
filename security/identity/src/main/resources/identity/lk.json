@@ -1,0 +1,26 @@
+{
+  "iso": "LK",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "lk_cert",
+      "title_key": "lk_cert",
+      "body_key": "lk_cert_s",
+      "url": null,
+      "source_url": "https://www.cert.gov.lk",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [
+    {
+      "id": "lk_cert_l",
+      "name_key": "helpline_lk_cert_l",
+      "web_key": null,
+      "number": "101",
+      "url": "https://www.cert.gov.lk",
+      "source_url": "https://www.cert.gov.lk",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "help_step_keys": []
+}
