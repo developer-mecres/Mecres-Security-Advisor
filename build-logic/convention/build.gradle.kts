@@ -21,6 +21,7 @@ dependencies {
     compileOnly(libs.room.gradlePlugin)
     compileOnly(libs.roborazzi.gradlePlugin)
     compileOnly(libs.kover.gradlePlugin)
+    compileOnly(libs.hilt.gradlePlugin)
     testImplementation(libs.junit)
     testImplementation(libs.truth)
 }
