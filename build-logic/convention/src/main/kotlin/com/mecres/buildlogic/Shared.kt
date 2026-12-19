@@ -11,7 +11,9 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 /** Shared numbers for every module. Changing one changes the whole build. */
 object MecresBuild {
-    const val COMPILE_SDK = 36
+    /** AndroidX (Compose BOM 2026.12) needs API 37.1 to compile against; target stays 36. */
+    const val COMPILE_SDK = 37
+    const val COMPILE_SDK_MINOR = 1
     const val TARGET_SDK = 36
     const val MIN_SDK = 29
     const val NAMESPACE_ROOT = "com.mecres"

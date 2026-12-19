@@ -22,7 +22,9 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         pluginManager.apply("org.jetbrains.kotlinx.kover")
         extensions.configure<LibraryExtension> {
             namespace = mecresNamespace()
-            compileSdk = MecresBuild.COMPILE_SDK
+            compileSdk {
+                version = release(MecresBuild.COMPILE_SDK) { minorApiLevel = MecresBuild.COMPILE_SDK_MINOR }
+            }
             defaultConfig {
                 minSdk = MecresBuild.MIN_SDK
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

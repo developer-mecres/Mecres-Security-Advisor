@@ -26,7 +26,9 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             today,
         )
         extensions.configure<ApplicationExtension> {
-            compileSdk = MecresBuild.COMPILE_SDK
+            compileSdk {
+                version = release(MecresBuild.COMPILE_SDK) { minorApiLevel = MecresBuild.COMPILE_SDK_MINOR }
+            }
             defaultConfig {
                 minSdk = MecresBuild.MIN_SDK
                 targetSdk = MecresBuild.TARGET_SDK

@@ -18,7 +18,7 @@ class FindingTexts(private val context: Context, private val today: () -> LocalD
     }.getOrDefault(pkg)
 
     fun of(f: Finding, patch: LocalDate? = null): FindingText {
-        val s = context::getString
+        val s: (Int) -> String = { context.getString(it) }
         return when (f.type) {
             FindingType.SIDELOADED -> FindingText(s(R.string.alert_risky), s(R.string.alert_risky_body))
             FindingType.ACCESSIBILITY -> FindingText(context.getString(R.string.finding_a11y_title, label(f.subject)), s(R.string.finding_a11y_body))
