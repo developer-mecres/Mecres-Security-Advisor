@@ -31,9 +31,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             }
             lint {
                 abortOnError = true
-                // Print every finding into the CI log, since report files can't be downloaded there.
-                textReport = true
-                textOutput = file("stdout")
             }
             defaultConfig {
                 minSdk = MecresBuild.MIN_SDK

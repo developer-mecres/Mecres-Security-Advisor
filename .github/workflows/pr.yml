@@ -35,6 +35,9 @@ jobs:
         run: ./gradlew test testDebugUnitTest --continue -x :app:testDebugUnitTest
       - name: Lint and static checks
         run: ./gradlew lintDebug detekt --continue
+      - name: Print lint findings
+        if: failure()
+        run: find . -path '*/build/reports/*' -name 'lint-results-*.txt' -exec sh -c 'echo "== $1"; cat "$1"' _ {} \;
       - name: Screenshots (PR set) and touch targets
         run: ./gradlew :app:recordRoborazziDebug -Pmecres.screenshots=pr
       - name: Build debug app

@@ -69,6 +69,11 @@ class ManifestRulesTest {
         assertThat(File(root, "app/security/src/main/res/xml/locales_config.xml").readText().split("<locale ").size - 1).isEqualTo(35)
     }
 
+    @Test fun `phones without a SIM radio can still install the app`() {
+        val text = File(root, "app/security/src/main/AndroidManifest.xml").readText()
+        assertThat(text).contains("<uses-feature android:name=\"android.hardware.telephony\" android:required=\"false\" />")
+    }
+
     @Test fun `no accessibility or notification listener service is declared`() {
         val all = manifests.joinToString("\n") { it.readText() }
         assertThat(all).doesNotContain("android.accessibilityservice.AccessibilityService")

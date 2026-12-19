@@ -5,6 +5,10 @@
     <!-- Play Protect check and feedback go to our Worker; nothing else is sent. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Wi-Fi tablets and Chromebooks have no phone radio: the app still installs there, and the SIM check
+         and call screening simply stay off. -->
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
     <!-- Handoff do-not list: never ask for these (also enforced by ManifestRulesTest). -->
     <uses-permission android:name="android.permission.READ_SMS" tools:node="remove" />
     <uses-permission android:name="android.permission.RECEIVE_SMS" tools:node="remove" />
