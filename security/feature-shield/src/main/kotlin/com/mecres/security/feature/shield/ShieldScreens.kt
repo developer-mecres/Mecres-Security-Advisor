@@ -144,9 +144,10 @@ private fun CheckRow(title: String, badge: String, lines: List<String>, fg: andr
 @android.annotation.SuppressLint("DiscouragedApi")
 @Composable
 internal fun key(name: String): String {
-    val ctx = LocalContext.current
-    val id = ctx.resources.getIdentifier(name, "string", ctx.packageName)
-    return if (id == 0) name else ctx.getString(id)
+    val res = androidx.compose.ui.platform.LocalResources.current
+    val pkg = LocalContext.current.packageName
+    val id = remember(name, res) { res.getIdentifier(name, "string", pkg) }
+    return if (id == 0) name else res.getString(id)
 }
 
 data class AntivirusData(val pp: PlayProtect, val installed: Set<String>, val labels: Map<String, String>, val checkedToday: Boolean)

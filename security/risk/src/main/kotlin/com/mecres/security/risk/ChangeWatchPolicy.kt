@@ -17,10 +17,13 @@ sealed interface WatchAction {
 /** Section 5: getChangedPackages with the stored sequence; a reboot resets it, so full scan. */
 object ChangeWatchPolicy {
     private val fullScanMaxAge: Duration = Duration.ofHours(6)
+    private val dailyScanOverdue: Duration = Duration.ofHours(26)
 
     fun decide(state: WatchState, bootCount: Int?, changed: ChangedPackagesResult?, now: Instant): WatchAction = when {
         state.lastSequence == null || state.lastFullScan == null -> WatchAction.FullScan
         bootCount != null && state.bootCount != null && bootCount != state.bootCount -> WatchAction.FullScan
+        // The daily scan can be delayed for days by battery limits; catch up from the change watch.
+        Duration.between(state.lastFullScan ?: now, now) > dailyScanOverdue -> WatchAction.FullScan
         changed == null -> WatchAction.Nothing
         else -> WatchAction.Partial(changed.packages, changed.sequenceNumber)
     }

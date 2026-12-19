@@ -22,6 +22,12 @@ class ChangeWatchPolicyTest {
             .isEqualTo(WatchAction.Nothing)
     }
 
+    @Test fun `a daily scan more than 26 hours late is caught up by the change watch`() {
+        val s = WatchState(40, 3, T0)
+        assertThat(ChangeWatchPolicy.decide(s, 3, changed = null, now = T0.plus(Duration.ofHours(25)))).isEqualTo(WatchAction.Nothing)
+        assertThat(ChangeWatchPolicy.decide(s, 3, changed = null, now = T0.plus(Duration.ofHours(27)))).isEqualTo(WatchAction.FullScan)
+    }
+
     @Test fun `changed packages are scanned alone`() {
         val s = WatchState(40, 3, T0)
         assertThat(ChangeWatchPolicy.decide(s, 3, ChangedPackagesResult(42, listOf("com.quickloan.pro")), T0))

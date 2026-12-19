@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.stateDescription
@@ -101,9 +102,10 @@ fun countryName(iso: String): String {
 @SuppressLint("DiscouragedApi")
 @Composable
 fun stringByKey(key: String, vararg args: Any): String {
-    val context = LocalContext.current
-    val id = remember(key) { context.resources.getIdentifier(key, "string", context.packageName) }
-    return if (id == 0) key else context.getString(id, *args)
+    val res = LocalResources.current
+    val pkg = LocalContext.current.packageName
+    val id = remember(key, res) { res.getIdentifier(key, "string", pkg) }
+    return if (id == 0) key else res.getString(id, *args)
 }
 
 /** Identity tab (prototype "identity"). */

@@ -16,7 +16,7 @@ interface IntegrityTokens {
 
     /** No cloud project number in this build (CHECK AT BUILD: Play Console). */
     object Unconfigured : IntegrityTokens {
-        override suspend fun token(requestHash: String): String = throw IllegalStateException("Play Integrity not configured")
+        override suspend fun token(requestHash: String): String = error("Play Integrity not configured")
     }
 }
 

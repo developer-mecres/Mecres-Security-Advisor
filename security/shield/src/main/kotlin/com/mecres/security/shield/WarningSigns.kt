@@ -54,7 +54,7 @@ class WarningSignRules {
     }
 
     private companion object {
-        val codeWords = "(?:otp|one[- ]time password|code|pin|upi pin|cvv|password|verification code|\\d+[- ]digit code)"
+        const val codeWords = "(?:otp|one[- ]time password|code|pin|upi pin|cvv|password|verification code|\\d+[- ]digit code)"
         val askCode = Regex("\\b(?:share|send|sending|tell|give|enter|provide|forward|reply with)\\s+(?:me\\s+|us\\s+|it\\s+to\\s+us\\s+)?(?:the\\s+|your\\s+|this\\s+|apna\\s+)?(?:\\w+\\s+)?$codeWords\\b")
         val askCodeHi = Regex("(?:otp|pin|code)\\s+(?:batayein|bataye|batao|bhejein|bhejo|share karein|share kare)")
         val negation = Regex("(?:do not|don't|dont|never|not to|mat)\\s*$")

@@ -69,6 +69,7 @@ fun simCountry(): String? {
 @Composable
 fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boolean) {
     val ctx = LocalContext.current
+    val res = androidx.compose.ui.platform.LocalResources.current
     val sim = simCountry()
     NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.fillMaxSize()) {
         composable(Routes.HOME) {
@@ -76,7 +77,10 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
             val identity: IdentityViewModel = hiltViewModel()
             val state by vm.state.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) {
-                vm.checked.collect { r -> Toast.makeText(ctx, ctx.getString(if (r.firstScan) R.string.toast_first_check else R.string.toast_checked, r.appCount), Toast.LENGTH_SHORT).show() }
+                vm.checked.collect { r ->
+                    val text = res.getString(if (r.firstScan) R.string.toast_first_check else R.string.toast_checked, r.appCount)
+                    Toast.makeText(ctx, text, Toast.LENGTH_SHORT).show()
+                }
             }
             val home: @Composable () -> Unit = {
                 state?.let { s ->
@@ -103,7 +107,12 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
             if (twoPanes) {
                 val apps: AppsViewModel = hiltViewModel()
                 val data by apps.data.collectAsStateWithLifecycle()
-                Row { androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { home() }; androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { AppsScreen(data, { nav.navigate(Routes.appDetail(it)) }, { nav.navigate(Routes.SENSORS) }) } }
+                Row {
+                    androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { home() }
+                    androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                        AppsScreen(data, { nav.navigate(Routes.appDetail(it)) }, { nav.navigate(Routes.SENSORS) })
+                    }
+                }
             } else home()
         }
         composable(Routes.APPS) {

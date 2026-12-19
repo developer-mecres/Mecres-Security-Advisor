@@ -17,7 +17,8 @@ abstract class JobWorker(context: Context, params: WorkerParameters, private val
         Result.success()
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
-    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+        // A background job must never crash the app; WorkManager retries with backoff.
         if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
     }
 

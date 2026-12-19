@@ -29,6 +29,12 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             compileSdk {
                 version = release(MecresBuild.COMPILE_SDK) { minorApiLevel = MecresBuild.COMPILE_SDK_MINOR }
             }
+            lint {
+                abortOnError = true
+                // Print every finding into the CI log, since report files can't be downloaded there.
+                textReport = true
+                textOutput = file("stdout")
+            }
             defaultConfig {
                 minSdk = MecresBuild.MIN_SDK
                 targetSdk = MecresBuild.TARGET_SDK

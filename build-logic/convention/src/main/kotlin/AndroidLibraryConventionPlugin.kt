@@ -41,6 +41,8 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                 warningsAsErrors = false
                 error += listOf("MissingTranslation", "HardcodedText", "RtlHardcoded")
                 abortOnError = true
+                textReport = true
+                textOutput = file("stdout")
             }
         }
         configureKotlinJvm17()

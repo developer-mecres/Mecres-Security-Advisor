@@ -61,6 +61,8 @@ object SettingsSerializer : Serializer<AppSettings> {
 
     override val defaultValue = AppSettings()
 
+    /** A damaged settings file falls back to defaults rather than crashing on every start. */
+    @Suppress("SwallowedException")
     override suspend fun readFrom(input: InputStream): AppSettings {
         val bytes = input.readBytes()
         if (bytes.isEmpty()) return defaultValue
