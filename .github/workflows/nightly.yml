@@ -25,7 +25,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - name: Full matrix (35 languages + en-XA/ar-XB, 3 sizes, font 1x and 2x)
-        run: ./gradlew :app:security:recordRoborazziDebug -Pmecres.screenshots=full
+        run: ./gradlew :app:recordRoborazziDebug -Pmecres.screenshots=full
       - uses: actions/upload-artifact@v4
         if: always()
         with:

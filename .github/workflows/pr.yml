@@ -32,13 +32,13 @@ jobs:
         run: python3 -I tools/strings/generate.py "$PWD" && git diff --exit-code security/resources/src/main/res/values/strings_pending_translation.xml
       - name: Unit tests (pure Kotlin and Robolectric)
         # The app module's tests (the screen matrix) run once, in the screenshot step below.
-        run: ./gradlew test testDebugUnitTest --continue -x :app:security:testDebugUnitTest
+        run: ./gradlew test testDebugUnitTest --continue -x :app:testDebugUnitTest
       - name: Lint and static checks
         run: ./gradlew lintDebug detekt --continue
       - name: Screenshots (PR set) and touch targets
-        run: ./gradlew :app:security:recordRoborazziDebug -Pmecres.screenshots=pr
+        run: ./gradlew :app:recordRoborazziDebug -Pmecres.screenshots=pr
       - name: Build debug app
-        run: ./gradlew :app:security:assembleDebug
+        run: ./gradlew :app:assembleDebug
       - uses: actions/upload-artifact@v4
         if: always()
         with:

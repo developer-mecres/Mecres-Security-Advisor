@@ -33,7 +33,7 @@ jobs:
       - name: Tests
         run: ./gradlew test testDebugUnitTest
       - name: Release bundle
-        run: ./gradlew :app:security:bundleRelease
+        run: ./gradlew :app:bundleRelease
         env:
           ORG_GRADLE_PROJECT_mecresSentryDsn: ${{ secrets.SENTRY_DSN }}
           ORG_GRADLE_PROJECT_mecresPosthogKey: ${{ secrets.POSTHOG_KEY }}

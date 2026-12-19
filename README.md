@@ -24,9 +24,9 @@ tools/               string and country-step generators
 
 ```
 ./gradlew test testDebugUnitTest            # all unit tests (pure Kotlin + Robolectric)
-./gradlew :app:security:recordRoborazziDebug -Pmecres.screenshots=pr    # screenshot set for PRs
-./gradlew :app:security:recordRoborazziDebug -Pmecres.screenshots=full  # all 35 languages (nightly)
-./gradlew :app:security:assembleDebug
+./gradlew :app:recordRoborazziDebug -Pmecres.screenshots=pr    # screenshot set for PRs
+./gradlew :app:recordRoborazziDebug -Pmecres.screenshots=full  # all 35 languages (nightly)
+./gradlew :app:assembleDebug
 ```
 
 Secrets for a release build are Gradle properties: `mecresSentryDsn`, `mecresPosthogKey`, `mecresWorkerUrl`,
