@@ -17,7 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      # The repo uses SHA-256 object IDs, which actions/checkout can't fetch yet, so clone by branch name.
+      - name: Check out
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: git clone --depth 1 --branch "$BRANCH" "https://github.com/$REPO.git" .
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
