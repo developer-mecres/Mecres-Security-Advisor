@@ -312,7 +312,7 @@
     <string name="set_daily">Vérification quotidienne</string>
     <string name="set_daily_sub">Tous les jours à %1$s</string>
     <string name="set_quiet">Heures calmes</string>
-    <string name="set_quiet_sub">De %1$s à %2$s. Aucun son d\'alerte. Seules les alertes graves s\'affichent.</string>
+    <string name="set_quiet_sub">Aucun son. La plupart des alertes attendent la fin des heures calmes. Un changement de SIM ou une nouvelle appli à risque vous alerte tout de suite si vous utilisez votre téléphone ; sinon, l\'alerte attend en silence sur l\'écran de verrouillage.</string>
     <string name="set_promise">Notre promesse de confidentialité</string>
     <string name="set_promise_sub">Votre liste d\'applis et vos messages ne quittent jamais votre téléphone</string>
     <string name="set_share_sa_sub">Les fonctions que vous utilisez, et les plantages ou bugs. Uniquement pour améliorer l\'appli.</string>
@@ -400,4 +400,38 @@
     <string name="alert_wifi_connected">Connecté à %1$s</string>
     <string name="alert_wifi_body">Ce Wi-Fi n\'est pas protégé. Évitez la banque en ligne et les paiements tant que vous n\'êtes pas sur un réseau de confiance.</string>
     <string name="alert_wifi_settings">Paramètres Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Quelques autorisations</string>
+    <string name="perm_sa_body">Voir vos applis installées ne demande aucune étape de plus. Vous pourrez modifier ces choix plus tard dans les paramètres du téléphone.</string>
+    <string name="perm_needed">Nécessaires</string>
+    <string name="perm_optional">Facultatives</string>
+    <string name="perm_ask_notif">Notifications</string>
+    <string name="perm_ask_notif_why">Pour vous prévenir des applis à risque et des changements.</string>
+    <string name="perm_overlay">Superposition sur d\'autres applis</string>
+    <string name="perm_overlay_why">Affiche les alertes graves dans une fenêtre par-dessus.</string>
+    <string name="perm_phone">Téléphone</string>
+    <string name="perm_phone_why">Repère quand votre carte SIM change.</string>
+    <string name="perm_battery">Fonctionner en arrière-plan sans limites</string>
+    <string name="perm_battery_why">Pour que les vérifications quotidiennes et les alertes ne prennent pas de retard.</string>
+    <string name="perm_battery_hint">Touchez Batterie, puis Sans restriction</string>
+    <string name="perm_xiaomi_group">Téléphones Xiaomi, Redmi et Poco</string>
+    <string name="perm_xiaomi_note">Ces téléphones bloquent certaines applis si vous n\'activez pas ces options. Nous ne pouvons pas voir si elles sont activées : vérifiez l\'interrupteur dans l\'écran qui s\'ouvre.</string>
+    <string name="perm_autostart">Démarrage automatique</string>
+    <string name="perm_autostart_why">Pour que les vérifications reprennent après le redémarrage du téléphone.</string>
+    <string name="perm_shortcuts">Raccourcis sur l\'écran d\'accueil</string>
+    <string name="perm_shortcuts_why">Permet à l\'appli d\'ajouter son raccourci à votre écran d\'accueil.</string>
+    <string name="perm_selfconf_title">Avez-vous activé %1$s ?</string>
+    <string name="perm_selfconf_body_autostart">Les téléphones Xiaomi, Redmi et Poco n\'indiquent pas ce réglage aux applis, merci donc de confirmer. Dans Démarrage automatique, Mecres Security Advisor doit être activé.</string>
+    <string name="perm_selfconf_body_shortcuts">Les téléphones Xiaomi, Redmi et Poco n\'indiquent pas ce réglage aux applis, merci donc de confirmer. Dans les autorisations de l\'appli, « Créer des raccourcis sur le bureau » doit être autorisé.</string>
+    <string name="perm_selfconf_yes">C\'est fait</string>
+    <string name="perm_selfconf_not_yet">Pas encore</string>
+    <string name="perm_selfconf_open_again">Rouvrir</string>
+    <string name="perm_said_on">Vous l\'avez confirmé</string>
+    <string name="perm_please_check">À vérifier</string>
+    <string name="set_permissions">Autorisations</string>
+    <string name="set_quiet_starts">Début</string>
+    <string name="set_quiet_ends">Fin</string>
+    <string name="set_quiet_start_title">Début des heures calmes</string>
+    <string name="set_quiet_end_title">Fin des heures calmes</string>
 </resources>

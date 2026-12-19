@@ -312,7 +312,7 @@
     <string name="set_daily">Controllo giornaliero</string>
     <string name="set_daily_sub">Ogni giorno alle %1$s</string>
     <string name="set_quiet">Ore di silenzio</string>
-    <string name="set_quiet_sub">Dalle %1$s alle %2$s. Nessun suono di avviso. Compaiono solo gli avvisi gravi.</string>
+    <string name="set_quiet_sub">Nessun suono. La maggior parte degli avvisi aspetta la fine delle ore di silenzio. Un cambio di SIM o una nuova app rischiosa ti avvisano subito se stai usando il telefono; altrimenti l\'avviso aspetta in silenzio sulla schermata di blocco.</string>
     <string name="set_promise">La nostra promessa sulla privacy</string>
     <string name="set_promise_sub">L\'elenco delle tue app e i tuoi messaggi non lasciano mai il telefono</string>
     <string name="set_share_sa_sub">Quali funzioni usi, e arresti anomali o bug. Solo per migliorare l\'app.</string>
@@ -400,4 +400,38 @@
     <string name="alert_wifi_connected">Connesso a %1$s</string>
     <string name="alert_wifi_body">Questo Wi-Fi non è protetto. Evita banca e pagamenti finché non sei su una rete affidabile.</string>
     <string name="alert_wifi_settings">Impostazioni Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Qualche autorizzazione</string>
+    <string name="perm_sa_body">Per vedere le app installate non serve nessun passaggio in più. Puoi cambiare queste scelte più tardi nelle impostazioni del telefono.</string>
+    <string name="perm_needed">Necessarie</string>
+    <string name="perm_optional">Facoltative</string>
+    <string name="perm_ask_notif">Notifiche</string>
+    <string name="perm_ask_notif_why">Per avvisarti di app rischiose e cambiamenti.</string>
+    <string name="perm_overlay">Mostra sopra altre app</string>
+    <string name="perm_overlay_why">Mostra gli avvisi gravi in una finestra sopra le altre.</string>
+    <string name="perm_phone">Telefono</string>
+    <string name="perm_phone_why">Si accorge quando cambia la tua SIM.</string>
+    <string name="perm_battery">Funzionare in background senza limiti</string>
+    <string name="perm_battery_why">Così i controlli giornalieri e gli avvisi non arrivano in ritardo.</string>
+    <string name="perm_battery_hint">Tocca Batteria, poi Senza restrizioni</string>
+    <string name="perm_xiaomi_group">Telefoni Xiaomi, Redmi e Poco</string>
+    <string name="perm_xiaomi_note">Questi telefoni bloccano alcune app se non attivi queste opzioni. Non possiamo vedere se sono attive, quindi controlla l\'interruttore nella schermata che si apre.</string>
+    <string name="perm_autostart">Avvio automatico</string>
+    <string name="perm_autostart_why">Così i controlli ripartono quando il telefono si riavvia.</string>
+    <string name="perm_shortcuts">Scorciatoie nella schermata Home</string>
+    <string name="perm_shortcuts_why">Permette all\'app di aggiungere la sua scorciatoia alla schermata Home.</string>
+    <string name="perm_selfconf_title">Hai attivato %1$s?</string>
+    <string name="perm_selfconf_body_autostart">I telefoni Xiaomi, Redmi e Poco non comunicano questa impostazione alle app, quindi confermalo tu. In Avvio automatico, Mecres Security Advisor deve essere attivo.</string>
+    <string name="perm_selfconf_body_shortcuts">I telefoni Xiaomi, Redmi e Poco non comunicano questa impostazione alle app, quindi confermalo tu. Nelle autorizzazioni dell\'app, \"Crea scorciatoie sul desktop\" deve essere consentito.</string>
+    <string name="perm_selfconf_yes">L\'ho fatto</string>
+    <string name="perm_selfconf_not_yet">Non ancora</string>
+    <string name="perm_selfconf_open_again">Apri di nuovo</string>
+    <string name="perm_said_on">Confermato da te</string>
+    <string name="perm_please_check">Da controllare</string>
+    <string name="set_permissions">Autorizzazioni</string>
+    <string name="set_quiet_starts">Inizio</string>
+    <string name="set_quiet_ends">Fine</string>
+    <string name="set_quiet_start_title">Inizio delle ore di silenzio</string>
+    <string name="set_quiet_end_title">Fine delle ore di silenzio</string>
 </resources>

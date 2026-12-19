@@ -306,7 +306,7 @@
     <string name="set_daily">毎日のチェック</string>
     <string name="set_daily_sub">毎日 %1$s</string>
     <string name="set_quiet">おやすみ時間</string>
-    <string name="set_quiet_sub">%1$s～%2$s。通知音は鳴りません。重要なお知らせだけを表示します。</string>
+    <string name="set_quiet_sub">音は鳴りません。ほとんどのお知らせはおやすみ時間が終わるまで待ちます。SIM の変更や危険な新しいアプリは、端末を使っている最中ならすぐにお知らせし、使っていなければロック画面で静かに待ちます。</string>
     <string name="set_promise">プライバシーのお約束</string>
     <string name="set_promise_sub">アプリの一覧とメッセージが端末の外に出ることはありません</string>
     <string name="set_share_sa_sub">使っている機能と、クラッシュや不具合。アプリの改善だけに使います。</string>
@@ -394,4 +394,38 @@
     <string name="alert_wifi_connected">%1$s に接続中</string>
     <string name="alert_wifi_body">この Wi-Fi は保護されていません。信頼できるネットワークに接続するまで、ネットバンキングや支払いは避けてください。</string>
     <string name="alert_wifi_settings">Wi-Fi 設定</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">いくつかの許可</string>
+    <string name="perm_sa_body">インストール済みアプリを見るのに追加の操作は不要です。これらはあとで端末の設定から変更できます。</string>
+    <string name="perm_needed">必須</string>
+    <string name="perm_optional">任意</string>
+    <string name="perm_ask_notif">通知</string>
+    <string name="perm_ask_notif_why">危険なアプリや変更をお知らせするためです。</string>
+    <string name="perm_overlay">他のアプリの上に重ねて表示</string>
+    <string name="perm_overlay_why">重要な通知をポップアップで表示します。</string>
+    <string name="perm_phone">電話</string>
+    <string name="perm_phone_why">SIM カードが変わったときに気づきます。</string>
+    <string name="perm_battery">バックグラウンドで制限なく動かす</string>
+    <string name="perm_battery_why">毎日のチェックと通知が遅れないようにします。</string>
+    <string name="perm_battery_hint">［バッテリー］をタップして、［制限なし］を選んでください</string>
+    <string name="perm_xiaomi_group">Xiaomi、Redmi、Poco の端末</string>
+    <string name="perm_xiaomi_note">これらの端末では、この設定をオンにしないと一部のアプリがブロックされます。オンかどうかはこちらからは見えないので、開いた画面でスイッチを確認してください。</string>
+    <string name="perm_autostart">自動起動</string>
+    <string name="perm_autostart_why">端末の再起動後もチェックが再開されるようにします。</string>
+    <string name="perm_shortcuts">ホーム画面のショートカット</string>
+    <string name="perm_shortcuts_why">アプリが自分のショートカットをホーム画面に追加できるようにします。</string>
+    <string name="perm_selfconf_title">%1$s をオンにしましたか？</string>
+    <string name="perm_selfconf_body_autostart">Xiaomi、Redmi、Poco の端末はこの設定をアプリに知らせないため、ご自身で確認してください。［自動起動］で Mecres Security Advisor がオンになっている必要があります。</string>
+    <string name="perm_selfconf_body_shortcuts">Xiaomi、Redmi、Poco の端末はこの設定をアプリに知らせないため、ご自身で確認してください。アプリの権限で「デスクトップショートカットの作成」が許可されている必要があります。</string>
+    <string name="perm_selfconf_yes">オンにしました</string>
+    <string name="perm_selfconf_not_yet">まだ</string>
+    <string name="perm_selfconf_open_again">もう一度開く</string>
+    <string name="perm_said_on">オンにしました（確認済み）</string>
+    <string name="perm_please_check">確認してください</string>
+    <string name="set_permissions">権限</string>
+    <string name="set_quiet_starts">開始</string>
+    <string name="set_quiet_ends">終了</string>
+    <string name="set_quiet_start_title">おやすみ時間の開始</string>
+    <string name="set_quiet_end_title">おやすみ時間の終了</string>
 </resources>

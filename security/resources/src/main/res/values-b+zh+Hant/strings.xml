@@ -306,7 +306,7 @@
     <string name="set_daily">每日檢查</string>
     <string name="set_daily_sub">每天 %1$s</string>
     <string name="set_quiet">勿擾時段</string>
-    <string name="set_quiet_sub">%1$s 至 %2$s。不發出提醒音，只顯示嚴重提醒。</string>
+    <string name="set_quiet_sub">不會發出任何聲音。大部分提醒會等到勿擾時段結束。更換 SIM 卡或有風險的新應用程式，如果你正在使用手機會立即提醒；否則會靜靜留在鎖定畫面上。</string>
     <string name="set_promise">我們的隱私承諾</string>
     <string name="set_promise_sub">你的應用程式清單和簡訊絕不會離開你的手機</string>
     <string name="set_share_sa_sub">你使用了哪些功能，以及當機或錯誤。只用來改善應用程式。</string>
@@ -394,4 +394,38 @@
     <string name="alert_wifi_connected">已連上 %1$s</string>
     <string name="alert_wifi_body">這個 Wi-Fi 沒有保護。在連上可信任的網路之前，請不要使用網路銀行或付款。</string>
     <string name="alert_wifi_settings">Wi-Fi 設定</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">幾項權限</string>
+    <string name="perm_sa_body">查看已安裝的應用程式不需要額外步驟。之後可以在手機設定中變更這些選項。</string>
+    <string name="perm_needed">必要</string>
+    <string name="perm_optional">選用</string>
+    <string name="perm_ask_notif">通知</string>
+    <string name="perm_ask_notif_why">以便提醒你有風險的應用程式和變更。</string>
+    <string name="perm_overlay">在其他應用程式上層顯示</string>
+    <string name="perm_overlay_why">以彈出視窗顯示嚴重提醒。</string>
+    <string name="perm_phone">電話</string>
+    <string name="perm_phone_why">發現你的 SIM 卡被更換。</string>
+    <string name="perm_battery">在背景中不受限制地執行</string>
+    <string name="perm_battery_why">讓每日檢查和提醒不會延遲。</string>
+    <string name="perm_battery_hint">輕觸「電池」，再選擇「不受限制」</string>
+    <string name="perm_xiaomi_group">小米、紅米和 Poco 手機</string>
+    <string name="perm_xiaomi_note">這些手機如果不開啟這些選項，會阻擋部分應用程式。我們看不到它們是否已開啟，請在開啟的畫面中檢查開關。</string>
+    <string name="perm_autostart">自動啟動</string>
+    <string name="perm_autostart_why">讓手機重新啟動後檢查能重新開始。</string>
+    <string name="perm_shortcuts">主畫面捷徑</string>
+    <string name="perm_shortcuts_why">讓應用程式可以把自己的捷徑加到主畫面。</string>
+    <string name="perm_selfconf_title">你開啟%1$s了嗎？</string>
+    <string name="perm_selfconf_body_autostart">小米、紅米和 Poco 手機不會把這項設定告訴應用程式，所以請你自行確認。在「自動啟動」中，Mecres Security Advisor 應該是開啟的。</string>
+    <string name="perm_selfconf_body_shortcuts">小米、紅米和 Poco 手機不會把這項設定告訴應用程式，所以請你自行確認。在應用程式權限中，「桌面捷徑」應該設為允許。</string>
+    <string name="perm_selfconf_yes">我已開啟</string>
+    <string name="perm_selfconf_not_yet">還沒</string>
+    <string name="perm_selfconf_open_again">再次開啟</string>
+    <string name="perm_said_on">你已開啟</string>
+    <string name="perm_please_check">請檢查</string>
+    <string name="set_permissions">權限</string>
+    <string name="set_quiet_starts">開始</string>
+    <string name="set_quiet_ends">結束</string>
+    <string name="set_quiet_start_title">勿擾時段開始</string>
+    <string name="set_quiet_end_title">勿擾時段結束</string>
 </resources>

@@ -312,7 +312,7 @@
     <string name="set_daily">Verificare zilnică</string>
     <string name="set_daily_sub">În fiecare zi la %1$s</string>
     <string name="set_quiet">Ore de liniște</string>
-    <string name="set_quiet_sub">%1$s – %2$s. Fără sunete de alertă. Apar doar alertele grave.</string>
+    <string name="set_quiet_sub">Nimic nu scoate sunete. Majoritatea alertelor așteaptă finalul orelor de liniște. O schimbare de SIM sau o aplicație nouă riscantă te anunță imediat dacă folosești telefonul; dacă nu, alerta așteaptă în liniște pe ecranul de blocare.</string>
     <string name="set_promise">Promisiunea noastră de confidențialitate</string>
     <string name="set_promise_sub">Lista aplicațiilor și mesajele tale nu pleacă niciodată de pe telefon</string>
     <string name="set_share_sa_sub">Ce funcții folosești, plus blocări sau erori. Doar ca să îmbunătățim aplicația.</string>
@@ -400,4 +400,38 @@
     <string name="alert_wifi_connected">Conectat la %1$s</string>
     <string name="alert_wifi_body">Acest Wi-Fi nu e protejat. Evită operațiunile bancare și plățile până ești pe o rețea de încredere.</string>
     <string name="alert_wifi_settings">Setări Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Câteva permisiuni</string>
+    <string name="perm_sa_body">Pentru a vedea aplicațiile instalate nu e nevoie de niciun pas în plus. Poți schimba asta mai târziu din setările telefonului.</string>
+    <string name="perm_needed">Necesare</string>
+    <string name="perm_optional">Opționale</string>
+    <string name="perm_ask_notif">Notificări</string>
+    <string name="perm_ask_notif_why">Ca să te putem anunța despre aplicații riscante și schimbări.</string>
+    <string name="perm_overlay">Afișare peste alte aplicații</string>
+    <string name="perm_overlay_why">Afișează alertele grave într-o fereastră pop-up.</string>
+    <string name="perm_phone">Telefon</string>
+    <string name="perm_phone_why">Observă când se schimbă cartela SIM.</string>
+    <string name="perm_battery">Rulează în fundal fără limite</string>
+    <string name="perm_battery_why">Ca verificările zilnice și alertele să nu întârzie.</string>
+    <string name="perm_battery_hint">Atinge Baterie, apoi Fără restricții</string>
+    <string name="perm_xiaomi_group">Telefoane Xiaomi, Redmi și Poco</string>
+    <string name="perm_xiaomi_note">Aceste telefoane blochează unele aplicații dacă nu activezi opțiunile astea. Nu putem vedea dacă sunt activate, așa că verifică comutatorul din ecranul care se deschide.</string>
+    <string name="perm_autostart">Pornire automată</string>
+    <string name="perm_autostart_why">Ca verificările să pornească din nou după ce telefonul repornește.</string>
+    <string name="perm_shortcuts">Comenzi rapide pe ecranul de pornire</string>
+    <string name="perm_shortcuts_why">Permite aplicației să-și adauge comanda rapidă pe ecranul de pornire.</string>
+    <string name="perm_selfconf_title">Ai activat %1$s?</string>
+    <string name="perm_selfconf_body_autostart">Telefoanele Xiaomi, Redmi și Poco nu le spun aplicațiilor cum e această setare, așa că te rugăm să confirmi tu. La Pornire automată, Mecres Security Advisor trebuie să fie activată.</string>
+    <string name="perm_selfconf_body_shortcuts">Telefoanele Xiaomi, Redmi și Poco nu le spun aplicațiilor cum e această setare, așa că te rugăm să confirmi tu. În permisiunile aplicației, „Creează comenzi rapide pe desktop” trebuie să fie permis.</string>
+    <string name="perm_selfconf_yes">Am activat-o</string>
+    <string name="perm_selfconf_not_yet">Încă nu</string>
+    <string name="perm_selfconf_open_again">Deschide din nou</string>
+    <string name="perm_said_on">Ai activat-o</string>
+    <string name="perm_please_check">Verifică</string>
+    <string name="set_permissions">Permisiuni</string>
+    <string name="set_quiet_starts">Începe</string>
+    <string name="set_quiet_ends">Se termină</string>
+    <string name="set_quiet_start_title">Începutul orelor de liniște</string>
+    <string name="set_quiet_end_title">Sfârșitul orelor de liniște</string>
 </resources>

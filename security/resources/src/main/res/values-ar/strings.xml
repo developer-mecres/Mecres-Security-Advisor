@@ -321,7 +321,7 @@
     <string name="set_daily">فحص يومي</string>
     <string name="set_daily_sub">كل يوم الساعة %1$s</string>
     <string name="set_quiet">ساعات الهدوء</string>
-    <string name="set_quiet_sub">من %1$s إلى %2$s. بلا أصوات تنبيه. تظهر التنبيهات الخطيرة فقط.</string>
+    <string name="set_quiet_sub">لا شيء يصدر صوتًا. تنتظر معظم التنبيهات حتى تنتهي ساعات الهدوء. أما تغيير الشريحة أو تطبيق جديد خطر فينبّهك فورًا إن كنت تستخدم هاتفك، وإلا ينتظر التنبيه بصمت على شاشة القفل.</string>
     <string name="set_promise">وعدنا بالخصوصية</string>
     <string name="set_promise_sub">قائمة تطبيقاتك ورسائلك لا تغادر هاتفك أبدًا</string>
     <string name="set_share_sa_sub">الميزات التي تستخدمها، والأعطال أو الأخطاء. فقط لتحسين التطبيق.</string>
@@ -409,4 +409,38 @@
     <string name="alert_wifi_connected">متصل بـ %1$s</string>
     <string name="alert_wifi_body">شبكة Wi-Fi هذه غير محمية. تجنّب العمليات البنكية والمدفوعات حتى تتصل بشبكة موثوقة.</string>
     <string name="alert_wifi_settings">إعدادات Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">بعض الأذونات</string>
+    <string name="perm_sa_body">لا تحتاج رؤية تطبيقاتك المثبّتة إلى أي خطوة إضافية. يمكنك تغيير هذه لاحقًا من إعدادات هاتفك.</string>
+    <string name="perm_needed">مطلوبة</string>
+    <string name="perm_optional">اختيارية</string>
+    <string name="perm_ask_notif">الإشعارات</string>
+    <string name="perm_ask_notif_why">لنخبرك بالتطبيقات الخطرة والتغييرات.</string>
+    <string name="perm_overlay">الظهور فوق التطبيقات الأخرى</string>
+    <string name="perm_overlay_why">يعرض التنبيهات الخطيرة في نافذة منبثقة.</string>
+    <string name="perm_phone">الهاتف</string>
+    <string name="perm_phone_why">يلاحظ تغيُّر شريحة SIM.</string>
+    <string name="perm_battery">التشغيل في الخلفية بلا قيود</string>
+    <string name="perm_battery_why">حتى لا تتأخر الفحوصات اليومية والتنبيهات.</string>
+    <string name="perm_battery_hint">اضغط على البطارية، ثم غير مقيَّد</string>
+    <string name="perm_xiaomi_group">هواتف Xiaomi وRedmi وPoco</string>
+    <string name="perm_xiaomi_note">تحظر هذه الهواتف بعض التطبيقات ما لم تشغّل هذه الخيارات. لا يمكننا معرفة إن كانت مفعّلة، لذا تحقّق من المفتاح في الشاشة التي ستُفتح.</string>
+    <string name="perm_autostart">التشغيل التلقائي</string>
+    <string name="perm_autostart_why">حتى تبدأ الفحوصات من جديد بعد إعادة تشغيل الهاتف.</string>
+    <string name="perm_shortcuts">اختصارات الشاشة الرئيسية</string>
+    <string name="perm_shortcuts_why">يسمح للتطبيق بإضافة اختصاره إلى الشاشة الرئيسية.</string>
+    <string name="perm_selfconf_title">هل شغّلت «%1$s»؟</string>
+    <string name="perm_selfconf_body_autostart">هواتف Xiaomi وRedmi وPoco لا تُخبر التطبيقات بهذا الإعداد، لذا يُرجى التأكيد بنفسك. في التشغيل التلقائي، يجب أن يكون Mecres Security Advisor مفعّلًا.</string>
+    <string name="perm_selfconf_body_shortcuts">هواتف Xiaomi وRedmi وPoco لا تُخبر التطبيقات بهذا الإعداد، لذا يُرجى التأكيد بنفسك. في أذونات التطبيق، يجب السماح بـ«إنشاء اختصارات على سطح المكتب».</string>
+    <string name="perm_selfconf_yes">شغّلته</string>
+    <string name="perm_selfconf_not_yet">ليس بعد</string>
+    <string name="perm_selfconf_open_again">افتحه مرة أخرى</string>
+    <string name="perm_said_on">شغّلته أنت</string>
+    <string name="perm_please_check">يُرجى التحقق</string>
+    <string name="set_permissions">الأذونات</string>
+    <string name="set_quiet_starts">يبدأ</string>
+    <string name="set_quiet_ends">ينتهي</string>
+    <string name="set_quiet_start_title">بداية ساعات الهدوء</string>
+    <string name="set_quiet_end_title">نهاية ساعات الهدوء</string>
 </resources>

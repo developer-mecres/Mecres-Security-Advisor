@@ -1,0 +1,132 @@
+package com.mecres.security.alerts
+
+import android.content.Context
+import android.graphics.PixelFormat
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.view.Gravity
+import android.view.WindowManager
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.mecres.core.designsystem.MecresTheme
+import com.mecres.core.ui.PrimaryButton
+import com.mecres.core.ui.QuietButton
+import com.mecres.core.ui.SecondaryButton
+import com.mecres.security.model.Finding
+import com.mecres.security.model.FindingType
+import com.mecres.security.resources.R
+import com.mecres.security.risk.FixAction
+import com.mecres.security.risk.FixActions
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
+
+/** P1 pop-up over other apps (section 6). Only for P1, one main button, always dismissable. */
+interface OverlayController {
+    /** Returns false if the pop-up could not be shown; the caller then posts a notification. */
+    fun show(finding: Finding): Boolean
+
+    object Noop : OverlayController { override fun show(finding: Finding) = false }
+}
+
+/**
+ * Adds a TYPE_APPLICATION_OVERLAY card through WindowManager (needs "Display over other apps").
+ * CHECK AT BUILD: background start rules on API 34+; if a phone refuses, we fall back to the
+ * notification, so nothing is lost.
+ */
+class WindowOverlayController(
+    private val context: Context,
+    private val texts: FindingTexts,
+    private val onTrustApp: (String) -> Unit,
+    private val openSafetyHelp: () -> Unit,
+) : OverlayController {
+    private val main = Handler(Looper.getMainLooper())
+
+    override fun show(finding: Finding): Boolean {
+        if (!Settings.canDrawOverlays(context)) return false
+        if (Looper.myLooper() == Looper.getMainLooper()) return runCatching { add(finding) }.isSuccess
+        val done = CompletableDeferred<Boolean>()
+        main.post { done.complete(runCatching { add(finding) }.isSuccess) }
+        return runBlocking { done.await() }
+    }
+
+    private fun add(finding: Finding) {
+        val wm = context.getSystemService(WindowManager::class.java)
+        val owner = OverlayOwner()
+        val view = ComposeView(context)
+        view.setViewTreeLifecycleOwner(owner)
+        view.setViewTreeSavedStateRegistryOwner(owner)
+        val close = { owner.destroy(); runCatching { wm.removeView(view) }; Unit }
+        view.setContent { MecresTheme { AlertCard(finding, close) } }
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT,
+        ).apply { gravity = Gravity.CENTER }
+        owner.start()
+        wm.addView(view, params)
+    }
+
+    @Composable
+    private fun AlertCard(f: Finding, close: () -> Unit) {
+        val t = texts.of(f)
+        Surface(Modifier.fillMaxWidth().padding(20.dp), shape = RoundedCornerShape(28.dp), color = MecresTheme.colors.dialog) {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(t.title, style = MaterialTheme.typography.titleLarge)
+                if (f.type.isAppFinding) Text(texts.label(f.subject), style = MaterialTheme.typography.titleSmall)
+                Text(t.body, style = MaterialTheme.typography.bodyMedium)
+                when (f.type) {
+                    FindingType.SIDELOADED -> {
+                        PrimaryButton(context.getString(R.string.detail_uninstall), { FixIntents.launch(context, FixIntents.forAction(context, FixAction.UNINSTALL, f.subject)); close() }, Modifier.fillMaxWidth())
+                        SecondaryButton(context.getString(R.string.detail_trust_app), { onTrustApp(f.subject); close() }, Modifier.fillMaxWidth())
+                        QuietButton(context.getString(R.string.common_not_now), close, Modifier.fillMaxWidth())
+                        Text(context.getString(R.string.alert_risky_remind), style = MaterialTheme.typography.bodySmall, color = MecresTheme.colors.sub)
+                    }
+                    FindingType.SIM_CHANGED -> {
+                        PrimaryButton(context.getString(R.string.get_help), { openSafetyHelp(); close() }, Modifier.fillMaxWidth())
+                        SecondaryButton(context.getString(R.string.alert_sim_me), close, Modifier.fillMaxWidth())
+                    }
+                    else -> {
+                        PrimaryButton(context.getString(R.string.common_open_settings), {
+                            FixIntents.launch(context, FixIntents.forAction(context, FixActions.primary(f.type), f.subject.takeIf { f.type.isAppFinding }))
+                            close()
+                        }, Modifier.fillMaxWidth())
+                        QuietButton(context.getString(R.string.common_not_now), close, Modifier.fillMaxWidth())
+                    }
+                }
+            }
+        }
+    }
+
+    private class OverlayOwner : LifecycleOwner, SavedStateRegistryOwner {
+        private val registry = LifecycleRegistry(this)
+        private val saved = SavedStateRegistryController.create(this)
+        override val lifecycle: Lifecycle get() = registry
+        override val savedStateRegistry: SavedStateRegistry get() = saved.savedStateRegistry
+        fun start() {
+            saved.performRestore(null)
+            registry.currentState = Lifecycle.State.RESUMED
+        }
+        fun destroy() { registry.currentState = Lifecycle.State.DESTROYED }
+    }
+}

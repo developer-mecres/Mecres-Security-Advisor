@@ -24,8 +24,8 @@ class ScanCoordinator(
     private val reconciler: FindingReconciler,
     private val onChange: FindingListener,
     private val clock: () -> ZonedDateTime,
-) {
-    suspend fun fullScan(): ScanResult {
+) : Scans {
+    override suspend fun fullScan(): ScanResult {
         val known = snapshots.knownPackagesOrNull()
         val installed = withTrust(apps.all())
         val candidates = engine.evaluate(input(installed, known, simChanged()))
@@ -34,7 +34,7 @@ class ScanCoordinator(
         return result.copy(appCount = installed.size)
     }
 
-    suspend fun partialScan(packages: List<String>): ScanResult {
+    override suspend fun partialScan(packages: List<String>): ScanResult {
         val known = snapshots.knownPackagesOrNull() ?: return fullScan()
         val present = withTrust(apps.only(packages))
         val scope = ReconcileScope.Packages(packages.toSet())
@@ -47,7 +47,7 @@ class ScanCoordinator(
     }
 
     /** Device settings, SIM and Play Protect, without re-reading apps (every 6 h / 1 h). */
-    suspend fun deviceCheck(): ScanResult {
+    override suspend fun deviceCheck(): ScanResult {
         val known = snapshots.knownPackagesOrNull() ?: return fullScan()
         val stored = snapshots.all()
         val candidates = engine.evaluate(input(stored, known, simChanged())).filter { !it.type.isAppFinding }

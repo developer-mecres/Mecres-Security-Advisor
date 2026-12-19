@@ -309,7 +309,7 @@
     <string name="set_daily">بررسی روزانه</string>
     <string name="set_daily_sub">هر روز ساعت %1$s</string>
     <string name="set_quiet">ساعت‌های سکوت</string>
-    <string name="set_quiet_sub">%1$s تا %2$s. بدون صدای هشدار. فقط هشدارهای جدی نشان داده می‌شوند.</string>
+    <string name="set_quiet_sub">هیچ صدایی پخش نمی‌شود. بیشتر هشدارها تا پایان ساعت‌های سکوت صبر می‌کنند. تعویض سیم‌کارت یا برنامه جدید پرخطر، اگر از گوشی استفاده می‌کنید فوراً به شما هشدار می‌دهد؛ وگرنه هشدار بی‌صدا روی صفحه قفل می‌ماند.</string>
     <string name="set_promise">قول ما درباره حریم خصوصی</string>
     <string name="set_promise_sub">فهرست برنامه‌ها و پیام‌های شما هرگز از گوشی خارج نمی‌شوند</string>
     <string name="set_share_sa_sub">کدام قابلیت‌ها را استفاده می‌کنید، و خرابی‌ها یا اشکال‌ها. فقط برای بهتر کردن برنامه.</string>
@@ -397,4 +397,38 @@
     <string name="alert_wifi_connected">به %1$s وصل شد</string>
     <string name="alert_wifi_body">این Wi-Fi محافظت‌شده نیست. تا وقتی به شبکه مطمئنی وصل نشده‌اید، کار بانکی و پرداخت انجام ندهید.</string>
     <string name="alert_wifi_settings">تنظیمات Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">چند مجوز</string>
+    <string name="perm_sa_body">برای دیدن برنامه‌های نصب‌شده شما مرحله دیگری لازم نیست. بعداً می‌توانید این‌ها را در تنظیمات گوشی تغییر دهید.</string>
+    <string name="perm_needed">لازم</string>
+    <string name="perm_optional">اختیاری</string>
+    <string name="perm_ask_notif">اعلان‌ها</string>
+    <string name="perm_ask_notif_why">تا درباره برنامه‌های پرخطر و تغییرات به شما خبر بدهیم.</string>
+    <string name="perm_overlay">نمایش روی برنامه‌های دیگر</string>
+    <string name="perm_overlay_why">هشدارهای جدی را در یک پنجره بازشو نشان می‌دهد.</string>
+    <string name="perm_phone">تلفن</string>
+    <string name="perm_phone_why">متوجه می‌شود که سیم‌کارت شما عوض شده است.</string>
+    <string name="perm_battery">اجرا در پس‌زمینه بدون محدودیت</string>
+    <string name="perm_battery_why">تا بررسی‌های روزانه و هشدارها دیر نشوند.</string>
+    <string name="perm_battery_hint">روی باتری بزنید، بعد روی بدون محدودیت</string>
+    <string name="perm_xiaomi_group">گوشی‌های Xiaomi، Redmi و Poco</string>
+    <string name="perm_xiaomi_note">این گوشی‌ها اگر این گزینه‌ها را روشن نکنید، بعضی برنامه‌ها را مسدود می‌کنند. ما نمی‌توانیم ببینیم روشن هستند یا نه، پس کلید را در صفحه‌ای که باز می‌شود بررسی کنید.</string>
+    <string name="perm_autostart">شروع خودکار</string>
+    <string name="perm_autostart_why">تا بررسی‌ها بعد از راه‌اندازی دوباره گوشی، دوباره شروع شوند.</string>
+    <string name="perm_shortcuts">میان‌برهای صفحه اصلی</string>
+    <string name="perm_shortcuts_why">به برنامه اجازه می‌دهد میان‌بر خودش را به صفحه اصلی اضافه کند.</string>
+    <string name="perm_selfconf_title">«%1$s» را روشن کردید؟</string>
+    <string name="perm_selfconf_body_autostart">گوشی‌های Xiaomi، Redmi و Poco این تنظیم را به برنامه‌ها نمی‌گویند، پس لطفاً خودتان تأیید کنید. در شروع خودکار، Mecres Security Advisor باید روشن باشد.</string>
+    <string name="perm_selfconf_body_shortcuts">گوشی‌های Xiaomi، Redmi و Poco این تنظیم را به برنامه‌ها نمی‌گویند، پس لطفاً خودتان تأیید کنید. در مجوزهای برنامه، «ایجاد میان‌بر روی دسکتاپ» باید مجاز باشد.</string>
+    <string name="perm_selfconf_yes">روشنش کردم</string>
+    <string name="perm_selfconf_not_yet">هنوز نه</string>
+    <string name="perm_selfconf_open_again">باز کردن دوباره</string>
+    <string name="perm_said_on">روشنش کردید</string>
+    <string name="perm_please_check">لطفاً بررسی کنید</string>
+    <string name="set_permissions">مجوزها</string>
+    <string name="set_quiet_starts">شروع</string>
+    <string name="set_quiet_ends">پایان</string>
+    <string name="set_quiet_start_title">شروع ساعت‌های سکوت</string>
+    <string name="set_quiet_end_title">پایان ساعت‌های سکوت</string>
 </resources>

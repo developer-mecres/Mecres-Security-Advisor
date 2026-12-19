@@ -306,7 +306,7 @@
     <string name="set_daily">ตรวจรายวัน</string>
     <string name="set_daily_sub">ทุกวันเวลา %1$s</string>
     <string name="set_quiet">ช่วงเวลาเงียบ</string>
-    <string name="set_quiet_sub">%1$s ถึง %2$s ไม่มีเสียงแจ้งเตือน แสดงเฉพาะการแจ้งเตือนที่ร้ายแรง</string>
+    <string name="set_quiet_sub">ไม่มีเสียงใดๆ การแจ้งเตือนส่วนใหญ่จะรอจนหมดช่วงเวลาเงียบ ถ้าซิมเปลี่ยนหรือมีแอปใหม่ที่เสี่ยง จะแจ้งทันทีหากคุณกำลังใช้โทรศัพท์ ถ้าไม่ได้ใช้ การแจ้งเตือนจะรอเงียบๆ บนหน้าจอล็อก</string>
     <string name="set_promise">คำมั่นด้านความเป็นส่วนตัว</string>
     <string name="set_promise_sub">รายการแอปและข้อความของคุณไม่เคยออกจากโทรศัพท์</string>
     <string name="set_share_sa_sub">ฟีเจอร์ที่คุณใช้ และข้อขัดข้องหรือบั๊ก เพื่อปรับปรุงแอปเท่านั้น</string>
@@ -394,4 +394,38 @@
     <string name="alert_wifi_connected">เชื่อมต่อกับ %1$s</string>
     <string name="alert_wifi_body">Wi-Fi นี้ไม่มีการป้องกัน เลี่ยงการทำธุรกรรมธนาคารหรือจ่ายเงินจนกว่าจะใช้เครือข่ายที่เชื่อถือได้</string>
     <string name="alert_wifi_settings">การตั้งค่า Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">สิทธิ์บางอย่าง</string>
+    <string name="perm_sa_body">การดูแอปที่ติดตั้งไว้ไม่ต้องทำขั้นตอนเพิ่ม คุณเปลี่ยนการตั้งค่าเหล่านี้ภายหลังได้ในการตั้งค่าโทรศัพท์</string>
+    <string name="perm_needed">จำเป็น</string>
+    <string name="perm_optional">ไม่บังคับ</string>
+    <string name="perm_ask_notif">การแจ้งเตือน</string>
+    <string name="perm_ask_notif_why">เพื่อให้เราแจ้งคุณเรื่องแอปเสี่ยงและการเปลี่ยนแปลงได้</string>
+    <string name="perm_overlay">แสดงทับแอปอื่น</string>
+    <string name="perm_overlay_why">แสดงการแจ้งเตือนร้ายแรงเป็นป๊อปอัป</string>
+    <string name="perm_phone">โทรศัพท์</string>
+    <string name="perm_phone_why">รู้เมื่อซิมการ์ดของคุณเปลี่ยน</string>
+    <string name="perm_battery">ทำงานเบื้องหลังได้ไม่จำกัด</string>
+    <string name="perm_battery_why">เพื่อให้การตรวจรายวันและการแจ้งเตือนไม่ล่าช้า</string>
+    <string name="perm_battery_hint">แตะแบตเตอรี่ แล้วแตะไม่จำกัด</string>
+    <string name="perm_xiaomi_group">โทรศัพท์ Xiaomi, Redmi และ Poco</string>
+    <string name="perm_xiaomi_note">โทรศัพท์เหล่านี้จะบล็อกบางแอปถ้าคุณไม่เปิดตัวเลือกเหล่านี้ เราดูไม่ได้ว่าเปิดอยู่หรือไม่ จึงโปรดตรวจสวิตช์ในหน้าจอที่เปิดขึ้น</string>
+    <string name="perm_autostart">เริ่มอัตโนมัติ</string>
+    <string name="perm_autostart_why">เพื่อให้การตรวจเริ่มใหม่หลังโทรศัพท์รีสตาร์ท</string>
+    <string name="perm_shortcuts">ทางลัดบนหน้าจอหลัก</string>
+    <string name="perm_shortcuts_why">ให้แอปเพิ่มทางลัดของตัวเองลงในหน้าจอหลัก</string>
+    <string name="perm_selfconf_title">คุณเปิด %1$s แล้วหรือยัง</string>
+    <string name="perm_selfconf_body_autostart">โทรศัพท์ Xiaomi, Redmi และ Poco ไม่บอกแอปเรื่องการตั้งค่านี้ จึงต้องรบกวนยืนยันเอง ในเริ่มอัตโนมัติ ต้องเปิด Mecres Security Advisor ไว้</string>
+    <string name="perm_selfconf_body_shortcuts">โทรศัพท์ Xiaomi, Redmi และ Poco ไม่บอกแอปเรื่องการตั้งค่านี้ จึงต้องรบกวนยืนยันเอง ในสิทธิ์ของแอป ต้องอนุญาต \"สร้างทางลัดบนเดสก์ท็อป\"</string>
+    <string name="perm_selfconf_yes">เปิดแล้ว</string>
+    <string name="perm_selfconf_not_yet">ยัง</string>
+    <string name="perm_selfconf_open_again">เปิดอีกครั้ง</string>
+    <string name="perm_said_on">คุณเปิดแล้ว</string>
+    <string name="perm_please_check">โปรดตรวจสอบ</string>
+    <string name="set_permissions">สิทธิ์</string>
+    <string name="set_quiet_starts">เริ่ม</string>
+    <string name="set_quiet_ends">สิ้นสุด</string>
+    <string name="set_quiet_start_title">เริ่มช่วงเวลาเงียบ</string>
+    <string name="set_quiet_end_title">สิ้นสุดช่วงเวลาเงียบ</string>
 </resources>

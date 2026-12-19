@@ -309,7 +309,7 @@
     <string name="set_daily">ದಿನನಿತ್ಯದ ಪರಿಶೀಲನೆ</string>
     <string name="set_daily_sub">ಪ್ರತಿದಿನ %1$s ಕ್ಕೆ</string>
     <string name="set_quiet">ನಿಶ್ಶಬ್ದ ಸಮಯ</string>
-    <string name="set_quiet_sub">%1$s ರಿಂದ %2$s. ಎಚ್ಚರಿಕೆ ಶಬ್ದಗಳಿಲ್ಲ. ಗಂಭೀರ ಎಚ್ಚರಿಕೆಗಳು ಮಾತ್ರ ಕಾಣಿಸುತ್ತವೆ.</string>
+    <string name="set_quiet_sub">ಯಾವ ಶಬ್ದವೂ ಬರುವುದಿಲ್ಲ. ಹೆಚ್ಚಿನ ಎಚ್ಚರಿಕೆಗಳು ನಿಶ್ಶಬ್ದ ಸಮಯ ಮುಗಿಯುವವರೆಗೆ ಕಾಯುತ್ತವೆ. ನೀವು ಫೋನ್ ಬಳಸುತ್ತಿದ್ದರೆ SIM ಬದಲಾವಣೆ ಅಥವಾ ಅಪಾಯಕಾರಿ ಹೊಸ ಆ್ಯಪ್ ಎಚ್ಚರಿಕೆ ತಕ್ಷಣ ಬರುತ್ತದೆ; ಇಲ್ಲದಿದ್ದರೆ ಅದು ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಶಾಂತವಾಗಿ ಕಾಯುತ್ತದೆ.</string>
     <string name="set_promise">ನಮ್ಮ ಗೌಪ್ಯತಾ ಭರವಸೆ</string>
     <string name="set_promise_sub">ನಿಮ್ಮ ಆ್ಯಪ್ ಪಟ್ಟಿ ಮತ್ತು ಮೆಸೇಜ್‌ಗಳು ಎಂದಿಗೂ ನಿಮ್ಮ ಫೋನ್‌ನಿಂದ ಹೊರಗೆ ಹೋಗುವುದಿಲ್ಲ</string>
     <string name="set_share_sa_sub">ನೀವು ಯಾವ ಫೀಚರ್‌ಗಳನ್ನು ಬಳಸುತ್ತೀರಿ, ಮತ್ತು ಕ್ರ್ಯಾಶ್ ಅಥವಾ ದೋಷಗಳು. ಆ್ಯಪ್ ಸುಧಾರಿಸಲು ಮಾತ್ರ.</string>
@@ -397,4 +397,38 @@
     <string name="alert_wifi_connected">%1$s ಗೆ ಸಂಪರ್ಕಿತ</string>
     <string name="alert_wifi_body">ಈ Wi-Fi ಸುರಕ್ಷಿತವಲ್ಲ. ನಂಬಿಕೆಯ ನೆಟ್‌ವರ್ಕ್‌ಗೆ ಬರುವವರೆಗೆ ಬ್ಯಾಂಕಿಂಗ್ ಅಥವಾ ಪಾವತಿ ಮಾಡಬೇಡಿ.</string>
     <string name="alert_wifi_settings">Wi-Fi ಸೆಟ್ಟಿಂಗ್‌ಗಳು</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">ಕೆಲವು ಅನುಮತಿಗಳು</string>
+    <string name="perm_sa_body">ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದ ಆ್ಯಪ್‌ಗಳನ್ನು ನೋಡಲು ಬೇರೆ ಯಾವುದೇ ಹಂತ ಬೇಕಿಲ್ಲ. ಇವನ್ನು ನಂತರ ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು.</string>
+    <string name="perm_needed">ಅಗತ್ಯ</string>
+    <string name="perm_optional">ಐಚ್ಛಿಕ</string>
+    <string name="perm_ask_notif">ನೋಟಿಫಿಕೇಶನ್‌ಗಳು</string>
+    <string name="perm_ask_notif_why">ಅಪಾಯಕಾರಿ ಆ್ಯಪ್‌ಗಳು ಮತ್ತು ಬದಲಾವಣೆಗಳ ಬಗ್ಗೆ ನಿಮಗೆ ತಿಳಿಸಲು.</string>
+    <string name="perm_overlay">ಇತರ ಆ್ಯಪ್‌ಗಳ ಮೇಲೆ ತೋರಿಸಿ</string>
+    <string name="perm_overlay_why">ಗಂಭೀರ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ ತೋರಿಸುತ್ತದೆ.</string>
+    <string name="perm_phone">ಫೋನ್</string>
+    <string name="perm_phone_why">ನಿಮ್ಮ SIM ಕಾರ್ಡ್ ಬದಲಾದಾಗ ಗುರುತಿಸುತ್ತದೆ.</string>
+    <string name="perm_battery">ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಮಿತಿಯಿಲ್ಲದೆ ಓಡಲು ಬಿಡಿ</string>
+    <string name="perm_battery_why">ದೈನಂದಿನ ಪರಿಶೀಲನೆ ಮತ್ತು ಎಚ್ಚರಿಕೆಗಳು ತಡವಾಗದಂತೆ.</string>
+    <string name="perm_battery_hint">ಬ್ಯಾಟರಿ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ, ನಂತರ Unrestricted ಮೇಲೆ</string>
+    <string name="perm_xiaomi_group">Xiaomi, Redmi ಮತ್ತು Poco ಫೋನ್‌ಗಳು</string>
+    <string name="perm_xiaomi_note">ಇವನ್ನು ಆನ್ ಮಾಡದಿದ್ದರೆ ಈ ಫೋನ್‌ಗಳು ಕೆಲವು ಆ್ಯಪ್‌ಗಳನ್ನು ತಡೆಯುತ್ತವೆ. ಇವು ಆನ್ ಆಗಿವೆಯೇ ಎಂದು ನಮಗೆ ಕಾಣುವುದಿಲ್ಲ, ಹಾಗಾಗಿ ತೆರೆಯುವ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಸ್ವಿಚ್ ಪರಿಶೀಲಿಸಿ.</string>
+    <string name="perm_autostart">ಆಟೋಸ್ಟಾರ್ಟ್</string>
+    <string name="perm_autostart_why">ಫೋನ್ ರೀಸ್ಟಾರ್ಟ್ ಆದ ಮೇಲೆ ಪರಿಶೀಲನೆಗಳು ಮತ್ತೆ ಶುರುವಾಗಲು.</string>
+    <string name="perm_shortcuts">ಹೋಮ್ ಸ್ಕ್ರೀನ್ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳು</string>
+    <string name="perm_shortcuts_why">ಆ್ಯಪ್ ತನ್ನ ಶಾರ್ಟ್‌ಕಟ್ ಅನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಲು ಬಿಡುತ್ತದೆ.</string>
+    <string name="perm_selfconf_title">ನೀವು %1$s ಆನ್ ಮಾಡಿದ್ದೀರಾ?</string>
+    <string name="perm_selfconf_body_autostart">Xiaomi, Redmi ಮತ್ತು Poco ಫೋನ್‌ಗಳು ಈ ಸೆಟ್ಟಿಂಗ್ ಅನ್ನು ಆ್ಯಪ್‌ಗಳಿಗೆ ತಿಳಿಸುವುದಿಲ್ಲ, ಹಾಗಾಗಿ ದಯವಿಟ್ಟು ನೀವೇ ಖಚಿತಪಡಿಸಿ. ಆಟೋಸ್ಟಾರ್ಟ್‌ನಲ್ಲಿ Mecres Security Advisor ಆನ್ ಆಗಿರಬೇಕು.</string>
+    <string name="perm_selfconf_body_shortcuts">Xiaomi, Redmi ಮತ್ತು Poco ಫೋನ್‌ಗಳು ಈ ಸೆಟ್ಟಿಂಗ್ ಅನ್ನು ಆ್ಯಪ್‌ಗಳಿಗೆ ತಿಳಿಸುವುದಿಲ್ಲ, ಹಾಗಾಗಿ ದಯವಿಟ್ಟು ನೀವೇ ಖಚಿತಪಡಿಸಿ. ಆ್ಯಪ್ ಅನುಮತಿಗಳಲ್ಲಿ \"ಡೆಸ್ಕ್‌ಟಾಪ್ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳನ್ನು ರಚಿಸಿ\" ಗೆ ಅನುಮತಿ ಇರಬೇಕು.</string>
+    <string name="perm_selfconf_yes">ನಾನು ಆನ್ ಮಾಡಿದ್ದೇನೆ</string>
+    <string name="perm_selfconf_not_yet">ಇನ್ನೂ ಇಲ್ಲ</string>
+    <string name="perm_selfconf_open_again">ಮತ್ತೆ ತೆರೆಯಿರಿ</string>
+    <string name="perm_said_on">ನೀವು ಆನ್ ಮಾಡಿದ್ದೀರಿ</string>
+    <string name="perm_please_check">ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ</string>
+    <string name="set_permissions">ಅನುಮತಿಗಳು</string>
+    <string name="set_quiet_starts">ಆರಂಭ</string>
+    <string name="set_quiet_ends">ಮುಕ್ತಾಯ</string>
+    <string name="set_quiet_start_title">ನಿಶ್ಶಬ್ದ ಸಮಯದ ಆರಂಭ</string>
+    <string name="set_quiet_end_title">ನಿಶ್ಶಬ್ದ ಸಮಯದ ಮುಕ್ತಾಯ</string>
 </resources>

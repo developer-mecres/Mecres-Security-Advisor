@@ -41,10 +41,12 @@ security-advisor,ta,common_no_ads_title,"No ads, ever","விளம்பரங
 sms-organizer,ta,fin_who_spent,See who spent what,யார் எவ்வளவு செலவு செய்தார் என்று பாருங்கள்,2.4,no
 sms-organizer,el,backup_now,Back up now,Δημιουργία αντιγράφου τώρα,2.4,no
 sms-organizer,el,rem_mark_bill_paid,Mark bill paid,Σήμανση λογαριασμού ως πληρωμένου,2.4,no
+sms-organizer,fr,perm_autostart,Autostart,Démarrage automatique,2.3,no
 sms-organizer,de,rem_mark_paid,Mark paid,Als bezahlt markieren,2.3,no
 sms-organizer,uk,perm_default_sms,Default SMS app,Застосунок для SMS за замовчуванням,2.3,no
 sms-organizer,pl,rem_mark_paid,Mark paid,Oznacz jako zapłacone,2.3,no
 sms-organizer,ta,rem_was_due,was due %1$s,%1$s அன்று செலுத்த வேண்டியது,2.3,no
+security-advisor,fr,perm_autostart,Autostart,Démarrage automatique,2.3,no
 security-advisor,ta,help_do_now,Do these now,இப்போதே இவற்றைச் செய்யுங்கள்,2.3,no
 security-advisor,ta,alert_sim_me,It was me,இதை நான்தான் செய்தேன்,2.3,no
 sms-organizer,nl,lock_pin,Use phone PIN,Pincode van telefoon gebruiken,2.3,no
@@ -72,6 +74,7 @@ sms-organizer,bn,rem_mark_bill_paid,Mark bill paid,বিল পেমেন্�
 security-advisor,fil,id_show_steps,Show steps for,Mga hakbang para sa bansang ito,2.2,no
 security-advisor,ta,perm_loc_d,Can see where you are,நீங்கள் எங்கே இருக்கிறீர்கள் என்று பார்க்கலாம்,2.2,no
 sms-organizer,fa,menu_mark_all_read,Mark all as read,علامت‌گذاری همه به‌عنوان خوانده‌شده,2.2,no
+sms-organizer,ta,perm_said_on,You said it's on,நீங்கள் சொன்னபடி இயக்கத்தில் உள்ளது,2.2,no
 security-advisor,fr,set_daily,Daily check,Vérification quotidienne,2.2,no
 security-advisor,gu,id_show_how,Show me how,કેવી રીતે કરવું તે બતાવો,2.2,no
 sms-organizer,uk,nav_messages_app,Messages app,Застосунок для повідомлень,2.2,no
@@ -89,6 +92,7 @@ sms-organizer,pl,rem_mark_bill_paid,Mark bill paid,Oznacz rachunek jako zapłaco
 sms-organizer,el,set_household,Household link,Κοινός λογαριασμός νοικοκυριού,2.1,no
 sms-organizer,ta,rem_what_hint,Pay school fees,பள்ளிக் கட்டணம் செலுத்த வேண்டும்,2.1,no
 security-advisor,ro,promise_title,Privacy promise,Promisiunea de confidențialitate,2.1,no
+sms-organizer,fr,perm_said_on,You said it's on,Vous avez indiqué que c'est activé,2.1,no
 sms-organizer,bn,pp_consent_title,Help us improve?,আমাদের আরও ভালো হতে সাহায্য করবেন?,2.1,no
 security-advisor,el,set_new_app,New app warnings,Προειδοποιήσεις για νέες εφαρμογές,2.1,no
 security-advisor,bn,pp_consent_title,Help us improve?,আমাদের আরও ভালো হতে সাহায্য করবেন?,2.1,no
@@ -170,6 +174,8 @@ security-advisor,fil,help_show_for,Show help for,Tulong para sa bansang ito,2.0,
 security-advisor,sw,common_no_ads_title,"No ads, ever","Hakuna matangazo, milele",2.0,no
 sms-organizer,it,set_otp_speak,Read code aloud button,Pulsante per leggere il codice ad alta voce,2.0,yes
 security-advisor,sw,av_none,No antivirus app found,Hakuna programu ya antivirusi iliyopatikana,2.0,no
+sms-organizer,es,perm_shortcuts,Home screen shortcuts,Accesos directos en la pantalla de inicio,2.0,no
+security-advisor,es,perm_shortcuts,Home screen shortcuts,Accesos directos en la pantalla de inicio,2.0,no
 sms-organizer,uk,declined_otp,Show OTPs with Copy,Показувати коди з кнопкою «Копіювати»,1.9,no
 sms-organizer,ms,pp_never_share,What we never share,Perkara yang tidak pernah kami kongsi,1.9,no
 security-advisor,ms,pp_never_share,What we never share,Perkara yang tidak pernah kami kongsi,1.9,no
@@ -217,6 +223,7 @@ sms-organizer,it,hh_stop,Stop sharing,Interrompi condivisione,1.9,no
 sms-organizer,nl,rem_was_due,was due %1$s,moest %1$s betaald zijn,1.9,no
 sms-organizer,pl,nav_messages_app,Messages app,Aplikacja do wiadomości,1.9,no
 sms-organizer,ro,common_no_ads_title,"No ads, ever","Fără reclame, niciodată",1.9,no
+sms-organizer,ta,perm_selfconf_yes,"Yes, it's on","ஆம், இயக்கத்தில் உள்ளது",1.9,no
 sms-organizer,te,scam_block_sender,Block sender,పంపినవారిని బ్లాక్ చేయి,1.9,no
 sms-organizer,sw,fin_alert_pct,%1$d%% alert,Tahadhari kwenye %1$d%%,1.9,no
 security-advisor,es,home_score,Safety score,Puntuación de seguridad,1.9,no
@@ -255,6 +262,7 @@ sms-organizer,fa,blocked_as_scam,Blocked as scam,به‌عنوان کلاه‌ب
 sms-organizer,ta,rem_due_today,"Due today, %1$s","இன்று செலுத்த வேண்டும், %1$s",1.9,no
 sms-organizer,ms,rem_due_today,"Due today, %1$s","Perlu dibayar hari ini, %1$s",1.9,no
 sms-organizer,sw,perm_default_sms,Default SMS app,Programu chaguomsingi ya SMS,1.9,no
+security-advisor,es,set_quiet_end_title,Quiet hours end,Fin de las horas de silencio,1.9,no
 security-advisor,ta,promise_usage,Usage analytics,பயன்பாட்டுப் புள்ளிவிவரங்கள்,1.9,no
 security-advisor,ms,get_help,Get safety help,Dapatkan bantuan keselamatan,1.9,yes
 security-advisor,fr,id_use_pm,Use a password manager,Utilisez un gestionnaire de mots de passe,1.9,no
@@ -284,6 +292,7 @@ sms-organizer,tr,pp_consent_tag,Europe and UK only,Sadece Avrupa ve Birleşik Kr
 sms-organizer,el,hh_share_this,Share this account,Κοινοποίηση αυτού του λογαριασμού,1.8,no
 security-advisor,tr,pp_consent_tag,Europe and UK only,Sadece Avrupa ve Birleşik Krallık,1.8,no
 security-advisor,ta,alert_risky,Check this new app,இந்தப் புதிய ஆப்பைச் சரிபாருங்கள்,1.8,no
+security-advisor,es,set_quiet_start_title,Quiet hours start,Inicio de las horas de silencio,1.8,no
 security-advisor,vi,pp_sa_only_this,We only send this,Chúng tôi chỉ gửi những thứ này,1.8,no
 security-advisor,sw,set_sim,SIM change alerts,Tahadhari ya kubadilika kwa SIM,1.8,no
 sms-organizer,fr,perm_overlay_why,Shows OTPs on top of any app,Affiche les codes par-dessus n'importe quelle appli,1.8,no
@@ -313,6 +322,7 @@ security-advisor,fr,promise_title,Privacy promise,Promesse de confidentialité,1
 security-advisor,de,pm_set_up,I've set one up,Ich habe einen eingerichtet,1.8,no
 security-advisor,nl,contact_sa_t1,A wrong warning,Een onterechte waarschuwing,1.8,no
 security-advisor,ro,leak_title,Data leak check,Verificare scurgeri de date,1.8,no
+security-advisor,ro,set_quiet_end_title,Quiet hours end,Sfârșitul orelor de liniște,1.8,no
 security-advisor,hi,detail_can_use,What it can use,यह क्या इस्तेमाल कर सकता है,1.8,no
 security-advisor,bn,detail_can_use,What it can use,এটা কী কী ব্যবহার করতে পারে,1.8,no
 security-advisor,ms,detail_can_use,What it can use,Apa yang boleh digunakannya,1.8,no
@@ -356,7 +366,11 @@ security-advisor,es,scam_ai,On-phone AI check,Revisión con IA en el teléfono,1
 security-advisor,ta,pp_sa_only_this,We only send this,நாங்கள் அனுப்புவது இவை மட்டுமே,1.8,no
 security-advisor,fil,pp_sa_only_this,We only send this,Ito lang ang ipinapadala namin,1.8,no
 security-advisor,sw,id_done_of,%1$d of %2$d done,%1$d kati ya %2$d zimekamilika,1.8,no
+sms-organizer,de,perm_shortcuts,Home screen shortcuts,Verknüpfungen auf dem Startbildschirm,1.8,no
 sms-organizer,kn,scan_title,Sorting your messages,ನಿಮ್ಮ ಮೆಸೇಜ್‌ಗಳನ್ನು ವಿಂಗಡಿಸಲಾಗುತ್ತಿದೆ,1.8,no
+sms-organizer,sw,perm_shortcuts,Home screen shortcuts,Njia za mkato kwenye skrini ya kwanza,1.8,no
+security-advisor,de,perm_shortcuts,Home screen shortcuts,Verknüpfungen auf dem Startbildschirm,1.8,no
+security-advisor,sw,perm_shortcuts,Home screen shortcuts,Njia za mkato kwenye skrini ya kwanza,1.8,no
 sms-organizer,fr,set_lock_previews,Lock screen previews,Aperçus sur l'écran de verrouillage,1.8,no
 sms-organizer,it,set_lock_previews,Lock screen previews,Anteprime sulla schermata di blocco,1.8,no
 sms-organizer,ru,menu_mark_all_read,Mark all as read,Отметить все как прочитанные,1.8,no
@@ -364,7 +378,10 @@ sms-organizer,ar,sup_reply_email,Reply to (email),الرد على (البريد 
 sms-organizer,ta,menu_mark_all_read,Mark all as read,அனைத்தையும் படித்ததாகக் குறி,1.8,no
 sms-organizer,ta,sim_which,Send from which SIM?,எந்த SIM இலிருந்து அனுப்ப வேண்டும்?,1.8,no
 sms-organizer,te,menu_mark_all_read,Mark all as read,అన్నీ చదివినట్టు మార్క్ చేయి,1.8,no
+sms-organizer,te,perm_said_on,You said it's on,మీరు చెప్పినట్లు ఆన్‌లో ఉంది,1.8,no
 sms-organizer,fil,sup_reply_email,Reply to (email),Ipadala ang sagot sa (email),1.8,no
+security-advisor,pl,perm_overlay,Show over other apps,Wyświetlanie nad innymi aplikacjami,1.8,no
+security-advisor,tr,perm_overlay,Show over other apps,Diğer uygulamaların üzerinde göster,1.8,no
 security-advisor,ar,sup_reply_email,Reply to (email),الرد على (البريد الإلكتروني),1.8,no
 security-advisor,fil,sup_reply_email,Reply to (email),Ipadala ang sagot sa (email),1.8,no
 security-advisor,sw,dev_unknown,Install unknown apps,Kusakinisha programu zisizojulikana,1.8,no
@@ -389,10 +406,12 @@ sms-organizer,ms,onb_card_help,Help us improve,Bantu kami jadi lebih baik,1.7,no
 sms-organizer,vi,onb_card_help,Help us improve,Giúp chúng tôi làm tốt hơn,1.7,no
 sms-organizer,th,hh_qr,Pairing QR code,คิวอาร์โค้ดสำหรับเชื่อมต่อ,1.7,no
 security-advisor,es,dev_update,Security update,Actualización de seguridad,1.7,no
+security-advisor,pt-BR,set_quiet_end_title,Quiet hours end,Fim do horário de silêncio,1.7,no
 security-advisor,fr,get_help,Get safety help,Obtenir de l'aide sécurité,1.7,yes
 security-advisor,fr,pm_title,Password safety,Sécurité des mots de passe,1.7,no
 security-advisor,fr,promise_usage,Usage analytics,Statistiques d'utilisation,1.7,no
 security-advisor,it,dev_update,Security update,Aggiornamento di sicurezza,1.7,no
+security-advisor,it,set_quiet_end_title,Quiet hours end,Fine delle ore di silenzio,1.7,no
 security-advisor,el,pm_title,Password safety,Ασφάλεια κωδικών πρόσβασης,1.7,no
 security-advisor,el,leak_title,Data leak check,Έλεγχος διαρροής δεδομένων,1.7,no
 security-advisor,sw,leak_title,Data leak check,Ukaguzi wa uvujaji wa data,1.7,no
@@ -405,15 +424,18 @@ sms-organizer,te,fin_tag_every,Tag every payment to %1$s,%1$s కు చేస�
 sms-organizer,kn,fin_tag_every,Tag every payment to %1$s,%1$s ಗೆ ಮಾಡಿದ ಎಲ್ಲಾ ಪಾವತಿಗಳನ್ನು ಟ್ಯಾಗ್ ಮಾಡಿ,1.7,no
 sms-organizer,fr,backup_on_body,On. Last backup %1$s.,Activée. Dernière sauvegarde : %1$s.,1.7,no
 sms-organizer,fr,otp_over_apps,shown over other apps,affiché par-dessus les autres applis,1.7,no
+sms-organizer,ro,perm_shortcuts,Home screen shortcuts,Comenzi rapide pe ecranul de pornire,1.7,no
 sms-organizer,el,otp_over_apps,shown over other apps,εμφανίζεται πάνω από άλλες εφαρμογές,1.7,no
 sms-organizer,fa,otp_over_apps,shown over other apps,روی برنامه‌های دیگر نشان داده می‌شود,1.7,no
 sms-organizer,fil,perm_overlay_why,Shows OTPs on top of any app,Ipinapakita ang OTP sa ibabaw ng kahit anong app,1.7,no
+security-advisor,ro,perm_shortcuts,Home screen shortcuts,Comenzi rapide pe ecranul de pornire,1.7,no
 security-advisor,el,contact_sa_include,Include phone details,Να συμπεριληφθούν στοιχεία τηλεφώνου,1.7,no
 sms-organizer,el,set_otp_overlay,Show OTP over other apps,Εμφάνιση κωδικού πάνω από άλλες εφαρμογές,1.7,yes
 sms-organizer,id,sup_how_like,How do you like the app?,Bagaimana pendapat Anda soal aplikasinya?,1.7,no
 security-advisor,id,sup_how_like,How do you like the app?,Bagaimana pendapat Anda soal aplikasinya?,1.7,no
 security-advisor,es,dev_devopts,Developer options,Opciones para desarrolladores,1.7,no
 security-advisor,pt-BR,scam_ai,On-phone AI check,Verificação com IA no celular,1.7,no
+security-advisor,pt-BR,set_quiet_start_title,Quiet hours start,Início do horário de silêncio,1.7,no
 security-advisor,fr,dev_devopts,Developer options,Options pour les développeurs,1.7,no
 security-advisor,de,scam_ai,On-phone AI check,KI-Prüfung auf dem Smartphone,1.7,no
 security-advisor,tr,scam_result_bad,Looks like a scam,Dolandırıcılık gibi görünüyor,1.7,no
@@ -434,6 +456,7 @@ sms-organizer,it,consent_share,Share usage and crash data,Condividi dati di util
 sms-organizer,ta,declined_read,Read or sort your messages,உங்கள் மெசேஜ்களைப் படிக்க அல்லது வகைப்படுத்த,1.7,no
 security-advisor,it,set_share_data,Share usage and crash data,Condividi dati di utilizzo e arresti anomali,1.7,yes
 security-advisor,kn,step_save_report,Save where to report fraud,ವಂಚನೆಯನ್ನು ಎಲ್ಲಿ ವರದಿ ಮಾಡಬೇಕು ಎಂದು ಸೇವ್ ಮಾಡಿ,1.7,no
+sms-organizer,pt-BR,perm_said_on,You said it's on,Você disse que está ativado,1.7,no
 sms-organizer,el,menu_mark_all_read,Mark all as read,Σήμανση όλων ως αναγνωσμένα,1.7,no
 sms-organizer,bn,menu_mark_all_read,Mark all as read,সব পড়া হয়েছে চিহ্নিত করুন,1.7,no
 sms-organizer,mr,pp_consent_title,Help us improve?,आम्हाला सुधारायला मदत कराल?,1.7,no
@@ -479,10 +502,13 @@ security-advisor,tr,step_save_report,Save where to report fraud,Dolandırıcıl�
 sms-organizer,ar,rem_checkin_opens,Web check-in opens %1$s,يبدأ تسجيل الوصول عبر الإنترنت في %1$s,1.7,no
 sms-organizer,ru,set_privacy_security,Privacy and security,Конфиденциальность и безопасность,1.6,no
 sms-organizer,sw,set_lock_previews,Lock screen previews,Onyesho kwenye skrini iliyofungwa,1.6,no
+security-advisor,fr,perm_overlay,Show over other apps,Superposition sur d'autres applis,1.6,no
 security-advisor,pl,dev_unknown,Install unknown apps,Instalowanie nieznanych aplikacji,1.6,no
+security-advisor,el,perm_overlay,Show over other apps,Εμφάνιση πάνω από άλλες εφαρμογές,1.6,no
 security-advisor,el,step_save_idcare,Save IDCARE's number,Αποθηκεύστε τον αριθμό της IDCARE,1.6,no
 security-advisor,te,dev_unknown,Install unknown apps,తెలియని యాప్‌లను ఇన్‌స్టాల్ చేయడం,1.6,no
 security-advisor,fr,set_sim,SIM change alerts,Alertes de changement de SIM,1.6,no
+security-advisor,it,set_quiet_start_title,Quiet hours start,Inizio delle ore di silenzio,1.6,no
 security-advisor,nl,set_sim,SIM change alerts,Waarschuwingen bij simwissel,1.6,no
 security-advisor,el,dev_devopts,Developer options,Επιλογές για προγραμματιστές,1.6,no
 sms-organizer,ta,hh_scan,Scan on your partner's phone,வாழ்க்கைத் துணையின் ஃபோனால் ஸ்கேன் செய்யுங்கள்,1.6,no
@@ -513,11 +539,15 @@ sms-organizer,fa,set_default_filter_sub,Shown when the app opens,وقتی برن
 sms-organizer,te,set_otp_delete,Auto-delete OTP messages,OTP మెసేజ్‌లను ఆటోమేటిక్‌గా డిలీట్ చేయి,1.6,yes
 sms-organizer,ms,sup_how_like,How do you like the app?,Apa pendapat anda tentang aplikasi ini?,1.6,no
 security-advisor,ms,sup_how_like,How do you like the app?,Apa pendapat anda tentang aplikasi ini?,1.6,no
+sms-organizer,nl,perm_shortcuts,Home screen shortcuts,Snelkoppelingen op het startscherm,1.6,no
 sms-organizer,el,backup_on_body,On. Last backup %1$s.,Ενεργό. Τελευταίο αντίγραφο: %1$s.,1.6,no
+sms-organizer,el,perm_selfconf_title,Did you turn on %1$s?,Ενεργοποιήσατε την επιλογή «%1$s»;,1.6,no
 sms-organizer,fa,hh_share_title,Share a joint account,یک حساب مشترک را به اشتراک بگذارید,1.6,no
 sms-organizer,te,scan_title,Sorting your messages,మీ మెసేజ్‌లు వర్గీకరించబడుతున్నాయి,1.6,no
 sms-organizer,sw,otp_over_apps,shown over other apps,Huonekana juu ya programu nyingine,1.6,no
+security-advisor,nl,perm_shortcuts,Home screen shortcuts,Snelkoppelingen op het startscherm,1.6,no
 security-advisor,el,contact_sa_t2,An app I can't remove,Εφαρμογή που δεν μπορώ να αφαιρέσω,1.6,no
+security-advisor,el,perm_selfconf_title,Did you turn on %1$s?,Ενεργοποιήσατε την επιλογή «%1$s»;,1.6,no
 sms-organizer,ru,set_share_data,Share usage and crash data,Отправлять данные об использовании и сбоях,1.6,yes
 sms-organizer,ru,consent_share,Share usage and crash data,Отправлять данные об использовании и сбоях,1.6,no
 sms-organizer,el,set_share_data,Share usage and crash data,Κοινοποίηση δεδομένων χρήσης και σφαλμάτων,1.6,yes
@@ -556,6 +586,7 @@ security-advisor,de,id_2fa_google,Two-step login for Google,Bestätigung in zwei
 security-advisor,ru,dev_unknown,Install unknown apps,Установка неизвестных приложений,1.6,no
 security-advisor,tr,se_police_s,To report identity fraud.,Kimlik dolandırıcılığını bildirmek için.,1.6,no
 security-advisor,el,toast_quiet_off,Quiet hours are off.,Οι ώρες ησυχίας είναι ανενεργές.,1.6,no
+security-advisor,sw,perm_overlay,Show over other apps,Onyesha juu ya programu nyingine,1.6,no
 security-advisor,ru,consent_title,Share usage and crash data?,Отправлять данные об использовании и сбоях?,1.6,no
 security-advisor,el,consent_title,Share usage and crash data?,Κοινοποίηση δεδομένων χρήσης και σφαλμάτων;,1.6,no
 security-advisor,fa,apps_sensors_sub,See which apps can use them,ببینید کدام برنامه‌ها به آن‌ها دسترسی دارند,1.6,no
@@ -622,6 +653,7 @@ security-advisor,fr,onb_start,Start my first check,Lancer ma première vérifica
 security-advisor,de,step_save_idcare,Save IDCARE's number,Speichere die Nummer von IDCARE,1.6,no
 security-advisor,ro,dev_unknown,Install unknown apps,Instalare aplicații necunoscute,1.6,no
 security-advisor,ta,onb_start,Start my first check,என் முதல் சரிபார்ப்பைத் தொடங்கு,1.6,no
+security-advisor,id,perm_overlay,Show over other apps,Tampilkan di atas aplikasi lain,1.6,no
 sms-organizer,ta,hh_pick_account,Pick the joint account,ஜாயின்ட் அக்கவுண்ட்டைத் தேர்ந்தெடு,1.5,no
 sms-organizer,sw,set_otp_speak,Read code aloud button,Kitufe cha kusoma msimbo kwa sauti,1.5,yes
 security-advisor,pl,faq_q1,Why is an app flagged?,Dlaczego aplikacja jest oznaczona?,1.5,no
@@ -635,15 +667,21 @@ security-advisor,ro,set_share_data,Share usage and crash data,Trimite date despr
 sms-organizer,es,perm_overlay_why,Shows OTPs on top of any app,Muestra los códigos encima de cualquier app,1.5,no
 sms-organizer,fr,hh_scan,Scan on your partner's phone,Scannez avec le téléphone de votre conjoint,1.5,no
 security-advisor,uk,lk_cert_s,Report scams at cert.gov.lk.,Повідомляйте про шахрайство на cert.gov.lk.,1.5,no
+sms-organizer,fr,perm_shortcuts,Home screen shortcuts,Raccourcis sur l'écran d'accueil,1.5,no
+sms-organizer,it,perm_shortcuts,Home screen shortcuts,Scorciatoie nella schermata Home,1.5,no
 sms-organizer,ru,backup_on_body,On. Last backup %1$s.,Включено. Последняя копия: %1$s.,1.5,no
 sms-organizer,ur,scan_title,Sorting your messages,آپ کے میسجز ترتیب دیے جا رہے ہیں,1.5,no
+sms-organizer,ms,perm_selfconf_title,Did you turn on %1$s?,Sudahkah anda menghidupkan %1$s?,1.5,no
 sms-organizer,fil,otp_over_apps,shown over other apps,Lumalabas sa ibabaw ng ibang app,1.5,no
+security-advisor,fr,perm_shortcuts,Home screen shortcuts,Raccourcis sur l'écran d'accueil,1.5,no
+security-advisor,it,perm_shortcuts,Home screen shortcuts,Scorciatoie nella schermata Home,1.5,no
 security-advisor,ru,dev_wifi,Public Wi-Fi warnings,Предупреждения об открытом Wi-Fi,1.5,no
 security-advisor,ru,set_wifi,Public Wi-Fi warnings,Предупреждения об открытом Wi-Fi,1.5,no
 security-advisor,uk,dev_wifi,Public Wi-Fi warnings,Попередження про відкритий Wi-Fi,1.5,no
 security-advisor,uk,set_wifi,Public Wi-Fi warnings,Попередження про відкритий Wi-Fi,1.5,no
 security-advisor,id,perm_loc_d,Can see where you are,Bisa melihat di mana Anda berada,1.5,no
 security-advisor,id,contact_sa_t2,An app I can't remove,Aplikasi yang tidak bisa dihapus,1.5,no
+security-advisor,ms,perm_selfconf_title,Did you turn on %1$s?,Sudahkah anda menghidupkan %1$s?,1.5,no
 sms-organizer,fr,rem_checkin_opens,Web check-in opens %1$s,Enregistrement en ligne dès le %1$s,1.5,no
 sms-organizer,pl,perm_overlay,Display over other apps,Wyświetlanie nad innymi aplikacjami,1.5,yes
 sms-organizer,tr,perm_overlay,Display over other apps,Diğer uygulamaların üzerinde göster,1.5,yes

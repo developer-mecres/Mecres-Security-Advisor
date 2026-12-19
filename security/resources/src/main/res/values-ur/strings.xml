@@ -309,7 +309,7 @@
     <string name="set_daily">روزانہ چیک</string>
     <string name="set_daily_sub">ہر روز %1$s بجے</string>
     <string name="set_quiet">خاموش اوقات</string>
-    <string name="set_quiet_sub">%1$s سے %2$s تک۔ کوئی الرٹ آواز نہیں۔ صرف سنگین الرٹ دکھائے جاتے ہیں۔</string>
+    <string name="set_quiet_sub">کوئی آواز نہیں آتی۔ زیادہ تر الرٹ خاموش اوقات ختم ہونے تک انتظار کرتے ہیں۔ SIM کی تبدیلی یا کوئی خطرناک نئی ایپ، اگر آپ فون استعمال کر رہے ہوں تو فوراً الرٹ دیتی ہے؛ ورنہ الرٹ لاک اسکرین پر خاموشی سے انتظار کرتا ہے۔</string>
     <string name="set_promise">ہمارا پرائیویسی وعدہ</string>
     <string name="set_promise_sub">آپ کی ایپ لسٹ اور میسجز کبھی آپ کے فون سے باہر نہیں جاتے</string>
     <string name="set_share_sa_sub">آپ کون سے فیچر استعمال کرتے ہیں، اور کریش یا خرابیاں۔ صرف ایپ بہتر بنانے کے لیے۔</string>
@@ -397,4 +397,38 @@
     <string name="alert_wifi_connected">%1$s سے جڑے ہیں</string>
     <string name="alert_wifi_body">یہ Wi-Fi محفوظ نہیں ہے۔ قابلِ بھروسہ نیٹ ورک پر آنے تک بینکنگ یا ادائیگی نہ کریں۔</string>
     <string name="alert_wifi_settings">Wi-Fi سیٹنگز</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">چند اجازتیں</string>
+    <string name="perm_sa_body">انسٹال شدہ ایپس دیکھنے کے لیے کوئی اضافی قدم نہیں چاہیے۔ آپ انہیں بعد میں فون کی سیٹنگز میں بدل سکتے ہیں۔</string>
+    <string name="perm_needed">ضروری</string>
+    <string name="perm_optional">اختیاری</string>
+    <string name="perm_ask_notif">نوٹیفکیشنز</string>
+    <string name="perm_ask_notif_why">تاکہ ہم آپ کو خطرناک ایپس اور تبدیلیوں کے بارے میں بتا سکیں۔</string>
+    <string name="perm_overlay">دوسری ایپس کے اوپر دکھائیں</string>
+    <string name="perm_overlay_why">سنگین الرٹ پاپ اپ میں دکھاتا ہے۔</string>
+    <string name="perm_phone">فون</string>
+    <string name="perm_phone_why">پتا لگاتا ہے جب آپ کا SIM کارڈ بدلے۔</string>
+    <string name="perm_battery">بیک گراؤنڈ میں بغیر پابندی کے چلائیں</string>
+    <string name="perm_battery_why">تاکہ روزانہ کی جانچ اور الرٹ میں دیر نہ ہو۔</string>
+    <string name="perm_battery_hint">بیٹری پر ٹیپ کریں، پھر Unrestricted پر</string>
+    <string name="perm_xiaomi_group">Xiaomi، Redmi اور Poco فونز</string>
+    <string name="perm_xiaomi_note">اگر آپ یہ آن نہ کریں تو یہ فونز کچھ ایپس کو روک دیتے ہیں۔ ہم نہیں دیکھ سکتے کہ یہ آن ہیں یا نہیں، اس لیے کھلنے والی اسکرین میں سوئچ چیک کریں۔</string>
+    <string name="perm_autostart">آٹو اسٹارٹ</string>
+    <string name="perm_autostart_why">تاکہ فون ری اسٹارٹ ہونے پر جانچ دوبارہ شروع ہو۔</string>
+    <string name="perm_shortcuts">ہوم اسکرین شارٹ کٹس</string>
+    <string name="perm_shortcuts_why">ایپ کو اپنا شارٹ کٹ ہوم اسکرین پر لگانے دیتا ہے۔</string>
+    <string name="perm_selfconf_title">کیا آپ نے %1$s آن کیا؟</string>
+    <string name="perm_selfconf_body_autostart">Xiaomi، Redmi اور Poco فونز ایپس کو یہ سیٹنگ نہیں بتاتے، اس لیے براہ کرم خود تصدیق کریں۔ آٹو اسٹارٹ میں Mecres Security Advisor آن ہونا چاہیے۔</string>
+    <string name="perm_selfconf_body_shortcuts">Xiaomi، Redmi اور Poco فونز ایپس کو یہ سیٹنگ نہیں بتاتے، اس لیے براہ کرم خود تصدیق کریں۔ ایپ کی اجازتوں میں \"ڈیسک ٹاپ شارٹ کٹس بنائیں\" کی اجازت ہونی چاہیے۔</string>
+    <string name="perm_selfconf_yes">میں نے آن کر دیا</string>
+    <string name="perm_selfconf_not_yet">ابھی نہیں</string>
+    <string name="perm_selfconf_open_again">دوبارہ کھولیں</string>
+    <string name="perm_said_on">آپ نے آن کیا</string>
+    <string name="perm_please_check">براہ کرم چیک کریں</string>
+    <string name="set_permissions">اجازتیں</string>
+    <string name="set_quiet_starts">شروع</string>
+    <string name="set_quiet_ends">ختم</string>
+    <string name="set_quiet_start_title">خاموش اوقات کا آغاز</string>
+    <string name="set_quiet_end_title">خاموش اوقات کا اختتام</string>
 </resources>

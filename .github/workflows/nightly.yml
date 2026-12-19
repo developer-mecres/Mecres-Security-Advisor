@@ -1,0 +1,28 @@
+name: Nightly screenshots (all 35 languages)
+
+on:
+  schedule:
+    - cron: "30 20 * * *" # 02:00 India time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Full matrix (35 languages + en-XA/ar-XB, 3 sizes, font 1x and 2x)
+        run: ./gradlew :app:security:recordRoborazziDebug -Pmecres.screenshots=full
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-full
+          path: app/security/build/outputs/roborazzi/

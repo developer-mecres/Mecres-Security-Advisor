@@ -337,8 +337,8 @@
     <!-- %1$s = time, e.g. 9:00 AM -->
     <string name="set_daily_sub">Every day at %1$s</string>
     <string name="set_quiet">Quiet hours</string>
-    <!-- %1$s = start time, %2$s = end time -->
-    <string name="set_quiet_sub">%1$s to %2$s. No alert sounds. Only serious alerts show.</string>
+    <!-- Quiet hours help text (Arif, Dec 19). Start and end times now show in their own rows below. -->
+    <string name="set_quiet_sub">Nothing makes a sound. Most alerts wait until quiet hours end. A SIM change or risky new app alerts you right away if you\'re using your phone, or waits silently on the lock screen if not.</string>
     <string name="set_promise">Our privacy promise</string>
     <!-- Approved promise wording (Arif) -->
     <string name="set_promise_sub">Your app list and messages never leave your phone</string>
@@ -430,4 +430,49 @@
     <!-- Approved wording (Arif) -->
     <string name="alert_wifi_body">This Wi-Fi isn\'t protected. Avoid banking or payments until you\'re on a trusted network.</string>
     <string name="alert_wifi_settings">Wi-Fi settings</string>
+
+    <!-- sa_onboarding_permissions -->
+    <!-- Onboarding step "A few permissions" (same layout as Mecres SMS Organizer). -->
+    <string name="perm_title">A few permissions</string>
+    <string name="perm_sa_body">Seeing your installed apps needs no extra step. You can change these later in your phone\'s settings.</string>
+    <string name="perm_needed">Needed</string>
+    <string name="perm_optional">Optional</string>
+    <string name="perm_ask_notif">Notifications</string>
+    <string name="perm_ask_notif_why">So we can tell you about risky apps and changes.</string>
+    <string name="perm_overlay">Show over other apps</string>
+    <string name="perm_overlay_why">Shows serious alerts as a pop-up.</string>
+    <string name="perm_phone">Phone</string>
+    <string name="perm_phone_why">Spots when your SIM card changes.</string>
+    <string name="perm_battery">Run in background without limits</string>
+    <string name="perm_battery_why">So daily checks and alerts aren\'t delayed.</string>
+    <!-- Hint shown when App info opens. "Battery" and "Unrestricted" are Android Settings labels: use the words the phone shows in this language. -->
+    <string name="perm_battery_hint">Tap Battery, then Unrestricted</string>
+    <!-- Group label shown only on Xiaomi, Redmi and Poco phones -->
+    <string name="perm_xiaomi_group">Xiaomi, Redmi and Poco phones</string>
+    <string name="perm_xiaomi_note">These phones block some apps unless you turn these on. We can\'t see if they\'re on, so check the switch in the screen that opens.</string>
+    <!-- "Autostart" is the MIUI/HyperOS setting name: use the word the phone shows. -->
+    <string name="perm_autostart">Autostart</string>
+    <string name="perm_autostart_why">So checks start again after the phone restarts.</string>
+    <string name="perm_shortcuts">Home screen shortcuts</string>
+    <string name="perm_shortcuts_why">Lets the app add its shortcut to your home screen.</string>
+    <!-- Dialog title. %1$s = setting name, such as Autostart or Home screen shortcuts -->
+    <string name="perm_selfconf_title">Did you turn on %1$s?</string>
+    <!-- Mecres Security Advisor is a brand name, never translate. -->
+    <string name="perm_selfconf_body_autostart">Xiaomi, Redmi and Poco phones don\'t tell apps this setting, so please confirm. In Autostart, Mecres Security Advisor should be switched on.</string>
+    <!-- "Create desktop shortcuts" is the MIUI/HyperOS permission name: use the words the phone shows. -->
+    <string name="perm_selfconf_body_shortcuts">Xiaomi, Redmi and Poco phones don\'t tell apps this setting, so please confirm. In the app\'s permissions, \"Create desktop shortcuts\" should be allowed.</string>
+    <!-- Button after the setting screen closes; the app cannot read the setting. -->
+    <string name="perm_selfconf_yes">I turned it on</string>
+    <string name="perm_selfconf_not_yet">Not yet</string>
+    <string name="perm_selfconf_open_again">Open again</string>
+    <string name="perm_said_on">You turned it on</string>
+    <string name="perm_please_check">Please check</string>
+    <!-- Settings section title -->
+    <string name="set_permissions">Permissions</string>
+    <!-- Quiet hours rows in Settings, followed by a time -->
+    <string name="set_quiet_starts">Starts</string>
+    <string name="set_quiet_ends">Ends</string>
+    <!-- Time picker titles -->
+    <string name="set_quiet_start_title">Quiet hours start</string>
+    <string name="set_quiet_end_title">Quiet hours end</string>
 </resources>

@@ -309,7 +309,7 @@
     <string name="set_daily">રોજની તપાસ</string>
     <string name="set_daily_sub">રોજ %1$s વાગ્યે</string>
     <string name="set_quiet">શાંત સમય</string>
-    <string name="set_quiet_sub">%1$s થી %2$s. ચેતવણીનો અવાજ નહીં. ફક્ત ગંભીર ચેતવણીઓ દેખાય છે.</string>
+    <string name="set_quiet_sub">કોઈ અવાજ થતો નથી. મોટાભાગની ચેતવણીઓ શાંત સમય પૂરો થાય ત્યાં સુધી રાહ જુએ છે. તમે ફોન વાપરતા હો તો SIM બદલાવાની કે જોખમી નવી ઍપની ચેતવણી તરત આવે છે; નહીં તો ચેતવણી લૉક સ્ક્રીન પર ચૂપચાપ રાહ જુએ છે.</string>
     <string name="set_promise">અમારું પ્રાઇવસી વચન</string>
     <string name="set_promise_sub">તમારી ઍપની યાદી અને મેસેજ ક્યારેય તમારા ફોનની બહાર જતા નથી</string>
     <string name="set_share_sa_sub">તમે કઈ સુવિધાઓ વાપરો છો, અને ક્રૅશ કે સમસ્યાઓ. ફક્ત ઍપ સુધારવા માટે.</string>
@@ -397,4 +397,38 @@
     <string name="alert_wifi_connected">%1$s થી જોડાયેલ</string>
     <string name="alert_wifi_body">આ Wi-Fi સુરક્ષિત નથી. ભરોસાપાત્ર નેટવર્ક પર ન આવો ત્યાં સુધી બૅન્કિંગ કે ચુકવણી ન કરો.</string>
     <string name="alert_wifi_settings">Wi-Fi સેટિંગ્સ</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">થોડી મંજૂરીઓ</string>
+    <string name="perm_sa_body">ઇન્સ્ટૉલ કરેલી ઍપ જોવા માટે બીજું કોઈ પગલું જરૂરી નથી. તમે આ પછીથી ફોનના સેટિંગમાં બદલી શકો છો.</string>
+    <string name="perm_needed">જરૂરી</string>
+    <string name="perm_optional">વૈકલ્પિક</string>
+    <string name="perm_ask_notif">નોટિફિકેશન</string>
+    <string name="perm_ask_notif_why">જેથી અમે તમને જોખમી ઍપ અને ફેરફારો વિશે જણાવી શકીએ.</string>
+    <string name="perm_overlay">બીજી ઍપ ઉપર બતાવો</string>
+    <string name="perm_overlay_why">ગંભીર ચેતવણીઓ પૉપ-અપમાં બતાવે છે.</string>
+    <string name="perm_phone">ફોન</string>
+    <string name="perm_phone_why">તમારું SIM કાર્ડ બદલાય ત્યારે જાણી લે છે.</string>
+    <string name="perm_battery">બેકગ્રાઉન્ડમાં કોઈ મર્યાદા વગર ચાલવા દો</string>
+    <string name="perm_battery_why">જેથી રોજની તપાસ અને ચેતવણીઓમાં મોડું ન થાય.</string>
+    <string name="perm_battery_hint">બૅટરી પર ટૅપ કરો, પછી Unrestricted પર</string>
+    <string name="perm_xiaomi_group">Xiaomi, Redmi અને Poco ફોન</string>
+    <string name="perm_xiaomi_note">આ ચાલુ ન કરો તો આ ફોન અમુક ઍપને રોકે છે. તે ચાલુ છે કે નહીં તે અમે જોઈ શકતા નથી, તેથી ખૂલતી સ્ક્રીનમાં સ્વિચ તપાસો.</string>
+    <string name="perm_autostart">ઑટોસ્ટાર્ટ</string>
+    <string name="perm_autostart_why">જેથી ફોન રીસ્ટાર્ટ થાય ત્યારે તપાસ ફરી શરૂ થાય.</string>
+    <string name="perm_shortcuts">હોમ સ્ક્રીન શૉર્ટકટ</string>
+    <string name="perm_shortcuts_why">ઍપને પોતાનો શૉર્ટકટ હોમ સ્ક્રીન પર મૂકવા દે છે.</string>
+    <string name="perm_selfconf_title">શું તમે %1$s ચાલુ કર્યું?</string>
+    <string name="perm_selfconf_body_autostart">Xiaomi, Redmi અને Poco ફોન ઍપને આ સેટિંગ જણાવતા નથી, તેથી કૃપા કરીને જાતે ખાતરી કરો. ઑટોસ્ટાર્ટમાં Mecres Security Advisor ચાલુ હોવી જોઈએ.</string>
+    <string name="perm_selfconf_body_shortcuts">Xiaomi, Redmi અને Poco ફોન ઍપને આ સેટિંગ જણાવતા નથી, તેથી કૃપા કરીને જાતે ખાતરી કરો. ઍપની મંજૂરીઓમાં \"ડેસ્કટૉપ શૉર્ટકટ બનાવો\"ની મંજૂરી હોવી જોઈએ.</string>
+    <string name="perm_selfconf_yes">મેં ચાલુ કર્યું</string>
+    <string name="perm_selfconf_not_yet">હજી નહીં</string>
+    <string name="perm_selfconf_open_again">ફરી ખોલો</string>
+    <string name="perm_said_on">તમે ચાલુ કર્યું</string>
+    <string name="perm_please_check">કૃપા કરીને તપાસો</string>
+    <string name="set_permissions">મંજૂરીઓ</string>
+    <string name="set_quiet_starts">શરૂ</string>
+    <string name="set_quiet_ends">પૂરું</string>
+    <string name="set_quiet_start_title">શાંત સમયની શરૂઆત</string>
+    <string name="set_quiet_end_title">શાંત સમયનો અંત</string>
 </resources>

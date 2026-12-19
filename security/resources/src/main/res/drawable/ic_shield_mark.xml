@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mecres shield mark used on welcome, privacy and drawer header. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#FF3B2A66" android:pathData="M48,6L14,18v26c0,21 14.5,40.5 34,46c19.5,-5.5 34,-25 34,-46V18L48,6z" />
+    <path android:fillColor="#FFB79CFF" android:pathData="M48,16L22,25.5v19c0,16 11,31 26,35.5c15,-4.5 26,-19.5 26,-35.5v-19L48,16z" />
+    <path android:fillColor="#FF1E0F45" android:pathData="M42.5,58.5L32,48l4.2,-4.2 6.3,6.3 17.3,-17.3 4.2,4.2z" />
+</vector>

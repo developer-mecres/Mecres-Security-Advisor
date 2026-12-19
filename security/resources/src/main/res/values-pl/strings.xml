@@ -315,7 +315,7 @@
     <string name="set_daily">Codzienne sprawdzenie</string>
     <string name="set_daily_sub">Codziennie o %1$s</string>
     <string name="set_quiet">Godziny ciszy</string>
-    <string name="set_quiet_sub">Od %1$s do %2$s. Bez dźwięków alertów. Pojawiają się tylko poważne alerty.</string>
+    <string name="set_quiet_sub">Nic nie wydaje dźwięku. Większość alertów czeka do końca godzin ciszy. Zmiana karty SIM albo ryzykowna nowa aplikacja to alert od razu, jeśli korzystasz z telefonu; jeśli nie, alert czeka po cichu na ekranie blokady.</string>
     <string name="set_promise">Nasza obietnica prywatności</string>
     <string name="set_promise_sub">Lista aplikacji i Twoje wiadomości nigdy nie opuszczają telefonu</string>
     <string name="set_share_sa_sub">Z których funkcji korzystasz oraz awarie i błędy. Tylko po to, by ulepszać aplikację.</string>
@@ -403,4 +403,38 @@
     <string name="alert_wifi_connected">Połączono z: %1$s</string>
     <string name="alert_wifi_body">To Wi-Fi nie jest zabezpieczone. Nie korzystaj z banku i nie płać, dopóki nie połączysz się z zaufaną siecią.</string>
     <string name="alert_wifi_settings">Ustawienia Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Kilka uprawnień</string>
+    <string name="perm_sa_body">Do sprawdzania zainstalowanych aplikacji nie trzeba nic więcej. Możesz to później zmienić w ustawieniach telefonu.</string>
+    <string name="perm_needed">Wymagane</string>
+    <string name="perm_optional">Opcjonalne</string>
+    <string name="perm_ask_notif">Powiadomienia</string>
+    <string name="perm_ask_notif_why">Żebyśmy mogli ostrzegać Cię przed ryzykownymi aplikacjami i zmianami.</string>
+    <string name="perm_overlay">Wyświetlanie nad innymi aplikacjami</string>
+    <string name="perm_overlay_why">Pokazuje poważne alerty w wyskakującym okienku.</string>
+    <string name="perm_phone">Telefon</string>
+    <string name="perm_phone_why">Wykrywa zmianę karty SIM.</string>
+    <string name="perm_battery">Działanie w tle bez ograniczeń</string>
+    <string name="perm_battery_why">Żeby codzienne sprawdzenia i alerty się nie spóźniały.</string>
+    <string name="perm_battery_hint">Kliknij Bateria, a potem Bez ograniczeń</string>
+    <string name="perm_xiaomi_group">Telefony Xiaomi, Redmi i Poco</string>
+    <string name="perm_xiaomi_note">Te telefony blokują niektóre aplikacje, jeśli tego nie włączysz. Nie widzimy, czy jest włączone, więc sprawdź przełącznik na ekranie, który się otworzy.</string>
+    <string name="perm_autostart">Autostart</string>
+    <string name="perm_autostart_why">Żeby sprawdzenia ruszały znowu po restarcie telefonu.</string>
+    <string name="perm_shortcuts">Skróty na ekranie głównym</string>
+    <string name="perm_shortcuts_why">Pozwala aplikacji dodać swój skrót do ekranu głównego.</string>
+    <string name="perm_selfconf_title">Czy włączono %1$s?</string>
+    <string name="perm_selfconf_body_autostart">Telefony Xiaomi, Redmi i Poco nie informują aplikacji o tym ustawieniu, więc potwierdź to ręcznie. W Autostarcie aplikacja Mecres Security Advisor powinna być włączona.</string>
+    <string name="perm_selfconf_body_shortcuts">Telefony Xiaomi, Redmi i Poco nie informują aplikacji o tym ustawieniu, więc potwierdź to ręcznie. W uprawnieniach aplikacji opcja „Tworzenie skrótów na pulpicie” powinna być dozwolona.</string>
+    <string name="perm_selfconf_yes">Już włączone</string>
+    <string name="perm_selfconf_not_yet">Jeszcze nie</string>
+    <string name="perm_selfconf_open_again">Otwórz ponownie</string>
+    <string name="perm_said_on">Oznaczone jako włączone</string>
+    <string name="perm_please_check">Sprawdź</string>
+    <string name="set_permissions">Uprawnienia</string>
+    <string name="set_quiet_starts">Początek</string>
+    <string name="set_quiet_ends">Koniec</string>
+    <string name="set_quiet_start_title">Początek godzin ciszy</string>
+    <string name="set_quiet_end_title">Koniec godzin ciszy</string>
 </resources>

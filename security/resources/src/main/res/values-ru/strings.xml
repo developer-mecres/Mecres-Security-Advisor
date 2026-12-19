@@ -315,7 +315,7 @@
     <string name="set_daily">Ежедневная проверка</string>
     <string name="set_daily_sub">Каждый день в %1$s</string>
     <string name="set_quiet">Тихие часы</string>
-    <string name="set_quiet_sub">С %1$s до %2$s. Без звуков. Показываются только серьёзные предупреждения.</string>
+    <string name="set_quiet_sub">Никаких звуков. Большинство предупреждений ждут окончания тихих часов. О смене SIM-карты или опасном новом приложении вы узнаете сразу, если пользуетесь телефоном; если нет, предупреждение тихо ждёт на экране блокировки.</string>
     <string name="set_promise">Наше обещание о конфиденциальности</string>
     <string name="set_promise_sub">Список приложений и сообщения никогда не покидают телефон</string>
     <string name="set_share_sa_sub">Какими функциями вы пользуетесь, а также сбои и ошибки. Только чтобы улучшить приложение.</string>
@@ -403,4 +403,38 @@
     <string name="alert_wifi_connected">Подключено к %1$s</string>
     <string name="alert_wifi_body">Эта сеть Wi-Fi не защищена. Не заходите в банк и не платите, пока не подключитесь к надёжной сети.</string>
     <string name="alert_wifi_settings">Настройки Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Несколько разрешений</string>
+    <string name="perm_sa_body">Чтобы видеть установленные приложения, ничего больше не нужно. Это можно изменить позже в настройках телефона.</string>
+    <string name="perm_needed">Обязательные</string>
+    <string name="perm_optional">Необязательные</string>
+    <string name="perm_ask_notif">Уведомления</string>
+    <string name="perm_ask_notif_why">Чтобы предупреждать вас об опасных приложениях и изменениях.</string>
+    <string name="perm_overlay">Поверх других приложений</string>
+    <string name="perm_overlay_why">Показывает серьёзные предупреждения во всплывающем окне.</string>
+    <string name="perm_phone">Телефон</string>
+    <string name="perm_phone_why">Замечает, когда меняется SIM-карта.</string>
+    <string name="perm_battery">Работать в фоне без ограничений</string>
+    <string name="perm_battery_why">Чтобы ежедневные проверки и предупреждения не опаздывали.</string>
+    <string name="perm_battery_hint">Нажмите «Батарея», затем «Без ограничений»</string>
+    <string name="perm_xiaomi_group">Телефоны Xiaomi, Redmi и Poco</string>
+    <string name="perm_xiaomi_note">Эти телефоны блокируют некоторые приложения, если не включить эти настройки. Мы не видим, включены ли они, поэтому проверьте переключатель на открывшемся экране.</string>
+    <string name="perm_autostart">Автозапуск</string>
+    <string name="perm_autostart_why">Чтобы проверки снова запускались после перезагрузки телефона.</string>
+    <string name="perm_shortcuts">Ярлыки на главном экране</string>
+    <string name="perm_shortcuts_why">Чтобы приложение могло добавить свой ярлык на главный экран.</string>
+    <string name="perm_selfconf_title">Вы включили «%1$s»?</string>
+    <string name="perm_selfconf_body_autostart">Телефоны Xiaomi, Redmi и Poco не сообщают приложениям об этой настройке, поэтому подтвердите сами. В разделе «Автозапуск» приложение Mecres Security Advisor должно быть включено.</string>
+    <string name="perm_selfconf_body_shortcuts">Телефоны Xiaomi, Redmi и Poco не сообщают приложениям об этой настройке, поэтому подтвердите сами. В разрешениях приложения должен быть разрешён пункт «Создавать ярлыки на рабочем столе».</string>
+    <string name="perm_selfconf_yes">Уже включено</string>
+    <string name="perm_selfconf_not_yet">Пока нет</string>
+    <string name="perm_selfconf_open_again">Открыть снова</string>
+    <string name="perm_said_on">Вы включили</string>
+    <string name="perm_please_check">Проверьте</string>
+    <string name="set_permissions">Разрешения</string>
+    <string name="set_quiet_starts">Начало</string>
+    <string name="set_quiet_ends">Конец</string>
+    <string name="set_quiet_start_title">Начало тихих часов</string>
+    <string name="set_quiet_end_title">Конец тихих часов</string>
 </resources>

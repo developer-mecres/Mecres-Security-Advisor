@@ -312,7 +312,7 @@
     <string name="set_daily">בדיקה יומית</string>
     <string name="set_daily_sub">כל יום ב-%1$s</string>
     <string name="set_quiet">שעות שקט</string>
-    <string name="set_quiet_sub">%1$s עד %2$s. בלי צלילי התראה. רק התראות חמורות מוצגות.</string>
+    <string name="set_quiet_sub">שום דבר לא משמיע צליל. רוב ההתראות מחכות לסוף שעות השקט. החלפת SIM או אפליקציה חדשה ומסוכנת מתריעות מיד אם הטלפון בשימוש; אחרת ההתראה מחכה בשקט במסך הנעילה.</string>
     <string name="set_promise">ההבטחה שלנו לפרטיות</string>
     <string name="set_promise_sub">רשימת האפליקציות וההודעות שלך אף פעם לא יוצאות מהטלפון</string>
     <string name="set_share_sa_sub">באילו תכונות משתמשים, וקריסות או באגים. רק כדי לשפר את האפליקציה.</string>
@@ -400,4 +400,38 @@
     <string name="alert_wifi_connected">מחובר ל-%1$s</string>
     <string name="alert_wifi_body">ה-Wi-Fi הזה לא מוגן. כדאי להימנע מבנקאות ומתשלומים עד שמתחברים לרשת אמינה.</string>
     <string name="alert_wifi_settings">הגדרות Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">כמה הרשאות</string>
+    <string name="perm_sa_body">כדי לראות את האפליקציות המותקנות אין צורך בשלב נוסף. אפשר לשנות את זה בהמשך בהגדרות הטלפון.</string>
+    <string name="perm_needed">נדרשות</string>
+    <string name="perm_optional">לא חובה</string>
+    <string name="perm_ask_notif">התראות</string>
+    <string name="perm_ask_notif_why">כדי שנוכל להתריע על אפליקציות מסוכנות ועל שינויים.</string>
+    <string name="perm_overlay">הצגה מעל אפליקציות אחרות</string>
+    <string name="perm_overlay_why">מציג התראות חמורות בחלון קופץ.</string>
+    <string name="perm_phone">טלפון</string>
+    <string name="perm_phone_why">מזהה כשכרטיס ה-SIM מתחלף.</string>
+    <string name="perm_battery">לפעול ברקע בלי הגבלות</string>
+    <string name="perm_battery_why">כדי שהבדיקות היומיות וההתראות לא יתעכבו.</string>
+    <string name="perm_battery_hint">יש להקיש על סוללה ואז על ללא הגבלה</string>
+    <string name="perm_xiaomi_group">טלפונים של Xiaomi, Redmi ו-Poco</string>
+    <string name="perm_xiaomi_note">הטלפונים האלה חוסמים חלק מהאפליקציות אם האפשרויות האלה כבויות. אין לנו דרך לדעת אם הן מופעלות, לכן כדאי לבדוק את המתג במסך שייפתח.</string>
+    <string name="perm_autostart">הפעלה אוטומטית</string>
+    <string name="perm_autostart_why">כדי שהבדיקות יתחילו שוב אחרי שהטלפון מופעל מחדש.</string>
+    <string name="perm_shortcuts">קיצורי דרך במסך הבית</string>
+    <string name="perm_shortcuts_why">מאפשר לאפליקציה להוסיף קיצור דרך משלה למסך הבית.</string>
+    <string name="perm_selfconf_title">ההגדרה %1$s מופעלת?</string>
+    <string name="perm_selfconf_body_autostart">טלפונים של Xiaomi, Redmi ו-Poco לא מדווחים לאפליקציות על ההגדרה הזו, לכן צריך לאשר ידנית. בהפעלה אוטומטית, Mecres Security Advisor צריכה להיות מופעלת.</string>
+    <string name="perm_selfconf_body_shortcuts">טלפונים של Xiaomi, Redmi ו-Poco לא מדווחים לאפליקציות על ההגדרה הזו, לכן צריך לאשר ידנית. בהרשאות של האפליקציה, צריך לאפשר את \"יצירת קיצורי דרך בשולחן העבודה\".</string>
+    <string name="perm_selfconf_yes">הפעלתי</string>
+    <string name="perm_selfconf_not_yet">עדיין לא</string>
+    <string name="perm_selfconf_open_again">לפתוח שוב</string>
+    <string name="perm_said_on">סומן כמופעל</string>
+    <string name="perm_please_check">כדאי לבדוק</string>
+    <string name="set_permissions">הרשאות</string>
+    <string name="set_quiet_starts">התחלה</string>
+    <string name="set_quiet_ends">סיום</string>
+    <string name="set_quiet_start_title">תחילת שעות השקט</string>
+    <string name="set_quiet_end_title">סוף שעות השקט</string>
 </resources>

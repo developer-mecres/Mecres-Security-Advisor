@@ -309,7 +309,7 @@
     <string name="set_daily">Günlük kontrol</string>
     <string name="set_daily_sub">Her gün saat %1$s</string>
     <string name="set_quiet">Sessiz saatler</string>
-    <string name="set_quiet_sub">%1$s – %2$s. Uyarı sesi yok. Sadece ciddi uyarılar görünür.</string>
+    <string name="set_quiet_sub">Hiçbir şey ses çıkarmaz. Çoğu uyarı sessiz saatler bitene kadar bekler. SIM değişikliği ya da riskli yeni bir uygulama, telefonu kullanıyorsan hemen uyarır; kullanmıyorsan uyarı kilit ekranında sessizce bekler.</string>
     <string name="set_promise">Gizlilik sözümüz</string>
     <string name="set_promise_sub">Uygulama listen ve mesajların asla telefonundan çıkmaz</string>
     <string name="set_share_sa_sub">Hangi özellikleri kullandığın ve çökmeler ya da hatalar. Sadece uygulamayı iyileştirmek için.</string>
@@ -397,4 +397,38 @@
     <string name="alert_wifi_connected">%1$s ağına bağlandı</string>
     <string name="alert_wifi_body">Bu Wi-Fi korumalı değil. Güvenilir bir ağa geçene kadar bankacılık ve ödeme yapma.</string>
     <string name="alert_wifi_settings">Wi-Fi ayarları</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Birkaç izin</string>
+    <string name="perm_sa_body">Yüklü uygulamalarını görmek için başka bir adım gerekmez. Bunları daha sonra telefonunun ayarlarından değiştirebilirsin.</string>
+    <string name="perm_needed">Gerekli</string>
+    <string name="perm_optional">İsteğe bağlı</string>
+    <string name="perm_ask_notif">Bildirimler</string>
+    <string name="perm_ask_notif_why">Riskli uygulamalar ve değişiklikler hakkında seni uyarabilmemiz için.</string>
+    <string name="perm_overlay">Diğer uygulamaların üzerinde göster</string>
+    <string name="perm_overlay_why">Ciddi uyarıları açılır pencerede gösterir.</string>
+    <string name="perm_phone">Telefon</string>
+    <string name="perm_phone_why">SIM kartın değiştiğinde fark eder.</string>
+    <string name="perm_battery">Arka planda sınırsız çalış</string>
+    <string name="perm_battery_why">Günlük kontroller ve uyarılar gecikmesin diye.</string>
+    <string name="perm_battery_hint">Pil\'e, ardından Kısıtlamasız\'a dokun</string>
+    <string name="perm_xiaomi_group">Xiaomi, Redmi ve Poco telefonlar</string>
+    <string name="perm_xiaomi_note">Bu telefonlar, bunları açmazsan bazı uygulamaları engeller. Açık olup olmadıklarını göremiyoruz, o yüzden açılan ekrandaki anahtarı kontrol et.</string>
+    <string name="perm_autostart">Otomatik başlatma</string>
+    <string name="perm_autostart_why">Telefon yeniden başlayınca kontroller tekrar başlasın diye.</string>
+    <string name="perm_shortcuts">Ana ekran kısayolları</string>
+    <string name="perm_shortcuts_why">Uygulamanın kendi kısayolunu ana ekrana eklemesini sağlar.</string>
+    <string name="perm_selfconf_title">%1$s ayarını açtın mı?</string>
+    <string name="perm_selfconf_body_autostart">Xiaomi, Redmi ve Poco telefonlar bu ayarı uygulamalara bildirmiyor, o yüzden lütfen sen onayla. Otomatik başlatma bölümünde Mecres Security Advisor açık olmalı.</string>
+    <string name="perm_selfconf_body_shortcuts">Xiaomi, Redmi ve Poco telefonlar bu ayarı uygulamalara bildirmiyor, o yüzden lütfen sen onayla. Uygulamanın izinlerinde \"Masaüstü kısayolları oluştur\" izni verilmiş olmalı.</string>
+    <string name="perm_selfconf_yes">Açtım</string>
+    <string name="perm_selfconf_not_yet">Henüz değil</string>
+    <string name="perm_selfconf_open_again">Tekrar aç</string>
+    <string name="perm_said_on">Sen açtın</string>
+    <string name="perm_please_check">Kontrol et</string>
+    <string name="set_permissions">İzinler</string>
+    <string name="set_quiet_starts">Başlangıç</string>
+    <string name="set_quiet_ends">Bitiş</string>
+    <string name="set_quiet_start_title">Sessiz saatlerin başlangıcı</string>
+    <string name="set_quiet_end_title">Sessiz saatlerin bitişi</string>
 </resources>

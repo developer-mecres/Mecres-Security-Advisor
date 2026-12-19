@@ -309,7 +309,7 @@
     <string name="set_daily">Καθημερινός έλεγχος</string>
     <string name="set_daily_sub">Κάθε μέρα στις %1$s</string>
     <string name="set_quiet">Ώρες ησυχίας</string>
-    <string name="set_quiet_sub">%1$s έως %2$s. Χωρίς ήχους ειδοποίησης. Εμφανίζονται μόνο οι σοβαρές ειδοποιήσεις.</string>
+    <string name="set_quiet_sub">Τίποτα δεν κάνει ήχο. Οι περισσότερες ειδοποιήσεις περιμένουν να τελειώσουν οι ώρες ησυχίας. Μια αλλαγή SIM ή μια νέα επικίνδυνη εφαρμογή σας ειδοποιεί αμέσως αν χρησιμοποιείτε το τηλέφωνο· αλλιώς η ειδοποίηση περιμένει αθόρυβα στην οθόνη κλειδώματος.</string>
     <string name="set_promise">Η δέσμευσή μας για το απόρρητο</string>
     <string name="set_promise_sub">Η λίστα εφαρμογών και τα μηνύματά σας δεν φεύγουν ποτέ από το τηλέφωνο</string>
     <string name="set_share_sa_sub">Ποιες λειτουργίες χρησιμοποιείτε, και κολλήματα ή σφάλματα. Μόνο για να βελτιώσουμε την εφαρμογή.</string>
@@ -397,4 +397,38 @@
     <string name="alert_wifi_connected">Συνδέθηκε στο %1$s</string>
     <string name="alert_wifi_body">Αυτό το Wi-Fi δεν είναι προστατευμένο. Αποφύγετε τραπεζικές συναλλαγές και πληρωμές μέχρι να συνδεθείτε σε έμπιστο δίκτυο.</string>
     <string name="alert_wifi_settings">Ρυθμίσεις Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Μερικές άδειες</string>
+    <string name="perm_sa_body">Για να βλέπουμε τις εγκατεστημένες εφαρμογές δεν χρειάζεται άλλο βήμα. Μπορείτε να τα αλλάξετε αργότερα στις ρυθμίσεις του τηλεφώνου.</string>
+    <string name="perm_needed">Απαραίτητες</string>
+    <string name="perm_optional">Προαιρετικές</string>
+    <string name="perm_ask_notif">Ειδοποιήσεις</string>
+    <string name="perm_ask_notif_why">Για να σας ενημερώνουμε για επικίνδυνες εφαρμογές και αλλαγές.</string>
+    <string name="perm_overlay">Εμφάνιση πάνω από άλλες εφαρμογές</string>
+    <string name="perm_overlay_why">Δείχνει τις σοβαρές ειδοποιήσεις σε αναδυόμενο παράθυρο.</string>
+    <string name="perm_phone">Τηλέφωνο</string>
+    <string name="perm_phone_why">Καταλαβαίνει πότε αλλάζει η κάρτα SIM σας.</string>
+    <string name="perm_battery">Λειτουργία στο παρασκήνιο χωρίς όρια</string>
+    <string name="perm_battery_why">Για να μην καθυστερούν οι καθημερινοί έλεγχοι και οι ειδοποιήσεις.</string>
+    <string name="perm_battery_hint">Πατήστε Μπαταρία και μετά Χωρίς περιορισμούς</string>
+    <string name="perm_xiaomi_group">Τηλέφωνα Xiaomi, Redmi και Poco</string>
+    <string name="perm_xiaomi_note">Αυτά τα τηλέφωνα μπλοκάρουν κάποιες εφαρμογές αν δεν ενεργοποιήσετε αυτές τις επιλογές. Δεν μπορούμε να δούμε αν είναι ενεργές, οπότε ελέγξτε τον διακόπτη στην οθόνη που θα ανοίξει.</string>
+    <string name="perm_autostart">Αυτόματη εκκίνηση</string>
+    <string name="perm_autostart_why">Για να ξεκινούν ξανά οι έλεγχοι μετά από επανεκκίνηση του τηλεφώνου.</string>
+    <string name="perm_shortcuts">Συντομεύσεις στην αρχική οθόνη</string>
+    <string name="perm_shortcuts_why">Επιτρέπει στην εφαρμογή να προσθέσει τη συντόμευσή της στην αρχική οθόνη.</string>
+    <string name="perm_selfconf_title">Ενεργοποιήσατε την επιλογή «%1$s»;</string>
+    <string name="perm_selfconf_body_autostart">Τα τηλέφωνα Xiaomi, Redmi και Poco δεν ενημερώνουν τις εφαρμογές για αυτή τη ρύθμιση, οπότε επιβεβαιώστε το εσείς. Στην Αυτόματη εκκίνηση, το Mecres Security Advisor πρέπει να είναι ενεργό.</string>
+    <string name="perm_selfconf_body_shortcuts">Τα τηλέφωνα Xiaomi, Redmi και Poco δεν ενημερώνουν τις εφαρμογές για αυτή τη ρύθμιση, οπότε επιβεβαιώστε το εσείς. Στις άδειες της εφαρμογής, η επιλογή «Δημιουργία συντομεύσεων στην επιφάνεια εργασίας» πρέπει να επιτρέπεται.</string>
+    <string name="perm_selfconf_yes">Το ενεργοποίησα</string>
+    <string name="perm_selfconf_not_yet">Όχι ακόμη</string>
+    <string name="perm_selfconf_open_again">Άνοιγμα ξανά</string>
+    <string name="perm_said_on">Το ενεργοποιήσατε</string>
+    <string name="perm_please_check">Ελέγξτε</string>
+    <string name="set_permissions">Άδειες</string>
+    <string name="set_quiet_starts">Αρχή</string>
+    <string name="set_quiet_ends">Τέλος</string>
+    <string name="set_quiet_start_title">Αρχή ωρών ησυχίας</string>
+    <string name="set_quiet_end_title">Τέλος ωρών ησυχίας</string>
 </resources>

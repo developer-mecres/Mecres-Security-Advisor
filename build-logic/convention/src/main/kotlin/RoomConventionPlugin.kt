@@ -1,4 +1,5 @@
 import androidx.room.gradle.RoomExtension
+import com.android.build.api.dsl.LibraryExtension
 import com.mecres.buildlogic.lib
 import com.mecres.buildlogic.libs
 import org.gradle.api.Plugin
@@ -12,6 +13,8 @@ class RoomConventionPlugin : Plugin<Project> {
         pluginManager.apply("com.google.devtools.ksp")
         pluginManager.apply("androidx.room")
         extensions.configure<RoomExtension> { schemaDirectory("$projectDir/schemas") }
+        // Migration tests read the exported schemas (S13).
+        extensions.findByType(LibraryExtension::class.java)?.sourceSets?.getByName("test")?.assets?.directories?.add("$projectDir/schemas")
         dependencies {
             add("implementation", libs.lib("androidx-room-runtime"))
             add("implementation", libs.lib("androidx-room-ktx"))

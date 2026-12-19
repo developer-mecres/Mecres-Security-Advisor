@@ -45,6 +45,16 @@ interface SimStore {
     suspend fun store(hash: String)
 }
 
+/** The current remote config (last good signed copy, else the bundled one). */
+fun interface SecurityConfigProvider {
+    fun current(): com.mecres.security.model.SecurityConfig
+}
+
+/** "Check now" from the menu, Home and onboarding's first check. */
+fun interface CheckNow {
+    suspend fun run(): ScanResult
+}
+
 interface FindingListener {
     suspend fun opened(findings: List<Finding>, firstScan: Boolean)
     suspend fun fixed(findings: List<Finding>)

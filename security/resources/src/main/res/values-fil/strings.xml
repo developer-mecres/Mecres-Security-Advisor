@@ -309,7 +309,7 @@
     <string name="set_daily">Araw-araw na check</string>
     <string name="set_daily_sub">Araw-araw nang %1$s</string>
     <string name="set_quiet">Quiet hours</string>
-    <string name="set_quiet_sub">%1$s hanggang %2$s. Walang tunog ng alerto. Mga seryosong alerto lang ang lalabas.</string>
+    <string name="set_quiet_sub">Walang tutunog. Karamihan ng alerto ay maghihintay hanggang matapos ang quiet hours. Ang pagpalit ng SIM o bagong mapanganib na app ay agad na mag-a-alert kung ginagamit mo ang phone; kung hindi, tahimik na maghihintay ang alerto sa lock screen.</string>
     <string name="set_promise">Pangako namin sa privacy</string>
     <string name="set_promise_sub">Hindi kailanman lumalabas sa phone mo ang listahan ng apps at mga mensahe mo</string>
     <string name="set_share_sa_sub">Kung aling features ang ginagamit mo, at mga crash o bug. Para lang mapaganda ang app.</string>
@@ -397,4 +397,38 @@
     <string name="alert_wifi_connected">Nakakonekta sa %1$s</string>
     <string name="alert_wifi_body">Hindi protektado ang Wi-Fi na ito. Iwasan ang banking o pagbabayad hangga\'t wala ka sa pinagkakatiwalaang network.</string>
     <string name="alert_wifi_settings">Wi-Fi settings</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Ilang pahintulot</string>
+    <string name="perm_sa_body">Walang dagdag na hakbang para makita ang mga naka-install na app. Puwede mo itong baguhin mamaya sa settings ng phone.</string>
+    <string name="perm_needed">Kailangan</string>
+    <string name="perm_optional">Opsyonal</string>
+    <string name="perm_ask_notif">Notifications</string>
+    <string name="perm_ask_notif_why">Para masabihan ka namin tungkol sa mga mapanganib na app at mga pagbabago.</string>
+    <string name="perm_overlay">Display over other apps</string>
+    <string name="perm_overlay_why">Ipinapakita ang mga seryosong alerto bilang pop-up.</string>
+    <string name="perm_phone">Telepono</string>
+    <string name="perm_phone_why">Napapansin kapag nagbago ang SIM card mo.</string>
+    <string name="perm_battery">Patakbuhin sa background nang walang limitasyon</string>
+    <string name="perm_battery_why">Para hindi maantala ang araw-araw na check at mga alerto.</string>
+    <string name="perm_battery_hint">I-tap ang Battery, tapos ang Unrestricted</string>
+    <string name="perm_xiaomi_group">Mga phone na Xiaomi, Redmi at Poco</string>
+    <string name="perm_xiaomi_note">Bina-block ng mga phone na ito ang ilang app kapag hindi mo in-on ang mga ito. Hindi namin makita kung naka-on, kaya tingnan ang switch sa screen na magbubukas.</string>
+    <string name="perm_autostart">Autostart</string>
+    <string name="perm_autostart_why">Para magsimula ulit ang mga check pagka-restart ng phone.</string>
+    <string name="perm_shortcuts">Mga shortcut sa home screen</string>
+    <string name="perm_shortcuts_why">Hinahayaan ang app na idagdag ang shortcut nito sa home screen.</string>
+    <string name="perm_selfconf_title">Na-on mo na ba ang %1$s?</string>
+    <string name="perm_selfconf_body_autostart">Hindi sinasabi ng mga phone na Xiaomi, Redmi at Poco sa mga app ang setting na ito, kaya pakikumpirma mo. Sa Autostart, dapat naka-on ang Mecres Security Advisor.</string>
+    <string name="perm_selfconf_body_shortcuts">Hindi sinasabi ng mga phone na Xiaomi, Redmi at Poco sa mga app ang setting na ito, kaya pakikumpirma mo. Sa mga pahintulot ng app, dapat naka-allow ang \"Create desktop shortcuts\".</string>
+    <string name="perm_selfconf_yes">Na-on ko na</string>
+    <string name="perm_selfconf_not_yet">Hindi pa</string>
+    <string name="perm_selfconf_open_again">Buksan ulit</string>
+    <string name="perm_said_on">Na-on mo na</string>
+    <string name="perm_please_check">Pakitingnan</string>
+    <string name="set_permissions">Mga pahintulot</string>
+    <string name="set_quiet_starts">Simula</string>
+    <string name="set_quiet_ends">Tapos</string>
+    <string name="set_quiet_start_title">Simula ng quiet hours</string>
+    <string name="set_quiet_end_title">Tapos ng quiet hours</string>
 </resources>

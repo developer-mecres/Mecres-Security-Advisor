@@ -1,0 +1,71 @@
+package com.mecres.security.watch
+
+import android.content.Context
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.ListenableWorker
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequest
+import androidx.work.PeriodicWorkRequest
+import androidx.work.WorkManager
+import com.mecres.security.risk.Schedules
+import java.time.Duration
+import java.time.ZonedDateTime
+import java.util.concurrent.TimeUnit
+
+/**
+ * Background work inventory (section 13). No foreground service: alerts can be up to about
+ * 15 minutes late, longer in Doze (Arif accepted).
+ */
+class WorkScheduler(private val context: Context) {
+    private val wm get() = WorkManager.getInstance(context)
+
+    fun scheduleAll(now: ZonedDateTime) {
+        periodic<ChangeWatchWorker>(WorkNames.CHANGE_WATCH, Duration.ofMinutes(15))
+        periodic<DailyScanWorker>(
+            WorkNames.DAILY_SCAN, Duration.ofDays(1), Duration.between(now, Schedules.dailyScanAt(now)),
+            Constraints.Builder().setRequiresDeviceIdle(true).setRequiresBatteryNotLow(true).build(),
+        )
+        periodic<DeviceCheckWorker>(WorkNames.DEVICE_CHECK, Duration.ofHours(6))
+        periodic<SimCheckWorker>(WorkNames.SIM_CHECK, Duration.ofHours(1))
+        periodic<SideloadReminderWorker>(WorkNames.SIDELOAD_REMINDER, Duration.ofDays(1), Duration.between(now, Schedules.sideloadReminderAt(now)))
+        periodic<RemoteConfigWorker>(WorkNames.REMOTE_CONFIG, Duration.ofDays(1), constraints = network)
+    }
+
+    /** On app open; the worker itself skips the check if the last one is under 24 h old. */
+    fun integrityOnAppOpen() {
+        wm.enqueueUniqueWork(WorkNames.INTEGRITY, ExistingWorkPolicy.KEEP, oneTime<IntegrityWorker>(Duration.ZERO, network))
+    }
+
+    fun runNow(name: String, worker: Class<out ListenableWorker>) {
+        wm.enqueueUniqueWork("$name-now", ExistingWorkPolicy.REPLACE, OneTimeWorkRequest.Builder(worker).build())
+    }
+
+    /** One-time job at the end of quiet hours, re-set whenever the times change (section 6). */
+    fun scheduleSummary(at: ZonedDateTime, now: ZonedDateTime) {
+        val delay = Duration.between(now, at).coerceAtLeast(Duration.ZERO)
+        wm.enqueueUniqueWork(WorkNames.QUIET_SUMMARY, ExistingWorkPolicy.REPLACE, oneTime<QuietSummaryWorker>(delay, Constraints.NONE))
+    }
+
+    private val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+    private inline fun <reified W : ListenableWorker> periodic(
+        name: String,
+        every: Duration,
+        initialDelay: Duration = Duration.ZERO,
+        constraints: Constraints = Constraints.NONE,
+    ) {
+        val req = PeriodicWorkRequest.Builder(W::class.java, every.toMillis(), TimeUnit.MILLISECONDS)
+            .setInitialDelay(initialDelay.toMillis(), TimeUnit.MILLISECONDS)
+            .setConstraints(constraints)
+            .build()
+        wm.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.UPDATE, req)
+    }
+
+    private inline fun <reified W : ListenableWorker> oneTime(delay: Duration, constraints: Constraints) =
+        OneTimeWorkRequest.Builder(W::class.java)
+            .setInitialDelay(delay.toMillis(), TimeUnit.MILLISECONDS)
+            .setConstraints(constraints)
+            .build()
+}

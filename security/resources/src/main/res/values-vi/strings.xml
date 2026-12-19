@@ -306,7 +306,7 @@
     <string name="set_daily">Kiểm tra hằng ngày</string>
     <string name="set_daily_sub">Mỗi ngày lúc %1$s</string>
     <string name="set_quiet">Giờ yên tĩnh</string>
-    <string name="set_quiet_sub">%1$s đến %2$s. Không phát âm báo. Chỉ hiện cảnh báo nghiêm trọng.</string>
+    <string name="set_quiet_sub">Không có âm thanh nào. Hầu hết cảnh báo chờ đến khi hết giờ yên tĩnh. Việc đổi SIM hoặc ứng dụng mới có rủi ro sẽ báo ngay nếu bạn đang dùng điện thoại; nếu không, cảnh báo chờ im lặng trên màn hình khóa.</string>
     <string name="set_promise">Cam kết quyền riêng tư</string>
     <string name="set_promise_sub">Danh sách ứng dụng và tin nhắn của bạn không bao giờ rời khỏi điện thoại</string>
     <string name="set_share_sa_sub">Tính năng bạn dùng, và lỗi hoặc sự cố. Chỉ để cải thiện ứng dụng.</string>
@@ -394,4 +394,38 @@
     <string name="alert_wifi_connected">Đã kết nối với %1$s</string>
     <string name="alert_wifi_body">Wi-Fi này không được bảo vệ. Tránh giao dịch ngân hàng hay thanh toán cho đến khi bạn dùng mạng đáng tin cậy.</string>
     <string name="alert_wifi_settings">Cài đặt Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Vài quyền cần cấp</string>
+    <string name="perm_sa_body">Không cần thêm bước nào để xem các ứng dụng đã cài. Bạn có thể đổi các mục này sau trong cài đặt điện thoại.</string>
+    <string name="perm_needed">Bắt buộc</string>
+    <string name="perm_optional">Không bắt buộc</string>
+    <string name="perm_ask_notif">Thông báo</string>
+    <string name="perm_ask_notif_why">Để chúng tôi báo cho bạn về ứng dụng rủi ro và các thay đổi.</string>
+    <string name="perm_overlay">Hiển thị trên ứng dụng khác</string>
+    <string name="perm_overlay_why">Hiện cảnh báo nghiêm trọng trong cửa sổ bật lên.</string>
+    <string name="perm_phone">Điện thoại</string>
+    <string name="perm_phone_why">Nhận ra khi thẻ SIM của bạn thay đổi.</string>
+    <string name="perm_battery">Chạy nền không giới hạn</string>
+    <string name="perm_battery_why">Để lần kiểm tra hằng ngày và cảnh báo không bị chậm.</string>
+    <string name="perm_battery_hint">Nhấn Pin, rồi chọn Không hạn chế</string>
+    <string name="perm_xiaomi_group">Điện thoại Xiaomi, Redmi và Poco</string>
+    <string name="perm_xiaomi_note">Các điện thoại này chặn một số ứng dụng nếu bạn không bật các mục này. Chúng tôi không thấy được chúng đã bật hay chưa, nên hãy kiểm tra công tắc trên màn hình vừa mở.</string>
+    <string name="perm_autostart">Tự khởi động</string>
+    <string name="perm_autostart_why">Để việc kiểm tra chạy lại sau khi điện thoại khởi động lại.</string>
+    <string name="perm_shortcuts">Lối tắt trên màn hình chính</string>
+    <string name="perm_shortcuts_why">Cho phép ứng dụng thêm lối tắt của mình vào màn hình chính.</string>
+    <string name="perm_selfconf_title">Bạn đã bật %1$s chưa?</string>
+    <string name="perm_selfconf_body_autostart">Điện thoại Xiaomi, Redmi và Poco không cho ứng dụng biết cài đặt này, nên bạn vui lòng tự xác nhận. Trong Tự khởi động, Mecres Security Advisor cần được bật.</string>
+    <string name="perm_selfconf_body_shortcuts">Điện thoại Xiaomi, Redmi và Poco không cho ứng dụng biết cài đặt này, nên bạn vui lòng tự xác nhận. Trong quyền của ứng dụng, mục \"Tạo lối tắt trên màn hình\" cần được cho phép.</string>
+    <string name="perm_selfconf_yes">Tôi đã bật</string>
+    <string name="perm_selfconf_not_yet">Chưa</string>
+    <string name="perm_selfconf_open_again">Mở lại</string>
+    <string name="perm_said_on">Bạn đã bật</string>
+    <string name="perm_please_check">Vui lòng kiểm tra</string>
+    <string name="set_permissions">Quyền</string>
+    <string name="set_quiet_starts">Bắt đầu</string>
+    <string name="set_quiet_ends">Kết thúc</string>
+    <string name="set_quiet_start_title">Giờ yên tĩnh bắt đầu</string>
+    <string name="set_quiet_end_title">Giờ yên tĩnh kết thúc</string>
 </resources>

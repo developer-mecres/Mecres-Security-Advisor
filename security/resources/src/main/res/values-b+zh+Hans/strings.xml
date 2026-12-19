@@ -306,7 +306,7 @@
     <string name="set_daily">每日检查</string>
     <string name="set_daily_sub">每天 %1$s</string>
     <string name="set_quiet">勿扰时段</string>
-    <string name="set_quiet_sub">%1$s 至 %2$s。不发出提醒声音，只显示严重提醒。</string>
+    <string name="set_quiet_sub">不会发出任何声音。大部分提醒会等到勿扰时段结束。更换 SIM 卡或有风险的新应用，如果你正在用手机会立即提醒；否则会静静地留在锁屏上。</string>
     <string name="set_promise">我们的隐私承诺</string>
     <string name="set_promise_sub">你的应用列表和短信绝不会离开你的手机</string>
     <string name="set_share_sa_sub">你使用了哪些功能，以及崩溃或 bug。仅用于改进应用。</string>
@@ -394,4 +394,38 @@
     <string name="alert_wifi_connected">已连接到 %1$s</string>
     <string name="alert_wifi_body">这个 Wi-Fi 没有保护。在连上可信网络之前，请不要使用网银或付款。</string>
     <string name="alert_wifi_settings">Wi-Fi 设置</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">几项权限</string>
+    <string name="perm_sa_body">查看已安装的应用不需要额外步骤。之后可以在手机设置中更改这些选项。</string>
+    <string name="perm_needed">必需</string>
+    <string name="perm_optional">可选</string>
+    <string name="perm_ask_notif">通知</string>
+    <string name="perm_ask_notif_why">以便提醒你有风险的应用和变化。</string>
+    <string name="perm_overlay">显示在其他应用上层</string>
+    <string name="perm_overlay_why">以弹窗显示严重提醒。</string>
+    <string name="perm_phone">电话</string>
+    <string name="perm_phone_why">发现你的 SIM 卡被更换。</string>
+    <string name="perm_battery">在后台不受限制地运行</string>
+    <string name="perm_battery_why">让每日检查和提醒不会延迟。</string>
+    <string name="perm_battery_hint">点按“电池”，再选择“无限制”</string>
+    <string name="perm_xiaomi_group">小米、红米和 Poco 手机</string>
+    <string name="perm_xiaomi_note">这些手机如果不开启这些选项，会阻止部分应用运行。我们看不到它们是否已开启，请在打开的页面中检查开关。</string>
+    <string name="perm_autostart">自启动</string>
+    <string name="perm_autostart_why">让手机重启后检查能重新开始。</string>
+    <string name="perm_shortcuts">主屏幕快捷方式</string>
+    <string name="perm_shortcuts_why">让应用可以把自己的快捷方式添加到主屏幕。</string>
+    <string name="perm_selfconf_title">你打开%1$s了吗？</string>
+    <string name="perm_selfconf_body_autostart">小米、红米和 Poco 手机不会把这项设置告诉应用，所以请你自己确认。在“自启动”中，Mecres Security Advisor 应该处于开启状态。</string>
+    <string name="perm_selfconf_body_shortcuts">小米、红米和 Poco 手机不会把这项设置告诉应用，所以请你自己确认。在应用权限中，“桌面快捷方式”应该设为允许。</string>
+    <string name="perm_selfconf_yes">我已开启</string>
+    <string name="perm_selfconf_not_yet">还没有</string>
+    <string name="perm_selfconf_open_again">再次打开</string>
+    <string name="perm_said_on">你已开启</string>
+    <string name="perm_please_check">请检查</string>
+    <string name="set_permissions">权限</string>
+    <string name="set_quiet_starts">开始</string>
+    <string name="set_quiet_ends">结束</string>
+    <string name="set_quiet_start_title">勿扰时段开始</string>
+    <string name="set_quiet_end_title">勿扰时段结束</string>
 </resources>

@@ -309,7 +309,7 @@
     <string name="set_daily">Tägliche Prüfung</string>
     <string name="set_daily_sub">Jeden Tag um %1$s</string>
     <string name="set_quiet">Ruhezeiten</string>
-    <string name="set_quiet_sub">%1$s bis %2$s. Keine Warntöne. Nur wichtige Warnungen werden angezeigt.</string>
+    <string name="set_quiet_sub">Nichts macht ein Geräusch. Die meisten Warnungen warten, bis die Ruhezeiten vorbei sind. Ein SIM-Wechsel oder eine riskante neue App meldet sich sofort, wenn du dein Handy gerade nutzt, sonst wartet die Warnung lautlos auf dem Sperrbildschirm.</string>
     <string name="set_promise">Unser Datenschutzversprechen</string>
     <string name="set_promise_sub">Deine App-Liste und deine Nachrichten verlassen nie dein Smartphone</string>
     <string name="set_share_sa_sub">Welche Funktionen du nutzt, und Abstürze oder Fehler. Nur zur Verbesserung der App.</string>
@@ -397,4 +397,38 @@
     <string name="alert_wifi_connected">Verbunden mit %1$s</string>
     <string name="alert_wifi_body">Dieses WLAN ist nicht geschützt. Verzichte auf Banking und Zahlungen, bis du in einem vertrauenswürdigen Netz bist.</string>
     <string name="alert_wifi_settings">WLAN-Einstellungen</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Ein paar Berechtigungen</string>
+    <string name="perm_sa_body">Um deine installierten Apps zu sehen, ist kein weiterer Schritt nötig. Du kannst das später in den Einstellungen deines Handys ändern.</string>
+    <string name="perm_needed">Erforderlich</string>
+    <string name="perm_optional">Optional</string>
+    <string name="perm_ask_notif">Benachrichtigungen</string>
+    <string name="perm_ask_notif_why">Damit wir dich vor riskanten Apps und Änderungen warnen können.</string>
+    <string name="perm_overlay">Über anderen Apps einblenden</string>
+    <string name="perm_overlay_why">Zeigt wichtige Warnungen als Pop-up.</string>
+    <string name="perm_phone">Telefon</string>
+    <string name="perm_phone_why">Erkennt, wenn sich deine SIM-Karte ändert.</string>
+    <string name="perm_battery">Ohne Einschränkungen im Hintergrund laufen</string>
+    <string name="perm_battery_why">Damit tägliche Prüfungen und Warnungen nicht verspätet kommen.</string>
+    <string name="perm_battery_hint">Tippe auf Akku und dann auf Uneingeschränkt</string>
+    <string name="perm_xiaomi_group">Xiaomi-, Redmi- und Poco-Handys</string>
+    <string name="perm_xiaomi_note">Diese Handys blockieren manche Apps, wenn du das nicht einschaltest. Wir sehen nicht, ob es eingeschaltet ist, also prüfe den Schalter auf dem Bildschirm, der sich öffnet.</string>
+    <string name="perm_autostart">Autostart</string>
+    <string name="perm_autostart_why">Damit die Prüfungen nach einem Neustart des Handys wieder laufen.</string>
+    <string name="perm_shortcuts">Verknüpfungen auf dem Startbildschirm</string>
+    <string name="perm_shortcuts_why">Damit die App ihre Verknüpfung auf den Startbildschirm legen kann.</string>
+    <string name="perm_selfconf_title">Hast du %1$s eingeschaltet?</string>
+    <string name="perm_selfconf_body_autostart">Xiaomi-, Redmi- und Poco-Handys verraten Apps diese Einstellung nicht, bitte bestätige es deshalb selbst. Unter Autostart sollte Mecres Security Advisor eingeschaltet sein.</string>
+    <string name="perm_selfconf_body_shortcuts">Xiaomi-, Redmi- und Poco-Handys verraten Apps diese Einstellung nicht, bitte bestätige es deshalb selbst. In den Berechtigungen der App sollte „Desktop-Verknüpfungen erstellen“ erlaubt sein.</string>
+    <string name="perm_selfconf_yes">Hab ich eingeschaltet</string>
+    <string name="perm_selfconf_not_yet">Noch nicht</string>
+    <string name="perm_selfconf_open_again">Noch mal öffnen</string>
+    <string name="perm_said_on">Von dir eingeschaltet</string>
+    <string name="perm_please_check">Bitte prüfen</string>
+    <string name="set_permissions">Berechtigungen</string>
+    <string name="set_quiet_starts">Beginn</string>
+    <string name="set_quiet_ends">Ende</string>
+    <string name="set_quiet_start_title">Beginn der Ruhezeiten</string>
+    <string name="set_quiet_end_title">Ende der Ruhezeiten</string>
 </resources>

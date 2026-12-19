@@ -312,7 +312,7 @@
     <string name="set_daily">Revisión diaria</string>
     <string name="set_daily_sub">Cada día a las %1$s</string>
     <string name="set_quiet">Horas de silencio</string>
-    <string name="set_quiet_sub">De %1$s a %2$s. Sin sonidos de aviso. Solo se muestran los avisos importantes.</string>
+    <string name="set_quiet_sub">No suena nada. La mayoría de los avisos esperan a que terminen las horas de silencio. Un cambio de SIM o una app nueva peligrosa te avisan al momento si estás usando el teléfono; si no, esperan en silencio en la pantalla de bloqueo.</string>
     <string name="set_promise">Nuestra promesa de privacidad</string>
     <string name="set_promise_sub">Tu lista de apps y tus mensajes nunca salen de tu teléfono</string>
     <string name="set_share_sa_sub">Qué funciones usas, y fallos o errores. Solo para mejorar la app.</string>
@@ -400,4 +400,38 @@
     <string name="alert_wifi_connected">Conectado a %1$s</string>
     <string name="alert_wifi_body">Esta wifi no está protegida. Evita la banca y los pagos hasta que estés en una red de confianza.</string>
     <string name="alert_wifi_settings">Ajustes de wifi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Unos cuantos permisos</string>
+    <string name="perm_sa_body">Para ver tus apps instaladas no hace falta nada más. Puedes cambiar esto más tarde en los ajustes del teléfono.</string>
+    <string name="perm_needed">Necesarios</string>
+    <string name="perm_optional">Opcionales</string>
+    <string name="perm_ask_notif">Notificaciones</string>
+    <string name="perm_ask_notif_why">Para avisarte de apps peligrosas y de cambios.</string>
+    <string name="perm_overlay">Mostrar sobre otras apps</string>
+    <string name="perm_overlay_why">Muestra los avisos importantes en una ventana emergente.</string>
+    <string name="perm_phone">Teléfono</string>
+    <string name="perm_phone_why">Detecta cuando cambia tu tarjeta SIM.</string>
+    <string name="perm_battery">Funcionar en segundo plano sin límites</string>
+    <string name="perm_battery_why">Para que las revisiones diarias y los avisos no se retrasen.</string>
+    <string name="perm_battery_hint">Toca Batería y luego Sin restricciones</string>
+    <string name="perm_xiaomi_group">Teléfonos Xiaomi, Redmi y Poco</string>
+    <string name="perm_xiaomi_note">Estos teléfonos bloquean algunas apps si no activas estas opciones. No podemos ver si están activadas, así que revisa el interruptor en la pantalla que se abre.</string>
+    <string name="perm_autostart">Inicio automático</string>
+    <string name="perm_autostart_why">Para que las revisiones vuelvan a empezar al reiniciar el teléfono.</string>
+    <string name="perm_shortcuts">Accesos directos en la pantalla de inicio</string>
+    <string name="perm_shortcuts_why">Permite que la app añada su acceso directo a la pantalla de inicio.</string>
+    <string name="perm_selfconf_title">¿Activaste %1$s?</string>
+    <string name="perm_selfconf_body_autostart">Los teléfonos Xiaomi, Redmi y Poco no informan a las apps de este ajuste, así que confírmalo tú. En Inicio automático, Mecres Security Advisor debe estar activado.</string>
+    <string name="perm_selfconf_body_shortcuts">Los teléfonos Xiaomi, Redmi y Poco no informan a las apps de este ajuste, así que confírmalo tú. En los permisos de la app, «Crear accesos directos en el escritorio» debe estar permitido.</string>
+    <string name="perm_selfconf_yes">Ya lo activé</string>
+    <string name="perm_selfconf_not_yet">Todavía no</string>
+    <string name="perm_selfconf_open_again">Abrir de nuevo</string>
+    <string name="perm_said_on">Lo activaste</string>
+    <string name="perm_please_check">Revísalo</string>
+    <string name="set_permissions">Permisos</string>
+    <string name="set_quiet_starts">Empieza</string>
+    <string name="set_quiet_ends">Termina</string>
+    <string name="set_quiet_start_title">Inicio de las horas de silencio</string>
+    <string name="set_quiet_end_title">Fin de las horas de silencio</string>
 </resources>

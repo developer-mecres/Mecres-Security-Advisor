@@ -309,7 +309,7 @@
     <string name="set_daily">रोज़ की जांच</string>
     <string name="set_daily_sub">हर दिन %1$s बजे</string>
     <string name="set_quiet">शांत समय</string>
-    <string name="set_quiet_sub">%1$s से %2$s तक। कोई अलर्ट आवाज़ नहीं। सिर्फ़ गंभीर अलर्ट दिखते हैं।</string>
+    <string name="set_quiet_sub">कोई आवाज़ नहीं होती। ज़्यादातर अलर्ट शांत समय खत्म होने तक रुकते हैं। SIM बदलने या किसी खतरनाक नए ऐप का अलर्ट तुरंत आता है अगर आप फ़ोन इस्तेमाल कर रहे हों; वरना अलर्ट लॉक स्क्रीन पर चुपचाप इंतज़ार करता है।</string>
     <string name="set_promise">हमारा प्राइवेसी वादा</string>
     <string name="set_promise_sub">आपकी ऐप लिस्ट और मैसेज कभी आपके फ़ोन से बाहर नहीं जाते</string>
     <string name="set_share_sa_sub">आप कौन-से फ़ीचर इस्तेमाल करते हैं, और क्रैश या गड़बड़ियां। सिर्फ़ ऐप बेहतर बनाने के लिए।</string>
@@ -397,4 +397,38 @@
     <string name="alert_wifi_connected">%1$s से जुड़े हैं</string>
     <string name="alert_wifi_body">यह Wi-Fi सुरक्षित नहीं है। भरोसेमंद नेटवर्क पर आने तक बैंकिंग या पेमेंट न करें।</string>
     <string name="alert_wifi_settings">Wi-Fi सेटिंग्स</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">कुछ अनुमतियां</string>
+    <string name="perm_sa_body">इंस्टॉल किए गए ऐप देखने के लिए कोई और कदम नहीं चाहिए। आप इन्हें बाद में फ़ोन की सेटिंग में बदल सकते हैं।</string>
+    <string name="perm_needed">ज़रूरी</string>
+    <string name="perm_optional">वैकल्पिक</string>
+    <string name="perm_ask_notif">नोटिफ़िकेशन</string>
+    <string name="perm_ask_notif_why">ताकि हम आपको खतरनाक ऐप और बदलावों के बारे में बता सकें।</string>
+    <string name="perm_overlay">दूसरे ऐप के ऊपर दिखाएं</string>
+    <string name="perm_overlay_why">गंभीर अलर्ट पॉप-अप में दिखाता है।</string>
+    <string name="perm_phone">फ़ोन</string>
+    <string name="perm_phone_why">आपका SIM कार्ड बदलने पर पता लगाता है।</string>
+    <string name="perm_battery">बैकग्राउंड में बिना पाबंदी के चलने दें</string>
+    <string name="perm_battery_why">ताकि रोज़ की जांच और अलर्ट में देर न हो।</string>
+    <string name="perm_battery_hint">बैटरी पर टैप करें, फिर Unrestricted पर</string>
+    <string name="perm_xiaomi_group">Xiaomi, Redmi और Poco फ़ोन</string>
+    <string name="perm_xiaomi_note">अगर आप इन्हें चालू न करें, तो ये फ़ोन कुछ ऐप रोक देते हैं। हम नहीं देख सकते कि ये चालू हैं या नहीं, इसलिए खुलने वाली स्क्रीन में स्विच जांच लें।</string>
+    <string name="perm_autostart">ऑटोस्टार्ट</string>
+    <string name="perm_autostart_why">ताकि फ़ोन रीस्टार्ट होने पर जांच फिर से शुरू हो।</string>
+    <string name="perm_shortcuts">होम स्क्रीन शॉर्टकट</string>
+    <string name="perm_shortcuts_why">ऐप को अपना शॉर्टकट होम स्क्रीन पर लगाने देता है।</string>
+    <string name="perm_selfconf_title">क्या आपने %1$s चालू किया?</string>
+    <string name="perm_selfconf_body_autostart">Xiaomi, Redmi और Poco फ़ोन ऐप्स को यह सेटिंग नहीं बताते, इसलिए कृपया खुद पक्का करें। ऑटोस्टार्ट में Mecres Security Advisor चालू होना चाहिए।</string>
+    <string name="perm_selfconf_body_shortcuts">Xiaomi, Redmi और Poco फ़ोन ऐप्स को यह सेटिंग नहीं बताते, इसलिए कृपया खुद पक्का करें। ऐप की अनुमतियों में \"डेस्कटॉप शॉर्टकट बनाएं\" की अनुमति होनी चाहिए।</string>
+    <string name="perm_selfconf_yes">मैंने चालू कर दिया</string>
+    <string name="perm_selfconf_not_yet">अभी नहीं</string>
+    <string name="perm_selfconf_open_again">फिर से खोलें</string>
+    <string name="perm_said_on">आपने चालू किया</string>
+    <string name="perm_please_check">कृपया जांचें</string>
+    <string name="set_permissions">अनुमतियां</string>
+    <string name="set_quiet_starts">शुरू</string>
+    <string name="set_quiet_ends">खत्म</string>
+    <string name="set_quiet_start_title">शांत समय की शुरुआत</string>
+    <string name="set_quiet_end_title">शांत समय का अंत</string>
 </resources>

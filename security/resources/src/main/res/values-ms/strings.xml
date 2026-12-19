@@ -306,7 +306,7 @@
     <string name="set_daily">Semakan harian</string>
     <string name="set_daily_sub">Setiap hari pada %1$s</string>
     <string name="set_quiet">Waktu senyap</string>
-    <string name="set_quiet_sub">%1$s hingga %2$s. Tiada bunyi amaran. Hanya amaran serius dipaparkan.</string>
+    <string name="set_quiet_sub">Tiada bunyi. Kebanyakan amaran menunggu sehingga waktu senyap tamat. Pertukaran SIM atau aplikasi baharu yang berisiko memberi amaran serta-merta jika anda sedang menggunakan telefon; jika tidak, amaran menunggu secara senyap pada skrin kunci.</string>
     <string name="set_promise">Janji privasi kami</string>
     <string name="set_promise_sub">Senarai aplikasi dan mesej anda tidak pernah keluar dari telefon</string>
     <string name="set_share_sa_sub">Ciri yang anda guna, serta ranap atau pepijat. Hanya untuk menambah baik aplikasi.</string>
@@ -394,4 +394,38 @@
     <string name="alert_wifi_connected">Bersambung ke %1$s</string>
     <string name="alert_wifi_body">Wi-Fi ini tidak dilindungi. Elakkan perbankan atau pembayaran sehingga anda menggunakan rangkaian yang dipercayai.</string>
     <string name="alert_wifi_settings">Tetapan Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Beberapa kebenaran</string>
+    <string name="perm_sa_body">Untuk melihat aplikasi yang dipasang, tiada langkah tambahan diperlukan. Anda boleh menukarnya kemudian dalam tetapan telefon.</string>
+    <string name="perm_needed">Diperlukan</string>
+    <string name="perm_optional">Pilihan</string>
+    <string name="perm_ask_notif">Pemberitahuan</string>
+    <string name="perm_ask_notif_why">Supaya kami boleh memberitahu anda tentang aplikasi berisiko dan perubahan.</string>
+    <string name="perm_overlay">Papar di atas aplikasi lain</string>
+    <string name="perm_overlay_why">Menunjukkan amaran serius dalam tetingkap timbul.</string>
+    <string name="perm_phone">Telefon</string>
+    <string name="perm_phone_why">Mengesan apabila kad SIM anda bertukar.</string>
+    <string name="perm_battery">Berjalan di latar belakang tanpa had</string>
+    <string name="perm_battery_why">Supaya semakan harian dan amaran tidak lewat.</string>
+    <string name="perm_battery_hint">Ketik Bateri, kemudian Tanpa had</string>
+    <string name="perm_xiaomi_group">Telefon Xiaomi, Redmi dan Poco</string>
+    <string name="perm_xiaomi_note">Telefon ini menyekat sesetengah aplikasi jika anda tidak menghidupkan tetapan ini. Kami tidak dapat melihat sama ada ia hidup, jadi semak suisnya pada skrin yang dibuka.</string>
+    <string name="perm_autostart">Automula</string>
+    <string name="perm_autostart_why">Supaya semakan bermula semula selepas telefon dimulakan semula.</string>
+    <string name="perm_shortcuts">Pintasan skrin utama</string>
+    <string name="perm_shortcuts_why">Membolehkan aplikasi menambah pintasannya pada skrin utama.</string>
+    <string name="perm_selfconf_title">Sudahkah anda menghidupkan %1$s?</string>
+    <string name="perm_selfconf_body_autostart">Telefon Xiaomi, Redmi dan Poco tidak memberitahu aplikasi tentang tetapan ini, jadi sila sahkan sendiri. Dalam Automula, Mecres Security Advisor perlu dihidupkan.</string>
+    <string name="perm_selfconf_body_shortcuts">Telefon Xiaomi, Redmi dan Poco tidak memberitahu aplikasi tentang tetapan ini, jadi sila sahkan sendiri. Dalam kebenaran aplikasi, \"Buat pintasan desktop\" perlu dibenarkan.</string>
+    <string name="perm_selfconf_yes">Saya sudah hidupkan</string>
+    <string name="perm_selfconf_not_yet">Belum lagi</string>
+    <string name="perm_selfconf_open_again">Buka semula</string>
+    <string name="perm_said_on">Anda sudah hidupkan</string>
+    <string name="perm_please_check">Sila semak</string>
+    <string name="set_permissions">Kebenaran</string>
+    <string name="set_quiet_starts">Mula</string>
+    <string name="set_quiet_ends">Tamat</string>
+    <string name="set_quiet_start_title">Waktu senyap bermula</string>
+    <string name="set_quiet_end_title">Waktu senyap tamat</string>
 </resources>

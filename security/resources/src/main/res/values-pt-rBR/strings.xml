@@ -312,7 +312,7 @@
     <string name="set_daily">Verificação diária</string>
     <string name="set_daily_sub">Todo dia às %1$s</string>
     <string name="set_quiet">Horário de silêncio</string>
-    <string name="set_quiet_sub">Das %1$s às %2$s. Sem sons de alerta. Só aparecem os alertas graves.</string>
+    <string name="set_quiet_sub">Nada faz som. A maioria dos alertas espera o fim do horário de silêncio. Uma troca de chip ou um app novo perigoso avisa na hora se você estiver usando o celular; se não, o alerta espera em silêncio na tela de bloqueio.</string>
     <string name="set_promise">Nossa promessa de privacidade</string>
     <string name="set_promise_sub">Sua lista de apps e suas mensagens nunca saem do seu celular</string>
     <string name="set_share_sa_sub">Quais recursos você usa, e falhas ou bugs. Usado só para melhorar o app.</string>
@@ -400,4 +400,38 @@
     <string name="alert_wifi_connected">Conectado a %1$s</string>
     <string name="alert_wifi_body">Este Wi-Fi não é protegido. Evite usar o banco ou fazer pagamentos até estar numa rede confiável.</string>
     <string name="alert_wifi_settings">Configurações de Wi-Fi</string>
+
+    <!-- sa_onboarding_permissions -->
+    <string name="perm_title">Algumas permissões</string>
+    <string name="perm_sa_body">Ver os apps instalados não exige nenhuma etapa extra. Você pode mudar isso depois nas configurações do celular.</string>
+    <string name="perm_needed">Necessárias</string>
+    <string name="perm_optional">Opcionais</string>
+    <string name="perm_ask_notif">Notificações</string>
+    <string name="perm_ask_notif_why">Para avisar você sobre apps perigosos e mudanças.</string>
+    <string name="perm_overlay">Sobrepor a outros apps</string>
+    <string name="perm_overlay_why">Mostra os alertas graves numa janela por cima.</string>
+    <string name="perm_phone">Telefone</string>
+    <string name="perm_phone_why">Percebe quando o seu chip muda.</string>
+    <string name="perm_battery">Funcionar em segundo plano sem limites</string>
+    <string name="perm_battery_why">Para que as verificações diárias e os alertas não atrasem.</string>
+    <string name="perm_battery_hint">Toque em Bateria e depois em Sem restrições</string>
+    <string name="perm_xiaomi_group">Celulares Xiaomi, Redmi e Poco</string>
+    <string name="perm_xiaomi_note">Esses celulares bloqueiam alguns apps se você não ativar estas opções. Não conseguimos ver se estão ativadas, então confira a chave na tela que abrir.</string>
+    <string name="perm_autostart">Início automático</string>
+    <string name="perm_autostart_why">Para que as verificações voltem a rodar quando o celular reiniciar.</string>
+    <string name="perm_shortcuts">Atalhos na tela inicial</string>
+    <string name="perm_shortcuts_why">Permite que o app adicione o atalho dele à tela inicial.</string>
+    <string name="perm_selfconf_title">Você ativou %1$s?</string>
+    <string name="perm_selfconf_body_autostart">Celulares Xiaomi, Redmi e Poco não informam essa configuração aos apps, então confirme aqui. Em Início automático, o Mecres Security Advisor precisa estar ativado.</string>
+    <string name="perm_selfconf_body_shortcuts">Celulares Xiaomi, Redmi e Poco não informam essa configuração aos apps, então confirme aqui. Nas permissões do app, \"Criar atalhos na área de trabalho\" precisa estar permitido.</string>
+    <string name="perm_selfconf_yes">Já ativei</string>
+    <string name="perm_selfconf_not_yet">Ainda não</string>
+    <string name="perm_selfconf_open_again">Abrir de novo</string>
+    <string name="perm_said_on">Você ativou</string>
+    <string name="perm_please_check">Verifique</string>
+    <string name="set_permissions">Permissões</string>
+    <string name="set_quiet_starts">Começa</string>
+    <string name="set_quiet_ends">Termina</string>
+    <string name="set_quiet_start_title">Início do horário de silêncio</string>
+    <string name="set_quiet_end_title">Fim do horário de silêncio</string>
 </resources>
