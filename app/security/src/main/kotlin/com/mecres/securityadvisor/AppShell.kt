@@ -191,7 +191,7 @@ private fun DrawerItems(current: String?, onGo: (String) -> Unit) {
     val c = MecresTheme.colors
     Column(Modifier.padding(12.dp)) {
         Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 16.dp)) {
-            androidx.compose.foundation.Image(painterResource(R.drawable.ic_shield_mark), null, Modifier.size(48.dp))
+            androidx.compose.foundation.Image(painterResource(if (c.isDark) R.drawable.ic_mecres_symbol_dark else R.drawable.ic_mecres_symbol_light), null, Modifier.size(48.dp))
             Column(Modifier.padding(start = 12.dp)) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.common_by_mecres), color = c.sub, style = MaterialTheme.typography.bodySmall)

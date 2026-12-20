@@ -16,6 +16,10 @@ class RoomConventionPlugin : Plugin<Project> {
         extensions.configure<RoomExtension> { schemaDirectory("$projectDir/schemas") }
         // Migration tests read the exported schemas (S13).
         extensions.findByType(LibraryExtension::class.java)?.sourceSets?.getByName("test")?.assets?.directories?.add("$projectDir/schemas")
+        // Merge those assets only after Room has copied the schemas in. Without this, a build with
+        // KSP from the build cache can merge an empty schemas/ and MigrationTest can't find 1.json.
+        tasks.matching { it.name.startsWith("merge") && it.name.endsWith("UnitTestAssets") }
+            .configureEach { dependsOn("copyRoomSchemas") }
         dependencies {
             add("implementation", libs.lib("androidx-room-runtime"))
             add("implementation", libs.lib("androidx-room-ktx"))

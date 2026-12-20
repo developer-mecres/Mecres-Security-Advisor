@@ -15,11 +15,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -406,6 +408,7 @@ fun SupportScreen(version: String, year: Int, onContact: () -> Unit, onFeedback:
         listOf(R.string.faq_q1 to R.string.faq_a1, R.string.faq_q2 to R.string.faq_a2, R.string.faq_q3 to R.string.faq_a3).forEach { (q, a) ->
             MecresCard { Text(stringResource(q), style = MaterialTheme.typography.titleSmall); Text(stringResource(a), color = c.sub) }
         }
+        MecresLogo(c.isDark, Modifier.padding(top = 12.dp).width(140.dp).align(Alignment.CenterHorizontally))
         Text(
             stringResource(R.string.common_version, version) + " · " + stringResource(R.string.common_copyright, year.toString()),
             Modifier.fillMaxWidth().padding(top = 8.dp), color = c.sub, style = MaterialTheme.typography.bodySmall,
@@ -459,4 +462,13 @@ fun FeedbackScreen(vm: SettingsViewModel, onSent: () -> Unit) {
             }
         }, Modifier.fillMaxWidth(), enabled = !sending && Feedback.canSend(mood, text))
     }
+}
+
+/** The Mecres logo (symbol + MECRES wordmark): the light or dark version from branding/, to match the theme. */
+@Composable
+private fun MecresLogo(dark: Boolean, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Image(
+        androidx.compose.ui.res.painterResource(if (dark) R.drawable.ic_mecres_logo_dark else R.drawable.ic_mecres_logo_light),
+        null, modifier.aspectRatio(187.67f / 72f),
+    )
 }
