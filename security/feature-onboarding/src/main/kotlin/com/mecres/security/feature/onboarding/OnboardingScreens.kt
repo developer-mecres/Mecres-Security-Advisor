@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,6 +46,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -133,9 +133,10 @@ fun WelcomeStep(onLanguage: () -> Unit, onSupport: () -> Unit, onPolicy: () -> U
             SecondaryButton(stringResource(R.string.common_change_language), onLanguage, icon = Icons.Filled.Language)
         }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            MecresLogo(c.isDark, Modifier.width(220.dp))
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-            Text(stringResource(R.string.common_by_mecres), color = c.sub)
+            // Stacked product lockup (branding/README.md): large Mecres symbol, MECRES in spaced capitals, product name.
+            Image(painterResource(if (c.isDark) R.drawable.ic_mecres_symbol_dark else R.drawable.ic_mecres_symbol_light), null, Modifier.size(112.dp))
+            Text(stringResource(R.string.brand_company), color = c.sub, style = MaterialTheme.typography.titleSmall.copy(letterSpacing = 4.sp))
+            Text(stringResource(R.string.product_name), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
             Text(stringResource(R.string.common_ad_free_badge), Modifier.background(c.pill, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 6.dp), color = c.onPill, style = MaterialTheme.typography.labelLarge)
             Text(stringResource(R.string.onb_tagline), textAlign = TextAlign.Center)
         }
@@ -278,11 +279,3 @@ fun SelfConfirmDialog(id: PermId, onYes: () -> Unit, onOpenAgain: () -> Unit, on
     )
 }
 
-/** The Mecres logo (symbol + MECRES wordmark): the light or dark version from branding/, to match the theme. */
-@Composable
-private fun MecresLogo(dark: Boolean, modifier: Modifier = Modifier) {
-    androidx.compose.foundation.Image(
-        painterResource(if (dark) R.drawable.ic_mecres_logo_dark else R.drawable.ic_mecres_logo_light),
-        null, modifier.aspectRatio(187.67f / 72f),
-    )
-}
