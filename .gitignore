@@ -33,3 +33,6 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Roborazzi output (goldens are committed under src/test/screenshots once Arif approves them)
+**/build/outputs/roborazzi/

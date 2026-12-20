@@ -1,0 +1,47 @@
+{
+  "iso": "GB",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "ukcr",
+      "title_key": "uk_cr",
+      "body_key": "uk_cr_s",
+      "url": null,
+      "source_url": "https://ico.org.uk",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "cifas",
+      "title_key": "uk_cifas",
+      "body_key": "uk_cifas_s",
+      "url": null,
+      "source_url": "https://www.cifas.org.uk/pr",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "uk_report",
+      "title_key": "step_save_report",
+      "body_key": "uk_report_s",
+      "url": null,
+      "source_url": "https://www.reportfraud.police.uk",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [
+    {
+      "id": "uk_rf",
+      "name_key": "help_uk_hl",
+      "web_key": "help_uk_web",
+      "number": "0300 123 2040",
+      "url": "https://www.reportfraud.police.uk",
+      "source_url": "https://www.reportfraud.police.uk",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "help_step_keys": [
+    "help_call_bank_card",
+    "help_change_pw",
+    "help_uk_3",
+    "help_keep_proof"
+  ]
+}

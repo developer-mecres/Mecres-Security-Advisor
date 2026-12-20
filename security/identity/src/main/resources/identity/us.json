@@ -1,0 +1,47 @@
+{
+  "iso": "US",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "eq",
+      "title_key": "us_eq",
+      "body_key": "us_eq_s",
+      "url": null,
+      "source_url": "https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "ex",
+      "title_key": "us_ex",
+      "body_key": "us_free",
+      "url": null,
+      "source_url": "https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "tu",
+      "title_key": "us_tu",
+      "body_key": "us_free",
+      "url": null,
+      "source_url": "https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [
+    {
+      "id": "us_ftc",
+      "name_key": "help_us_hl",
+      "web_key": "help_us_web",
+      "number": null,
+      "url": "https://reportfraud.ftc.gov",
+      "source_url": "https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "help_step_keys": [
+    "help_call_bank_card",
+    "help_change_pw",
+    "help_us_3",
+    "help_us_4"
+  ]
+}

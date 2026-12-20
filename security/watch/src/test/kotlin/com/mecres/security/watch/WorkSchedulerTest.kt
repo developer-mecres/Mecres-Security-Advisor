@@ -1,0 +1,113 @@
+package com.mecres.security.watch
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.Configuration
+import androidx.work.ListenableWorker
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.WorkerFactory
+import androidx.work.WorkerParameters
+import androidx.work.testing.SynchronousExecutor
+import androidx.work.testing.TestListenableWorkerBuilder
+import androidx.work.testing.WorkManagerTestInitHelper
+import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.test.runTest
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.concurrent.TimeUnit
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class WorkSchedulerTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val now = ZonedDateTime.of(2026, 12, 19, 12, 0, 0, 0, ZoneId.of("Asia/Kolkata"))
+
+    @Before fun init() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setExecutor(SynchronousExecutor()).build())
+    }
+
+    private fun info(name: String): WorkInfo = WorkManager.getInstance(context).getWorkInfosForUniqueWork(name).get().single()
+
+    @Test fun `all background jobs from section 13 are scheduled once`() {
+        val s = WorkScheduler(context)
+        s.scheduleAll(now)
+        s.scheduleAll(now)
+        listOf(WorkNames.CHANGE_WATCH, WorkNames.DAILY_SCAN, WorkNames.DEVICE_CHECK, WorkNames.SIM_CHECK, WorkNames.SIDELOAD_REMINDER, WorkNames.REMOTE_CONFIG)
+            .forEach { assertThat(WorkManager.getInstance(context).getWorkInfosForUniqueWork(it).get()).hasSize(1) }
+    }
+
+    @Test fun `change watch runs every 15 minutes, the minimum WorkManager allows`() {
+        WorkScheduler(context).scheduleAll(now)
+        assertThat(info(WorkNames.CHANGE_WATCH).periodicityInfo!!.repeatIntervalMillis).isEqualTo(TimeUnit.MINUTES.toMillis(15))
+    }
+
+    @Test fun `daily scan waits for idle and a battery that isn't low`() {
+        WorkScheduler(context).scheduleAll(now)
+        val c = info(WorkNames.DAILY_SCAN).constraints
+        assertThat(c.requiresDeviceIdle()).isTrue()
+        assertThat(c.requiresBatteryNotLow()).isTrue()
+        assertThat(info(WorkNames.DAILY_SCAN).periodicityInfo!!.repeatIntervalMillis).isEqualTo(TimeUnit.DAYS.toMillis(1))
+    }
+
+    @Test fun `device check every 6 hours, SIM check every hour`() {
+        WorkScheduler(context).scheduleAll(now)
+        assertThat(info(WorkNames.DEVICE_CHECK).periodicityInfo!!.repeatIntervalMillis).isEqualTo(TimeUnit.HOURS.toMillis(6))
+        assertThat(info(WorkNames.SIM_CHECK).periodicityInfo!!.repeatIntervalMillis).isEqualTo(TimeUnit.HOURS.toMillis(1))
+    }
+
+    @Test fun `the quiet hours summary is one job, replaced when times change`() {
+        val s = WorkScheduler(context)
+        s.scheduleSummary(now.plusHours(3), now)
+        s.scheduleSummary(now.plusHours(5), now)
+        assertThat(WorkManager.getInstance(context).getWorkInfosForUniqueWork(WorkNames.QUIET_SUMMARY).get()
+            .count { it.state == WorkInfo.State.ENQUEUED }).isEqualTo(1)
+    }
+
+    @Test fun `remote config and integrity need a network`() {
+        val s = WorkScheduler(context)
+        s.scheduleAll(now)
+        s.integrityOnAppOpen()
+        assertThat(info(WorkNames.REMOTE_CONFIG).constraints.requiredNetworkType).isEqualTo(androidx.work.NetworkType.CONNECTED)
+        assertThat(info(WorkNames.INTEGRITY).constraints.requiredNetworkType).isEqualTo(androidx.work.NetworkType.CONNECTED)
+    }
+
+    private class FakeJobs : BackgroundJobs {
+        val ran = mutableListOf<String>()
+        var fail = false
+        private suspend fun r(n: String) { if (fail) error("boom"); ran += n }
+        override suspend fun changeWatch() = r("change")
+        override suspend fun fullScan() = r("full")
+        override suspend fun deviceCheck() = r("device")
+        override suspend fun sideloadReminder() = r("sideload")
+        override suspend fun integrityCheck() = r("integrity")
+        override suspend fun refreshConfig() = r("config")
+        override suspend fun releaseQuietSummary() = r("summary")
+    }
+
+    private fun factory(jobs: BackgroundJobs) = object : WorkerFactory() {
+        override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters): ListenableWorker? =
+            JobWorkers.create(workerClassName, appContext, workerParameters, jobs)
+    }
+
+    @Test fun `each worker runs its job`() = runTest {
+        val jobs = FakeJobs()
+        listOf(ChangeWatchWorker::class.java, DailyScanWorker::class.java, DeviceCheckWorker::class.java, SimCheckWorker::class.java,
+            SideloadReminderWorker::class.java, IntegrityWorker::class.java, RemoteConfigWorker::class.java, QuietSummaryWorker::class.java).forEach {
+            val w = TestListenableWorkerBuilder.from(context, it).setWorkerFactory(factory(jobs)).build()
+            assertThat(w.startWork().get()).isEqualTo(ListenableWorker.Result.success())
+        }
+        assertThat(jobs.ran).containsExactly("change", "full", "device", "device", "sideload", "integrity", "config", "summary").inOrder()
+    }
+
+    @Test fun `a failing job asks to retry instead of crashing`() = runTest {
+        val jobs = FakeJobs().apply { fail = true }
+        val w = TestListenableWorkerBuilder.from(context, ChangeWatchWorker::class.java).setWorkerFactory(factory(jobs)).build()
+        assertThat(w.startWork().get()).isEqualTo(ListenableWorker.Result.retry())
+    }
+}

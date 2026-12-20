@@ -1,0 +1,16 @@
+{
+  "iso": "TR",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "tr_lines",
+      "title_key": "tr_lines",
+      "body_key": "tr_lines_s",
+      "url": null,
+      "source_url": "https://www.turkiye.gov.tr",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

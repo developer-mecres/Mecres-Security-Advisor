@@ -1,0 +1,16 @@
+{
+  "iso": "AT",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "at_police",
+      "title_key": "at_police",
+      "body_key": "at_police_s",
+      "url": null,
+      "source_url": "https://www.bundeskriminalamt.at",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

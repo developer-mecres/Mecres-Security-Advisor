@@ -1,0 +1,34 @@
+{
+  "iso": "AU",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "au_ban",
+      "title_key": "au_ban",
+      "body_key": "au_ban_s",
+      "url": null,
+      "source_url": "https://www.oaic.gov.au",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "au_idcare",
+      "title_key": "step_save_idcare",
+      "body_key": "au_idcare_s",
+      "url": null,
+      "source_url": "https://www.idcare.org",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [
+    {
+      "id": "au_idcare_l",
+      "name_key": "helpline_au_idcare_l",
+      "web_key": null,
+      "number": "1800 595 160",
+      "url": "https://www.idcare.org",
+      "source_url": "https://www.idcare.org",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "help_step_keys": []
+}

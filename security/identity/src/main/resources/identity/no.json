@@ -1,0 +1,16 @@
+{
+  "iso": "NO",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "no_block",
+      "title_key": "no_block",
+      "body_key": "no_block_s",
+      "url": null,
+      "source_url": "https://www.datatilsynet.no",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

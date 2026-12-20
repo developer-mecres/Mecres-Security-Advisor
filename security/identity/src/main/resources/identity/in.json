@@ -1,0 +1,47 @@
+{
+  "iso": "IN",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "aadhaar",
+      "title_key": "in_aadhaar",
+      "body_key": "in_aadhaar_s",
+      "url": null,
+      "source_url": "https://uidai.gov.in",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "in_sims",
+      "title_key": "in_sims",
+      "body_key": "in_sims_s",
+      "url": null,
+      "source_url": "https://sancharsaathi.gov.in",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "in_chakshu",
+      "title_key": "in_chakshu",
+      "body_key": "in_chakshu_s",
+      "url": null,
+      "source_url": "https://sancharsaathi.gov.in",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [
+    {
+      "id": "in_1930",
+      "name_key": "help_in_hl",
+      "web_key": "help_in_web",
+      "number": "1930",
+      "url": "https://cybercrime.gov.in",
+      "source_url": "https://cybercrime.gov.in",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "help_step_keys": [
+    "help_in_1",
+    "help_change_pw",
+    "help_in_3",
+    "help_keep_proof"
+  ]
+}

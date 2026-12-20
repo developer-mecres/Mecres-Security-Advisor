@@ -1,0 +1,16 @@
+{
+  "iso": "AE",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "ae_ecrime",
+      "title_key": "ae_ecrime",
+      "body_key": "ae_ecrime_s",
+      "url": null,
+      "source_url": "https://u.ae",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

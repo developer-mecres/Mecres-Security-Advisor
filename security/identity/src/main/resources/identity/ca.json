@@ -1,0 +1,50 @@
+{
+  "iso": "CA",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "cacr",
+      "title_key": "ca_cr",
+      "body_key": "ca_cr_s",
+      "url": null,
+      "source_url": "https://www.canada.ca",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "ca_alert",
+      "title_key": "ca_alert",
+      "body_key": "ca_alert_s",
+      "url": null,
+      "source_url": "https://www.canada.ca",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "ca_freeze",
+      "title_key": "ca_freeze",
+      "body_key": "ca_freeze_s",
+      "url": null,
+      "source_url": "https://www.canada.ca",
+      "verified_on": "2026-12-19"
+    },
+    {
+      "id": "ca_report",
+      "title_key": "step_save_report",
+      "body_key": "ca_report_s",
+      "url": null,
+      "source_url": "https://antifraudcentre-centreantifraude.ca",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [
+    {
+      "id": "ca_cafc",
+      "name_key": "helpline_ca_cafc",
+      "web_key": null,
+      "number": "1-888-495-8501",
+      "url": "https://reportcyberandfraud.canada.ca",
+      "source_url": "https://antifraudcentre-centreantifraude.ca",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "help_step_keys": []
+}

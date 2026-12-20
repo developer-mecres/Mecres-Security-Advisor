@@ -1,0 +1,16 @@
+{
+  "iso": "CH",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "ch_bacs",
+      "title_key": "ch_bacs",
+      "body_key": "ch_bacs_s",
+      "url": null,
+      "source_url": "https://www.bacs.admin.ch",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

@@ -1,0 +1,16 @@
+{
+  "iso": "KW",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "kw_cyber",
+      "title_key": "kw_cyber",
+      "body_key": "kw_cyber_s",
+      "url": null,
+      "source_url": "https://www.moi.gov.kw",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

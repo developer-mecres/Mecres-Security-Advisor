@@ -1,0 +1,554 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mecres Security Advisor: source strings (English). Translations are supplied in values-*/; do not machine-translate. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- common -->
+    <string name="common_back">Back</string>
+    <string name="common_close">Close</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_save">Save</string>
+    <string name="common_done">Done</string>
+    <string name="common_continue">Continue</string>
+    <string name="common_more_options">More options</string>
+    <string name="common_search">Search</string>
+    <string name="common_open_settings">Open settings</string>
+    <string name="common_change">Change</string>
+    <string name="common_allow">Allow</string>
+    <string name="common_got_it">Got it</string>
+    <string name="common_not_now">Not now</string>
+    <string name="common_ok">OK</string>
+    <string name="common_on">On</string>
+    <string name="common_off">Off</string>
+    <string name="common_settings">Settings</string>
+    <string name="common_help_support">Help and support</string>
+    <string name="common_contact_support">Contact support</string>
+    <string name="common_send_feedback">Send feedback</string>
+    <string name="common_privacy_policy">Privacy policy</string>
+    <!-- Shown under the separator in the menu and Help and support. %1$s = build date such as 2026.12.19 -->
+    <string name="common_version">Version %1$s</string>
+    <!-- Copyright line. %1$s = year. Mecres is a brand name, never translate. -->
+    <string name="common_copyright">© %1$s Mecres</string>
+    <string name="common_by_mecres">by Mecres</string>
+    <string name="common_ad_free_badge">Ad-free</string>
+    <!-- Approved wording (Arif, Dec 19). Keep the meaning complete: ad-free now and forever, please use Help and support to send feedback. -->
+    <string name="common_ad_free_full">This app is ad-free and will remain ad-free. However, we need your support in improving this app, so please use Help and support and keep giving us feedback when something isn\'t working.</string>
+    <string name="common_no_ads_title">No ads, ever</string>
+    <string name="common_get_started">Get started</string>
+    <string name="common_change_language">Change language</string>
+    <!-- Step counter on onboarding screens. %1$d = current step, %2$d = total steps -->
+    <string name="common_step_of">Step %1$d of %2$d</string>
+
+    <!-- common_settings -->
+    <string name="set_appearance">Appearance</string>
+    <string name="set_theme">Theme</string>
+    <string name="set_theme_follow">Follow phone</string>
+    <string name="set_theme_follow_sub">Default</string>
+    <string name="set_theme_dark">Dark</string>
+    <!-- Theme name. Translate the idea (a dark plum colour at midnight), or keep it short and poetic. -->
+    <string name="set_theme_dark_sub">Midnight Plum</string>
+    <!-- Theme name. Light lavender colour, daytime. -->
+    <string name="set_theme_light">Light</string>
+    <string name="set_theme_light_sub">Lavender Day</string>
+    <string name="set_display_size">Display size</string>
+    <string name="set_comfortable">Comfortable</string>
+    <string name="set_comfortable_sub">Bigger text and buttons</string>
+    <string name="set_compact">Compact</string>
+    <string name="set_compact_sub">More on each screen</string>
+    <string name="set_language">Language</string>
+    <string name="set_lang_follow">Follow phone</string>
+    <!-- Under "Follow phone" in the language list. %1$s = phone language name, e.g. English -->
+    <string name="set_lang_follow_sub">Your phone: %1$s</string>
+    <string name="set_lang_note_rtl">Follow phone uses your phone\'s language. Arabic, Urdu, Persian and Hebrew flip the layout to right to left.</string>
+    <string name="set_lang_note">The app follows your phone\'s language unless you pick one here. You can also change it in your phone\'s settings.</string>
+    <string name="set_privacy">Privacy</string>
+    <string name="set_about">About</string>
+    <string name="set_share_data">Share usage and crash data</string>
+    <string name="set_share_data_short">Share usage data</string>
+    <string name="set_share_data_sub">Which features are used, and crashes or bugs. Only to improve the app.</string>
+    <string name="set_privacy_policy_sub">Simple version or legal language</string>
+
+    <!-- common_support -->
+    <string name="sup_help_sub">Contact support, send feedback</string>
+    <string name="sup_contact_sub">Ask a question or report a problem</string>
+    <string name="sup_feedback_sub">Tell us what to improve</string>
+    <string name="sup_send_to_support">Send to support</string>
+    <string name="sup_what_happened">What happened?</string>
+    <string name="sup_describe_problem">Describe the problem</string>
+    <string name="sup_reply_email">Reply to (email)</string>
+    <string name="sup_email_hint">you@example.com</string>
+    <string name="sup_topic">Topic</string>
+    <string name="sup_your_feedback">Your feedback</string>
+    <string name="sup_how_like">How do you like the app?</string>
+    <string name="sup_about">About</string>
+    <!-- Accessibility label for the star rating. %1$d = number of stars -->
+    <plurals name="sup_stars">
+        <item quantity="one">%1$d star</item>
+        <item quantity="other">%1$d stars</item>
+    </plurals>
+    <string name="sup_attach_screenshot">Attach a screenshot of this screen</string>
+    <string name="sup_message_sent">Message sent</string>
+    <string name="sup_thanks_feedback">Thanks for your feedback</string>
+
+    <!-- common_privacy -->
+    <string name="pp_title">Privacy policy</string>
+    <string name="pp_simple_tab">Help me understand</string>
+    <string name="pp_legal_tab">Legal language</string>
+    <string name="pp_features_used">Which features of the app are used</string>
+    <string name="pp_crashes">Crashes and bugs found in the app</string>
+    <string name="pp_never_share">What we never share</string>
+    <string name="pp_read_legal">Read the legal language</string>
+    <!-- Banner on the legal tab. The legal text itself is a placeholder and stays in English until a lawyer approves it. -->
+    <string name="pp_legal_draft_title">Draft, to be reviewed by a lawyer</string>
+    <string name="pp_legal_draft_body">This text is a placeholder for the build. It is not the final policy.</string>
+    <string name="pp_consent_tag">Europe and UK only</string>
+    <string name="pp_consent_title">Help us improve?</string>
+    <string name="pp_consent_body">Share which features you use and any crashes. Nothing personal.</string>
+    <string name="pp_dont_share">Don\'t share</string>
+    <string name="pp_change_later">You can change this any time in Settings.</string>
+
+    <!-- sa_main -->
+    <string name="app_name">Mecres Security Advisor</string>
+    <string name="sa_open_menu">Open menu</string>
+    <string name="sa_close_menu">Close menu</string>
+    <string name="sa_menu">Menu</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_identity">Identity</string>
+    <!-- Accessibility label for the score ring. %1$d = score -->
+    <string name="home_score_a11y">Safety score %1$d out of 10</string>
+    <!-- Shown right after the big score number, e.g. "7/10" -->
+    <string name="home_score_of">/10</string>
+    <string name="home_score">Safety score</string>
+    <string name="home_status_good">Looking good</string>
+    <!-- %1$d = number of things to fix -->
+    <plurals name="home_status_fixes">
+        <item quantity="one">Good, with %1$d thing to fix</item>
+        <item quantity="other">Good, with %1$d things to fix</item>
+    </plurals>
+    <string name="home_apps_checked">Apps checked</string>
+    <string name="home_need_look">Need a look</string>
+    <string name="home_last_check">Last check</string>
+    <!-- %1$d = total fixes -->
+    <string name="home_next_fix">Next fix, 1 of %1$d</string>
+    <string name="home_fix_now">Fix now</string>
+    <string name="home_nice">Nice work</string>
+    <string name="home_nice_body">Nothing to fix right now. We check again every day.</string>
+    <string name="get_help">Get safety help</string>
+    <string name="get_help_short">Safety help</string>
+    <string name="home_just_now">Just now</string>
+    <!-- %1$s = app name -->
+    <string name="fix_remove_app">Remove %1$s. It came from outside the Play Store.</string>
+    <string name="fix_fmd">Turn on Find My Device. It helps if your phone is lost.</string>
+    <string name="fix_pm">Pick a password manager. None was found on this phone.</string>
+    <string name="check_now">Check now</string>
+    <!-- %1$d = number of apps -->
+    <string name="toast_checked">Check done. Apps checked: %1$d.</string>
+    <string name="toast_first_check">First check done. Apps checked: %1$d.</string>
+    <!-- %1$s = app name -->
+    <string name="toast_removed">%1$s was removed.</string>
+    <string name="toast_quiet_on">Quiet hours are on.</string>
+    <string name="toast_quiet_off">Quiet hours are off.</string>
+    <string name="toast_opens_app_settings">Opening the phone\'s settings for this app.</string>
+    <string name="toast_opens_wifi">Opening the phone\'s Wi-Fi settings.</string>
+
+    <!-- sa_apps -->
+    <string name="apps_title">App permissions</string>
+    <string name="apps_body">Apps that can read your texts, see your notifications or control your screen.</string>
+    <string name="apps_chip_all">All</string>
+    <string name="apps_chip_sms">SMS</string>
+    <string name="apps_chip_notif">Notifications</string>
+    <string name="apps_chip_acc">Accessibility</string>
+    <string name="apps_not_play">Not from the Play Store.</string>
+    <string name="apps_flashlight">A flashlight app rarely needs these.</string>
+    <string name="apps_sensors">Mic, camera and location</string>
+    <string name="apps_sensors_sub">See which apps can use them</string>
+    <string name="detail_title">App details</string>
+    <string name="detail_from_play">From the Play Store</string>
+    <string name="detail_from_browser">Installed today from a browser download</string>
+    <string name="detail_note_unknown">Not from the Play Store. We remind you once a day until it\'s removed.</string>
+    <string name="detail_note_flashlight">A flashlight app rarely needs your notifications, microphone or location.</string>
+    <string name="detail_can_use">What it can use</string>
+    <string name="detail_turn_off">Turn off</string>
+    <string name="detail_turn_off_note">Turn off opens your phone\'s settings for this app. You flip the switch there.</string>
+    <string name="detail_uninstall">Uninstall</string>
+    <string name="perm_sms">Reads SMS</string>
+    <string name="perm_sms_d">Can read your texts, including bank codes</string>
+    <string name="perm_notif">Notification access</string>
+    <string name="perm_notif_d">Can see every notification you get</string>
+    <string name="perm_acc">Accessibility</string>
+    <string name="perm_acc_d">Can see your screen and tap for you</string>
+    <string name="perm_mic">Microphone</string>
+    <string name="perm_mic_d">Can record sound</string>
+    <string name="perm_cam">Camera</string>
+    <string name="perm_cam_d">Can take photos and video</string>
+    <string name="perm_loc">Location</string>
+    <string name="perm_loc_d">Can see where you are</string>
+    <string name="sens_mic">Microphone</string>
+    <string name="sens_cam">Camera</string>
+    <string name="sens_loc">Location</string>
+    <!-- %1$d = number of apps -->
+    <string name="sens_count_mic">Apps allowed to use the microphone: %1$d</string>
+    <string name="sens_count_cam">Apps allowed to use the camera: %1$d</string>
+    <string name="sens_count_loc">Apps allowed to use location: %1$d</string>
+    <string name="sens_unusual">Unusual for a flashlight app</string>
+    <string name="sens_note">We can see which apps are allowed to use these, not when they use them.</string>
+
+    <!-- sa_identity -->
+    <string name="id_title">Identity and passwords</string>
+    <string name="id_country">Country</string>
+    <string name="id_country_region">Country (your phone\'s region)</string>
+    <!-- %1$d = done, %2$d = total -->
+    <string name="id_done_of">%1$d of %2$d done</string>
+    <string name="id_tap_done">Tap an item when you\'ve done it</string>
+    <!-- %1$s = website name of the official source -->
+    <string name="id_source">Source: %1$s</string>
+    <string name="id_done">Done</string>
+    <string name="id_show_how">Show me how</string>
+    <string name="id_pm_none">None found. Answer 3 questions</string>
+    <string name="id_leak_q">Was your email in a data leak?</string>
+    <string name="id_leak_free">Check free at haveibeenpwned.com</string>
+    <string name="id_pick_country">Pick a country</string>
+    <string name="id_show_steps">Show steps for</string>
+    <string name="id_search_countries">Search countries</string>
+    <string name="id_phone_region">Your phone\'s region</string>
+    <string name="id_where_live">Where you live</string>
+    <string name="id_from_sim">From your SIM</string>
+    <!-- %1$s = country name -->
+    <string name="id_no_step">We couldn\'t confirm an official identity step for %1$s yet, so none is listed.</string>
+    <string name="id_2fa_google">Two-step login for Google</string>
+    <string name="id_2fa_whatsapp">Two-step login for WhatsApp</string>
+    <string name="id_2fa_bank">Two-step login for your bank app</string>
+    <string name="id_use_pm">Use a password manager</string>
+    <string name="id_fmd">Turn on Find My Device</string>
+
+    <!-- sa_passwords -->
+    <string name="pm_title">Password safety</string>
+    <string name="pm_none_found">No password manager was found on this phone. Answer 3 quick questions and we\'ll suggest one that fits.</string>
+    <string name="pm_q1">1. How many devices do you use?</string>
+    <string name="pm_q2">2. What else do you use besides this phone?</string>
+    <string name="pm_q3">3. Which browser do you use?</string>
+    <string name="pm_a1_1">Just this phone</string>
+    <string name="pm_a1_2">2 or 3</string>
+    <string name="pm_a1_3">4 or more</string>
+    <string name="pm_a2_1">Nothing else</string>
+    <string name="pm_a2_2">Windows or Mac</string>
+    <string name="pm_a2_3">iPhone or iPad</string>
+    <string name="pm_a3_1">Only Chrome</string>
+    <string name="pm_a3_2">Chrome and others</string>
+    <string name="pm_a3_3">Not Chrome</string>
+    <string name="pm_our_suggestion">Our suggestion</string>
+    <string name="pm_google_title">Google Password Manager is enough for you</string>
+    <string name="pm_google_why">You only use Chrome, so the password manager built into Chrome and your phone covers everything.</string>
+    <string name="pm_other_title">Use Bitwarden, Dashlane or LastPass</string>
+    <string name="pm_other_why">You use more than one browser or an iPhone. These work in every browser and on iPhone.</string>
+    <string name="pm_encrypt_title">Turn on on-device encryption in Chrome</string>
+    <!-- Approved wording (Arif). Keep the warning complete. -->
+    <string name="pm_encrypt_body">Only your devices can read your passwords. Keep at least one other device signed in, or you could lose access to your saved passwords.</string>
+    <string name="pm_set_up">I\'ve set one up</string>
+    <string name="pm_marked">Password manager marked as done.</string>
+
+    <!-- sa_leak_help -->
+    <string name="leak_title">Data leak check</string>
+    <string name="leak_body">The check runs on haveibeenpwned.com, a free website. Type your email there to see if it showed up in a known leak.</string>
+    <string name="leak_open">Open haveibeenpwned.com</string>
+    <string name="leak_browser_note">Opens in your browser. What you type there never comes back to this app.</string>
+    <string name="leak_if">If your email was in a leak</string>
+    <string name="leak_step1">1. Change the password for that account.</string>
+    <string name="leak_step2">2. Don\'t reuse it anywhere else.</string>
+    <string name="leak_step3">3. Turn on two-step login.</string>
+    <string name="help_intro">Something feels wrong? These steps help, one at a time.</string>
+    <string name="help_from_sim">Country (from your SIM)</string>
+    <string name="help_show_for">Show help for</string>
+    <string name="help_do_now">Do these now</string>
+    <string name="help_call">Call</string>
+    <!-- %1$s = phone number -->
+    <string name="toast_dialer">Opening your phone app with %1$s ready to call.</string>
+
+    <!-- sa_devices -->
+    <string name="dev_title">Device checks</string>
+    <!-- %1$d = number of settings, %2$s = time of the last check -->
+    <plurals name="dev_summary">
+        <item quantity="one">%1$d setting could be safer. Checked today at %2$s.</item>
+        <item quantity="other">%1$d settings could be safer. Checked today at %2$s.</item>
+    </plurals>
+    <string name="dev_screen_lock">Screen lock</string>
+    <string name="dev_screen_lock_on">On, with a PIN</string>
+    <string name="dev_update">Security update</string>
+    <!-- %1$s = month and year of the update, %2$d = age in months -->
+    <string name="dev_update_old">%1$s update. It is %2$d months old.</string>
+    <string name="dev_check_update">Check for update</string>
+    <string name="dev_devopts">Developer options</string>
+    <string name="dev_devopts_on">On. Turn off unless you use them.</string>
+    <string name="dev_usb">USB debugging</string>
+    <string name="dev_usb_on">On. Someone with a cable could control your phone.</string>
+    <string name="dev_unknown">Install unknown apps</string>
+    <!-- %1$s = app name, e.g. Chrome -->
+    <string name="dev_unknown_allowed">%1$s is allowed to install apps.</string>
+    <string name="dev_wifi">Public Wi-Fi warnings</string>
+    <string name="av_title">Antivirus check</string>
+    <string name="av_drawer">Antivirus and Play Protect</string>
+    <string name="av_pp_on">Google Play Protect is on</string>
+    <string name="av_pp_server">Checked through our server today</string>
+    <string name="av_pp_body">Play Protect is free and already on your phone. It scans apps from the Play Store and outside it. Keep it on.</string>
+    <string name="av_none">No antivirus app found</string>
+    <string name="av_none_sub">That\'s fine for most people</string>
+    <string name="av_extra">If you want extra protection</string>
+    <string name="av_bd_sub">Paid antivirus app with a free trial</string>
+    <string name="av_commission">We earn a commission if you buy through this link. It doesn\'t change our checks or your safety score.</string>
+    <string name="av_see_play">See it on Google Play</string>
+    <string name="toast_opens_play">Opening Bitdefender on Google Play.</string>
+
+    <!-- sa_scam -->
+    <string name="scam_title">Scam shield</string>
+    <string name="scam_calls">Calls</string>
+    <string name="scam_calls_warn">Warn me about likely scam calls</string>
+    <string name="scam_calls_note">Uses Android call screening. Calls are never recorded.</string>
+    <string name="scam_check_title">Check a link or message</string>
+    <string name="scam_check_body">Paste a link or text you got, or share it to Mecres Security Advisor from any app.</string>
+    <string name="scam_check">Check</string>
+    <string name="scam_clear">Clear</string>
+    <string name="scam_result_bad">Looks like a scam</string>
+    <string name="scam_result_ok">No warning signs found</string>
+    <string name="scam_signs">Warning signs</string>
+    <string name="scam_ai">On-phone AI check</string>
+    <string name="scam_found">Found</string>
+    <string name="scam_likely">Likely scam</string>
+    <string name="scam_none_found">None found</string>
+    <string name="scam_low">Low</string>
+    <string name="scam_signs_kyc">Asks you to update KYC, says your account will be blocked, and pushes you to tap a link.</string>
+    <string name="scam_ai_bad">Reads like common scam texts.</string>
+    <string name="scam_signs_none">No urgent asks for codes, payments or details.</string>
+    <string name="scam_ai_ok">Doesn\'t read like common scam texts.</string>
+    <!-- Approved disclaimer (Arif). Must keep every part: it can be wrong both ways, what to do if unsure. -->
+    <string name="scam_disclaimer">This check can be wrong. A scam can get past it, and a real message can be flagged by mistake. If you\'re unsure, don\'t tap links or share codes, and contact the company on a number you already trust.</string>
+    <string name="scam_on_phone">Checked on your phone. Nothing you paste leaves it.</string>
+
+    <!-- sa_settings -->
+    <string name="set_countries">Countries</string>
+    <string name="set_where_live">Where you live</string>
+    <string name="set_alerts">Alerts</string>
+    <string name="set_new_app">New app warnings</string>
+    <string name="set_new_app_sub">Pop up when a new app comes from outside the Play Store</string>
+    <string name="set_sim">SIM change alerts</string>
+    <string name="set_sim_sub">Pop up when your SIM changes</string>
+    <string name="set_wifi">Public Wi-Fi warnings</string>
+    <string name="set_wifi_sub">Tell me when I join a Wi-Fi without a password</string>
+    <string name="set_daily">Daily check</string>
+    <!-- %1$s = time, e.g. 9:00 AM -->
+    <string name="set_daily_sub">Every day at %1$s</string>
+    <string name="set_quiet">Quiet hours</string>
+    <!-- Quiet hours help text (Arif, Dec 19). Start and end times now show in their own rows below. -->
+    <string name="set_quiet_sub">Nothing makes a sound. Most alerts wait until quiet hours end. A SIM change or risky new app alerts you right away if you\'re using your phone, or waits silently on the lock screen if not.</string>
+    <string name="set_promise">Our privacy promise</string>
+    <!-- Approved promise wording (Arif) -->
+    <string name="set_promise_sub">Your app list and messages never leave your phone</string>
+    <string name="set_share_sa_sub">Which features you use, and crashes or bugs. Used only to improve the app.</string>
+    <string name="set_version_adfree">Version %1$s · Ad-free</string>
+    <string name="set_welcome_again">See the welcome screens again</string>
+    <string name="cty_title">Countries</string>
+    <string name="cty_pick">Pick up to 3 countries. We use them for safety steps and helplines. %1$d of 3 picked.</string>
+    <string name="cty_max">You can pick up to 3. Remove one first.</string>
+
+    <!-- sa_privacy -->
+    <string name="promise_title">Privacy promise</string>
+    <string name="promise_exceptions">Three exceptions: the Play Protect check runs through our server, crash reports help us fix bugs, and usage analytics show which features are used.</string>
+    <string name="promise_pp">Play Protect check</string>
+    <string name="promise_pp_body">Your phone asks Google whether Play Protect is on. Our server reads the answer.</string>
+    <string name="promise_crash">Crash reports</string>
+    <string name="promise_crash_body">If the app crashes, a report helps us fix it.</string>
+    <string name="promise_usage">Usage analytics</string>
+    <string name="promise_usage_body">Which features are used. Used only to improve the app.</string>
+    <string name="promise_read_policy">Read the privacy policy</string>
+    <string name="pp_sa_only_this">We only send this</string>
+    <string name="pp_sa_usage_note">Usage analytics.</string>
+    <string name="pp_sa_crash_note">Crash reports, so we can fix problems.</string>
+    <string name="pp_sa_only_improve">We use these two only to improve the app.</string>
+    <string name="pp_sa_default_on">On by default. Turn off to stop sharing.</string>
+    <string name="pp_sa_pp">The Play Protect check</string>
+    <string name="pp_sa_pp_body">Your phone\'s Play Protect result goes to our server to confirm it. This is needed for the check to work.</string>
+    <string name="pp_sa_never">In every case, we never share</string>
+    <string name="pp_sa_name">Your name</string>
+    <string name="pp_sa_email">Email</string>
+    <string name="pp_sa_phone">Phone number</string>
+    <string name="pp_sa_apps">Installed apps</string>
+    <string name="pp_sa_messages">Messages</string>
+    <string name="pp_sa_questions">Questions? Use Help and support in the side menu.</string>
+
+    <!-- sa_onboarding -->
+    <string name="onb_tagline">The ad-free app that checks your apps and settings, and tells you the one thing to fix next.</string>
+    <string name="onb_adfree_title">Ad-free, and it will stay that way</string>
+    <string name="onb_where">Where do you live?</string>
+    <string name="consent_eu_tag">Asked once in the EU and UK only</string>
+    <string name="consent_title">Share usage and crash data?</string>
+    <string name="consent_body">Which features you use, and crashes or bugs. We use it only to improve the app. You can change this in Settings.</string>
+    <string name="consent_allow">Allow</string>
+    <string name="consent_deny">Don\'t allow</string>
+    <string name="onb_perm_title">One permission next</string>
+    <string name="onb_perm_body">To check your apps, Mecres Security Advisor needs to see which apps are installed. Android asks you next.</string>
+    <string name="onb_start">Start my first check</string>
+
+    <!-- sa_support -->
+    <string name="sup_sa_contact_sub">Ask us about a problem with the app</string>
+    <string name="sup_sa_common">Common questions</string>
+    <string name="faq_q1">Why is an app flagged?</string>
+    <string name="faq_a1">It came from outside the Play Store, or it can use more than an app like it usually needs.</string>
+    <string name="faq_q2">Can Mecres Security Advisor remove apps?</string>
+    <string name="faq_a2">No. It opens Android\'s uninstall screen, and you confirm there.</string>
+    <string name="faq_q3">Is this the same as Get safety help?</string>
+    <string name="faq_a3">No. Get safety help is for scams and fraud. This page is for questions about the app.</string>
+    <string name="sup_sa_what_send">What we send, and what we never share</string>
+    <string name="contact_sa_intro">Tell us what went wrong. We reply by email.</string>
+    <string name="contact_sa_about">What is it about?</string>
+    <string name="contact_sa_t1">A wrong warning</string>
+    <string name="contact_sa_t2">An app I can\'t remove</string>
+    <string name="contact_sa_t3">Settings</string>
+    <string name="contact_sa_t4">Something else</string>
+    <string name="contact_sa_include">Include phone details</string>
+    <string name="contact_sa_include_sub">Android version, phone model and app version. Never your app list or messages.</string>
+    <string name="fb_sa_how">How is Mecres Security Advisor working for you?</string>
+    <string name="fb_sa_good">Good</string>
+    <string name="fb_sa_okay">Okay</string>
+    <string name="fb_sa_bad">Not good</string>
+    <string name="fb_sa_hint">What should we add or change?</string>
+    <string name="fb_sa_note">Feedback goes to the Mecres team. We read every message, but we can\'t reply to each one.</string>
+    <string name="toast_support_sent">Sent. We\'ll reply by email.</string>
+    <string name="toast_feedback_sent">Thanks. Your feedback was sent.</string>
+    <string name="toast_share_on">Sharing usage and crash data is on.</string>
+    <string name="toast_share_off">Sharing usage and crash data is off.</string>
+
+    <!-- sa_alerts -->
+    <string name="alert_risky">Check this new app</string>
+    <!-- Approved warning (Arif). Amber, calm. Never say the app will empty your bank account. -->
+    <string name="alert_risky_body">We don\'t recognise this app. It didn\'t come from the Play Store, and apps like this may put your money or personal data at risk. Remove it unless you trust where it came from.</string>
+    <string name="alert_risky_remind">We\'ll remind you once a day until it\'s removed.</string>
+    <string name="alert_sim">Your SIM may have changed</string>
+    <string name="alert_sim_body">Your phone now has a different SIM card. If you didn\'t do this, someone may have moved your number. Call your mobile provider from another phone.</string>
+    <string name="alert_sim_me">It was me</string>
+    <string name="alert_wifi">Unprotected Wi-Fi</string>
+    <!-- %1$s = network name -->
+    <string name="alert_wifi_connected">Connected to %1$s</string>
+    <!-- Approved wording (Arif) -->
+    <string name="alert_wifi_body">This Wi-Fi isn\'t protected. Avoid banking or payments until you\'re on a trusted network.</string>
+    <string name="alert_wifi_settings">Wi-Fi settings</string>
+
+    <!-- sa_onboarding_permissions -->
+    <!-- Onboarding step "A few permissions" (same layout as Mecres SMS Organizer). -->
+    <string name="perm_title">A few permissions</string>
+    <string name="perm_sa_body">Seeing your installed apps needs no extra step. You can change these later in your phone\'s settings.</string>
+    <string name="perm_needed">Needed</string>
+    <string name="perm_optional">Optional</string>
+    <string name="perm_ask_notif">Notifications</string>
+    <string name="perm_ask_notif_why">So we can tell you about risky apps and changes.</string>
+    <string name="perm_overlay">Show over other apps</string>
+    <string name="perm_overlay_why">Shows serious alerts as a pop-up.</string>
+    <string name="perm_phone">Phone</string>
+    <string name="perm_phone_why">Spots when your SIM card changes.</string>
+    <string name="perm_battery">Run in background without limits</string>
+    <string name="perm_battery_why">So daily checks and alerts aren\'t delayed.</string>
+    <!-- Hint shown when App info opens. "Battery" and "Unrestricted" are Android Settings labels: use the words the phone shows in this language. -->
+    <string name="perm_battery_hint">Tap Battery, then Unrestricted</string>
+    <!-- Group label shown only on Xiaomi, Redmi and Poco phones -->
+    <string name="perm_xiaomi_group">Xiaomi, Redmi and Poco phones</string>
+    <string name="perm_xiaomi_note">These phones block some apps unless you turn these on. We can\'t see if they\'re on, so check the switch in the screen that opens.</string>
+    <!-- "Autostart" is the MIUI/HyperOS setting name: use the word the phone shows. -->
+    <string name="perm_autostart">Autostart</string>
+    <string name="perm_autostart_why">So checks start again after the phone restarts.</string>
+    <string name="perm_shortcuts">Home screen shortcuts</string>
+    <string name="perm_shortcuts_why">Lets the app add its shortcut to your home screen.</string>
+    <!-- Dialog title. %1$s = setting name, such as Autostart or Home screen shortcuts -->
+    <string name="perm_selfconf_title">Did you turn on %1$s?</string>
+    <!-- Mecres Security Advisor is a brand name, never translate. -->
+    <string name="perm_selfconf_body_autostart">Xiaomi, Redmi and Poco phones don\'t tell apps this setting, so please confirm. In Autostart, Mecres Security Advisor should be switched on.</string>
+    <!-- "Create desktop shortcuts" is the MIUI/HyperOS permission name: use the words the phone shows. -->
+    <string name="perm_selfconf_body_shortcuts">Xiaomi, Redmi and Poco phones don\'t tell apps this setting, so please confirm. In the app\'s permissions, \"Create desktop shortcuts\" should be allowed.</string>
+    <!-- Button after the setting screen closes; the app cannot read the setting. -->
+    <string name="perm_selfconf_yes">I turned it on</string>
+    <string name="perm_selfconf_not_yet">Not yet</string>
+    <string name="perm_selfconf_open_again">Open again</string>
+    <string name="perm_said_on">You turned it on</string>
+    <string name="perm_please_check">Please check</string>
+    <!-- Settings section title -->
+    <string name="set_permissions">Permissions</string>
+    <!-- Quiet hours rows in Settings, followed by a time -->
+    <string name="set_quiet_starts">Starts</string>
+    <string name="set_quiet_ends">Ends</string>
+    <!-- Time picker titles -->
+    <string name="set_quiet_start_title">Quiet hours start</string>
+    <string name="set_quiet_end_title">Quiet hours end</string>
+
+    <!-- sa_build_pending -->
+    <!-- %1$s = app name -->
+    <string name="finding_a11y_title">%1$s can control your screen</string>
+    <string name="finding_a11y_body">It has accessibility access. Only keep this on for apps you trust, like a screen reader.</string>
+    <!-- %1$s = app name -->
+    <string name="finding_notif_title">%1$s can read your notifications</string>
+    <string name="finding_notif_body">It can see every notification you get, including bank codes. Turn it off unless you need it.</string>
+    <!-- %1$s = app name -->
+    <string name="finding_sms_title">%1$s can read your texts</string>
+    <!-- %1$s = app name -->
+    <string name="finding_odd_title">%1$s may not need this access</string>
+    <string name="finding_odd_body">Apps like this rarely need your microphone, camera or location.</string>
+    <string name="finding_no_lock_body">Your phone has no screen lock. Anyone who picks it up can open your apps.</string>
+    <string name="finding_pp_off_title">Play Protect is off</string>
+    <string name="finding_pp_off_body">Play Protect is free and already on your phone. Turn it on in the Play Store.</string>
+    <string name="detail_trust_app">I trust this app</string>
+    <string name="detail_trusted">You said you trust this app. We won\'t remind you about it.</string>
+    <string name="detail_from_other_store">From a trusted app store</string>
+    <string name="detail_preinstalled">Came with your phone</string>
+    <string name="detail_outside_store">Not from an app store</string>
+    <!-- %1$s = app name -->
+    <string name="reminder_sideload_title">%1$s is still on your phone</string>
+    <string name="call_warn_title">Possible scam call</string>
+    <string name="call_warn_body">This number looks like ones used in scams. Don\'t share codes or pay anything on this call.</string>
+    <!-- Android notification channel names (shown in system settings) -->
+    <string name="channel_serious">Serious alerts</string>
+    <string name="channel_other">Other alerts</string>
+    <string name="channel_summary">Quiet hours summary</string>
+    <string name="channel_reminders">Reminders</string>
+    <string name="set_quiet_same_time">Start and end can\'t be the same time.</string>
+    <string name="set_daily_title">Daily check time</string>
+    <string name="av_pp_off">Google Play Protect is off</string>
+    <string name="av_pp_harmful">Play Protect found harmful apps</string>
+    <string name="av_pp_unknown">We couldn\'t check Play Protect yet</string>
+    <string name="av_pp_open">Open Play Protect</string>
+    <!-- %1$s = antivirus app name(s), comma separated -->
+    <string name="av_found">Antivirus found: %1$s</string>
+    <string name="scam_ai_unavailable">Not on this phone yet</string>
+    <string name="scam_ai_unavailable_d">The on-phone AI check isn\'t installed yet. The warning signs check still ran.</string>
+    <string name="scam_paste_hint">Paste a link or text</string>
+    <string name="dev_screen_lock_off">Off. Anyone can open your phone.</string>
+    <string name="dev_off">Off</string>
+    <string name="dev_unknown_none">No app is allowed to install other apps.</string>
+    <!-- %1$s = month and year of the security update, e.g. March 2026 -->
+    <string name="dev_update_ok">%1$s update</string>
+    <string name="dev_unknown_value">We couldn\'t read this on your phone</string>
+    <string name="help_no_line">We don\'t list a helpline for this country yet. Contact your local police.</string>
+    <string name="help_open_web">Open website</string>
+    <!-- Warning signs found in a pasted message (list items) -->
+    <string name="sign_asks_for_code">Asks for a code, PIN or password</string>
+    <string name="sign_lookalike_link">Has a link that looks like a real company\'s but isn\'t</string>
+    <string name="sign_link_shortener">Hides where its link really goes</string>
+    <!-- KYC = "know your customer" bank details check; keep KYC where people use it -->
+    <string name="sign_kyc">Asks you to update KYC or your details</string>
+    <string name="sign_account_blocked">Says your account will be blocked</string>
+    <string name="sign_payment">Asks you to pay or send money</string>
+    <string name="sign_prize">Says you won a prize or refund</string>
+    <string name="sign_threat">Threatens a fine, arrest or legal action</string>
+    <string name="sign_new_number">Says it\'s family writing from a new number</string>
+    <string name="sign_urgency">Pushes you to act right away</string>
+    <string name="sign_has_link">Asks you to tap a link</string>
+    <!-- Result of the on-phone AI check -->
+    <string name="scam_ai_uncertain">Unsure</string>
+    <string name="scam_ai_uncertain_d">Has some things in common with scam texts.</string>
+    <!-- %1$d = number of characters checked -->
+    <string name="scam_cut_note">We checked the first %1$d characters.</string>
+    <!-- Mecres Security Advisor is a brand name, never translate. -->
+    <string name="scam_calls_role_needed">Allow call screening for Mecres Security Advisor when Android asks.</string>
+    <string name="toast_feedback_failed">Couldn\'t send your feedback. Check your connection and try again.</string>
+    <string name="menu_quiet">Quiet hours</string>
+    <!-- %1$d = number of alerts -->
+    <plurals name="alerts_summary">
+        <item quantity="one">%1$d alert came in during quiet hours</item>
+        <item quantity="other">%1$d alerts came in during quiet hours</item>
+    </plurals>
+</resources>

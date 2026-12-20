@@ -1,0 +1,45 @@
+name: Release build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # The repo uses SHA-256 object IDs, which actions/checkout can't fetch yet, so clone by branch name.
+      - name: Check out
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: git clone --depth 1 --branch "$BRANCH" "https://github.com/$REPO.git" .
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Refuse to ship placeholders
+        run: |
+          set -e
+          fail=0
+          grep -rn "mecres.invalid" --include=*.kt --include=*.kts . && fail=1 || true
+          grep -n "REFERRAL_URL_PLACEHOLDER: String? = null" -r security/feature-shield && fail=1 || true
+          grep -n "\[Company address\]\|\[Add support email\]" -r security/resources/src/main/res/values/strings_legal.xml && fail=1 || true
+          if [ "$fail" = 1 ]; then echo "Placeholders still in the build (support email, Worker URL, Bitdefender link or legal text)."; exit 1; fi
+      - name: Tests
+        run: ./gradlew test testDebugUnitTest
+      - name: Release bundle
+        run: ./gradlew :app:bundleRelease
+        env:
+          ORG_GRADLE_PROJECT_mecresSentryDsn: ${{ secrets.SENTRY_DSN }}
+          ORG_GRADLE_PROJECT_mecresPosthogKey: ${{ secrets.POSTHOG_KEY }}
+          ORG_GRADLE_PROJECT_mecresWorkerUrl: ${{ secrets.WORKER_URL }}
+          ORG_GRADLE_PROJECT_mecresPlayCloudProject: ${{ secrets.PLAY_CLOUD_PROJECT }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: app/security/build/outputs/bundle/release/*.aab

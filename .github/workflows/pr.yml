@@ -1,0 +1,60 @@
+name: PR checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # The repo uses SHA-256 object IDs, which actions/checkout can't fetch yet, so clone by branch name.
+      - name: Check out
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: git clone --depth 1 --branch "$BRANCH" "https://github.com/$REPO.git" .
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Strings check (pending strings don't clash with the translated files)
+        run: python3 -I tools/strings/generate.py "$PWD" && git diff --exit-code security/resources/src/main/res/values/strings_pending_translation.xml
+      - name: Unit tests (pure Kotlin and Robolectric)
+        # The app module's tests (the screen matrix) run once, in the screenshot step below.
+        run: ./gradlew test testDebugUnitTest --continue -x :app:testDebugUnitTest
+      - name: Lint and static checks
+        run: ./gradlew lintDebug detekt --continue
+      - name: Print lint findings
+        if: failure()
+        run: find . -path '*/build/reports/*' -name 'lint-results-*.txt' -exec sh -c 'echo "== $1"; cat "$1"' _ {} \;
+      - name: Screenshots (PR set) and touch targets
+        run: ./gradlew :app:recordRoborazziDebug -Pmecres.screenshots=pr
+      - name: Build debug app
+        run: ./gradlew :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            **/build/reports/
+            **/build/test-results/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: app/security/build/outputs/roborazzi/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: app/security/build/outputs/apk/debug/*.apk

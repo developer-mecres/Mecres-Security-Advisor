@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legal tab of the privacy policy screen. PLACEHOLDER text from the approved mockup, to be replaced by the
+     lawyer-approved policy. Kept in English only on purpose (no values-*/ copies), so every language falls back to
+     this file until the final text is approved and translated by a professional legal translator.
+     Bracketed parts are to-dos for the build, not user-facing copy. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="legal_s1_title">1. Who we are</string>
+    <string name="legal_s1_body">Mecres Security Advisor is made by Mecres LLC. [Company address]</string>
+    <string name="legal_s2_title">2. Information we collect</string>
+    <string name="legal_s2_body">Usage analytics about which features are used, crash and error reports, and the result of the Google Play Protect check. [Detail each data field]</string>
+    <string name="legal_s3_title">3. Information we do not collect</string>
+    <string name="legal_s3_body">We do not collect your name, email address, phone number, list of installed apps or messages. [Confirm with build]</string>
+    <string name="legal_s4_title">4. Service providers</string>
+    <string name="legal_s4_body">Crash reports are processed by Sentry. Usage analytics are processed by PostHog. [Add links to their policies and data locations]</string>
+    <string name="legal_s5_title">5. Your choices</string>
+    <string name="legal_s5_body">Sharing usage and crash data is on by default. You can turn it off in Settings or on this page. [Describe deletion requests]</string>
+    <string name="legal_s6_title">6. Contact</string>
+    <string name="legal_s6_body">Use Help and support in the app. [Add support email]</string>
+    <string name="legal_last_updated">Last updated [date]</string>
+</resources>

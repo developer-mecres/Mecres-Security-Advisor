@@ -1,0 +1,16 @@
+{
+  "iso": "IT",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "it_pp",
+      "title_key": "it_pp",
+      "body_key": "it_pp_s",
+      "url": null,
+      "source_url": "https://www.commissariatodips.it",
+      "verified_on": null
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}

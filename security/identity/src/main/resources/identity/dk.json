@@ -1,0 +1,16 @@
+{
+  "iso": "DK",
+  "no_confirmed_step": false,
+  "steps": [
+    {
+      "id": "dk_warn",
+      "title_key": "dk_warn",
+      "body_key": "dk_warn_s",
+      "url": null,
+      "source_url": "https://www.borger.dk",
+      "verified_on": "2026-12-19"
+    }
+  ],
+  "helplines": [],
+  "help_step_keys": []
+}
