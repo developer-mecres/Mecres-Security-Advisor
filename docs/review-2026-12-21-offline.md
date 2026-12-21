@@ -62,7 +62,7 @@ later cut toasts at two lines. New strings, translated into all 35 languages: `t
 | # | Finding | Fix |
 |---|---|---|
 | E1 | Network calls had only a 20-second total limit. | Connect 10 s, read and write 15 s, whole call 20 s. Tested against a server that never answers and one that trickles. |
-| E2 | Retries used WorkManager's default spacing. | Every job retries after 1, 2 and then 4 minutes, at most 4 tries a run (tested); jobs needing a network don't start at all without one. |
+| E2 | Retries used WorkManager's default spacing. | Every job retries after 1, 2 and then 4 minutes, at most 4 tries a run (tested); jobs needing a network don't start at all without one. The daily scan (idle only) retries in the next idle window, because WorkManager allows no backoff there: the first CI run caught that this would have crashed the app at start-up. |
 | E3 | App open could run the catch-up on every rotation. | At most once a minute. |
 
 ## Not in this review

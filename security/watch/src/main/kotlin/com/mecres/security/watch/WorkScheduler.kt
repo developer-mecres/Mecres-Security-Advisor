@@ -60,7 +60,8 @@ class WorkScheduler(private val context: Context) {
         val req = PeriodicWorkRequest.Builder(W::class.java, every.toMillis(), TimeUnit.MILLISECONDS)
             .setInitialDelay(initialDelay.toMillis(), TimeUnit.MILLISECONDS)
             .setConstraints(constraints)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RETRY_AFTER.toMillis(), TimeUnit.MILLISECONDS)
+            // WorkManager refuses backoff on an idle-only job (the daily scan); it retries in the next idle window.
+            .apply { if (!constraints.requiresDeviceIdle()) setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RETRY_AFTER.toMillis(), TimeUnit.MILLISECONDS) }
             .build()
         wm.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.UPDATE, req)
     }
