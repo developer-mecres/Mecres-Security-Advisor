@@ -19,7 +19,7 @@ Not done, or Needs a real phone (built and unit-tested; only a phone can confirm
 | 10 | No UI hangs, ANRs or crashes offline | Done in tests; a full offline walk-through needs a real phone | `AppScopeTest`, `TelemetryOfflineTest`; review O5-O7, T1 |
 | 11 | Data integrity on resume | Done | `ResumeIntegrityTest` (8 tests); review O3 |
 | 12 | Track every item here, add findings to the review doc | Done | this file, `docs/review-2026-12-21-offline.md` |
-| 13 | CI green | See the pull request | PR checks |
+| 13 | CI green | Done | PR #4 checks: unit and Robolectric tests, lint, detekt, PR screen set, debug build |
 
 Carried open from earlier reviews (Arif's to decide): package ID, support email, Bitdefender referral link,
 lawyer text for the privacy policy, Play Console declarations, Play Integrity cloud project number.
