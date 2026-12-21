@@ -132,15 +132,19 @@ class WorkSchedulerTest {
         assertThat(all.single().state).isEqualTo(WorkInfo.State.ENQUEUED) // no network in the test: it waits
     }
 
-    @Test fun `the waiting check runs once the network is back`() {
-        val jobs = FakeJobs()
-        WorkManagerTestInitHelper.initializeTestWorkManager(
-            context, Configuration.Builder().setExecutor(SynchronousExecutor()).setWorkerFactory(factory(jobs)).build(),
-        )
+    @Test fun `the waiting check is held only by the network, and its worker runs the check`() = runTest {
+        // Running it through WorkManager's own scheduler deadlocks under Robolectric (the worker starts on
+        // the main looper the test thread is blocked on), so: the request waits on a network and nothing
+        // else, and the same worker class, run directly, does the check.
         WorkScheduler(context).integrityOnAppOpen()
-        assertThat(jobs.ran).isEmpty() // offline: held
-        WorkManagerTestInitHelper.getTestDriver(context)!!.setAllConstraintsMet(info(WorkNames.INTEGRITY).id)
-        assertThat(info(WorkNames.INTEGRITY).state).isEqualTo(WorkInfo.State.SUCCEEDED)
+        val c = info(WorkNames.INTEGRITY).constraints
+        assertThat(c.requiredNetworkType).isEqualTo(androidx.work.NetworkType.CONNECTED)
+        assertThat(c.requiresDeviceIdle()).isFalse()
+        assertThat(c.requiresCharging()).isFalse()
+        assertThat(c.requiresBatteryNotLow()).isFalse()
+        val jobs = FakeJobs()
+        val w = TestListenableWorkerBuilder.from(context, IntegrityWorker::class.java).setWorkerFactory(factory(jobs)).build()
+        assertThat(w.startWork().get()).isEqualTo(ListenableWorker.Result.success())
         assertThat(jobs.ran).containsExactly("integrity")
     }
 
