@@ -494,5 +494,5 @@
         <item quantity="other">خاموش اوقات میں %1$d الرٹ آئے</item>
     </plurals>
     <string name="toast_check_failed">جانچ مکمل نہیں ہوئی۔ دوبارہ کوشش کریں۔</string>
-    <string name="toast_no_browser">اس فون میں کوئی ویب براؤزر نہیں ہے۔ یہ صفحہ کھولنے کے لیے کوئی براؤزر انسٹال یا آن کریں۔</string>
+    <string name="toast_no_browser">اس فون میں کوئی ویب براؤزر نہیں ہے۔</string>
 </resources>

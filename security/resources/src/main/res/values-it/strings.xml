@@ -498,5 +498,5 @@
         <item quantity="other">%1$d avvisi sono arrivati durante le ore di silenzio</item>
     </plurals>
     <string name="toast_check_failed">Il controllo non è stato completato. Riprova.</string>
-    <string name="toast_no_browser">Su questo telefono non c\'è un browser. Installane o attivane uno per aprire questa pagina.</string>
+    <string name="toast_no_browser">Su questo telefono non c\'è un browser.</string>
 </resources>

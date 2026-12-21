@@ -494,5 +494,5 @@
         <item quantity="other">در ساعت‌های سکوت %1$d هشدار آمد</item>
     </plurals>
     <string name="toast_check_failed">بررسی کامل نشد. دوباره امتحان کنید.</string>
-    <string name="toast_no_browser">هیچ مرورگری روی این گوشی نیست. برای باز کردن این صفحه، یک مرورگر نصب یا فعال کنید.</string>
+    <string name="toast_no_browser">هیچ مرورگری روی این گوشی نیست.</string>
 </resources>

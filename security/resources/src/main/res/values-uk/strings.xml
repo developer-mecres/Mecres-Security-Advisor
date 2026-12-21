@@ -502,5 +502,5 @@
         <item quantity="other">За тихі години надійшло %1$d попередження</item>
     </plurals>
     <string name="toast_check_failed">Перевірка не завершилася. Спробуйте ще раз.</string>
-    <string name="toast_no_browser">На телефоні немає браузера. Установіть або ввімкніть браузер, щоб відкрити цю сторінку.</string>
+    <string name="toast_no_browser">На телефоні немає браузера.</string>
 </resources>

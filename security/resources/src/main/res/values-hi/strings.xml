@@ -494,5 +494,5 @@
         <item quantity="other">शांत समय में %1$d अलर्ट आए</item>
     </plurals>
     <string name="toast_check_failed">जांच पूरी नहीं हुई। फिर से कोशिश करें।</string>
-    <string name="toast_no_browser">इस फ़ोन में कोई वेब ब्राउज़र नहीं है। यह पेज खोलने के लिए कोई ब्राउज़र इंस्टॉल करें या चालू करें।</string>
+    <string name="toast_no_browser">इस फ़ोन में कोई वेब ब्राउज़र नहीं है।</string>
 </resources>

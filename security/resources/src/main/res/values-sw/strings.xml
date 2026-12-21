@@ -494,5 +494,5 @@
         <item quantity="other">Tahadhari %1$d zilifika wakati wa saa za utulivu</item>
     </plurals>
     <string name="toast_check_failed">Ukaguzi haukukamilika. Jaribu tena.</string>
-    <string name="toast_no_browser">Hakuna kivinjari kwenye simu hii. Sakinisha au washa kivinjari ili kufungua ukurasa huu.</string>
+    <string name="toast_no_browser">Hakuna kivinjari kwenye simu hii.</string>
 </resources>
