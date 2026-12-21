@@ -137,11 +137,11 @@ class ResumeIntegrityTest {
         val w = World()
         val c = coordinator(w)
         c.fullScan()
-        var state = WatchState(lastSequence = 5, bootCount = 3, lastFullScan = T0)
+        var current = WatchState(lastSequence = 5, bootCount = 3, lastFullScan = T0)
         var killOnSave = false
         val watch = object : WatchStore {
-            override suspend fun load() = state
-            override suspend fun save(state2: WatchState) { if (killOnSave) { killOnSave = false; throw Killed() }; state = state2 }
+            override suspend fun load() = current
+            override suspend fun save(state: WatchState) { if (killOnSave) { killOnSave = false; throw Killed() }; current = state }
         }
         val jobs = SecurityJobs(
             scans = c, watch = watch,
@@ -152,9 +152,9 @@ class ResumeIntegrityTest {
         w.apps += app("com.quickloan.pro", installer = null)
         killOnSave = true
         killed { jobs.changeWatch() }
-        assertThat(state.lastSequence).isEqualTo(5) // nothing moved on: the next run looks again
+        assertThat(current.lastSequence).isEqualTo(5) // nothing moved on: the next run looks again
         jobs.changeWatch()
-        assertThat(state.lastSequence).isEqualTo(6)
+        assertThat(current.lastSequence).isEqualTo(6)
         assertThat(w.alerted.map { it.subject }).containsExactly("com.quickloan.pro")
     }
 

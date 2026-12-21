@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import org.junit.Test
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppScopeTest {
     @Test fun `a failing background launch is handled and later work still runs`() {
         val dispatcher = StandardTestDispatcher()

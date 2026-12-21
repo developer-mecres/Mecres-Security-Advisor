@@ -1,6 +1,7 @@
 package com.mecres.security.integrity
 
 import com.mecres.core.network.VerdictRequest
+import com.mecres.core.network.VerdictResponse
 import com.mecres.core.network.WorkerApi
 import com.mecres.security.model.PlayProtect
 import com.mecres.security.risk.PlayProtectSource
@@ -60,15 +61,23 @@ class PlayProtectRepository(
         if (tokens === IntegrityTokens.Unconfigured) return false
         if (!Schedules.integrityCheckDue(results.latest()?.checkedAt, now())) return false
         val v = withTimeoutOrNull(timeout.toMillis()) {
-            val nonce = api.nonce().nonce
-            if (nonce.isBlank() || nonce.length > MAX_NONCE) throw UnexpectedWorkerResponse("nonce")
+            val nonce = checkedNonce(api.nonce().nonce)
             val token = tokens.token(sha256Hex(nonce))
-            api.verdict(VerdictRequest(token))
+            checkedVerdict(api.verdict(VerdictRequest(token)))
         } ?: throw IntegrityCheckTimedOut()
-        // An empty object (a proxy's "{}") would otherwise be saved as a check and block the next one for a day.
-        if (v.playProtectVerdict == null && v.appRecognitionVerdict == null) throw UnexpectedWorkerResponse("verdict")
         results.save(now(), v.playProtectVerdict, v.appRecognitionVerdict)
         return true
+    }
+
+    private fun checkedNonce(n: String): String {
+        if (n.isBlank() || n.length > MAX_NONCE) throw UnexpectedWorkerResponse("nonce")
+        return n
+    }
+
+    /** An empty object (a proxy's "{}") would otherwise be saved as a check and block the next one for a day. */
+    private fun checkedVerdict(v: VerdictResponse): VerdictResponse {
+        if (v.playProtectVerdict == null && v.appRecognitionVerdict == null) throw UnexpectedWorkerResponse("verdict")
+        return v
     }
 
     companion object {

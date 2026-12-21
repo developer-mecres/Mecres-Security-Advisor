@@ -15,5 +15,5 @@ import kotlinx.coroutines.SupervisorJob
  */
 object AppScope {
     fun create(dispatcher: CoroutineDispatcher = Dispatchers.Default, onError: (Throwable) -> Unit = {}): CoroutineScope =
-        CoroutineScope(SupervisorJob() + dispatcher + CoroutineExceptionHandler { _, e -> runCatching { onError(e) } })
+        CoroutineScope(SupervisorJob() + dispatcher + CoroutineExceptionHandler { _, e -> runCatching { onError(e) }.let { } })
 }

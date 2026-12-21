@@ -46,8 +46,8 @@ class AppOpenRoutine(
                 block(); ran += name
             } catch (e: CancellationException) {
                 throw e
-            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                failed += name
+            } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+                failed += name // retried by its WorkManager job or the next app open
             }
         }
         step("integrity") { requestIntegrityCheck() }
