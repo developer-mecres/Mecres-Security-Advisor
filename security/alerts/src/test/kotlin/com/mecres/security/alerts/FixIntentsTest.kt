@@ -62,4 +62,28 @@ class FixIntentsTest {
         val i = FixIntents.dial("tel:1930")
         assertThat(i.action).isEqualTo(Intent.ACTION_DIAL)
     }
+
+    // ---- Offline review (2026-12-21): the haveibeenpwned.com link ----
+
+    @Test fun `the data leak link opens the browser even offline (the browser shows its own offline page)`() {
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val shadowPm = org.robolectric.Shadows.shadowOf(app.packageManager)
+        val probe = FixIntents.browser("https://haveibeenpwned.com")
+        shadowPm.addResolveInfoForIntent(probe, android.content.pm.ResolveInfo().apply {
+            activityInfo = android.content.pm.ActivityInfo().apply { packageName = "com.android.chrome"; name = "Main" }
+        })
+        org.robolectric.Shadows.shadowOf(app).checkActivities(true)
+        assertThat(FixIntents.launchBrowser(app, "https://haveibeenpwned.com")).isTrue()
+        val started = org.robolectric.Shadows.shadowOf(app).nextStartedActivity
+        assertThat(started.action).isEqualTo(Intent.ACTION_VIEW)
+        assertThat(started.data.toString()).isEqualTo("https://haveibeenpwned.com")
+        assertThat(started.categories).contains(Intent.CATEGORY_BROWSABLE)
+    }
+
+    @Test fun `with no browser the link reports it, and never opens Settings instead`() {
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        org.robolectric.Shadows.shadowOf(app).checkActivities(true)
+        assertThat(FixIntents.launchBrowser(app, "https://haveibeenpwned.com")).isFalse()
+        assertThat(org.robolectric.Shadows.shadowOf(app).nextStartedActivity).isNull()
+    }
 }

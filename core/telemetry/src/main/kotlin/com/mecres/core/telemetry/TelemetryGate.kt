@@ -1,17 +1,43 @@
 package com.mecres.core.telemetry
 
-/** A telemetry SDK wrapper (Sentry, PostHog). Started only after consent, stopped when it ends. */
+import java.io.File
+import java.util.concurrent.Executor
+
+/**
+ * A telemetry SDK wrapper (Sentry, PostHog). Started only after consent, stopped when it ends.
+ * Offline, both SDKs keep what they would have sent in a small queue in the app's own cache
+ * folder and send it when the phone is back online. [stop] must also delete that queue, so
+ * nothing captured before the switch went off is sent after it (offline review, 2026-12-21).
+ */
 interface TelemetrySink {
     fun start()
     fun stop()
     fun capture(name: String, props: Map<String, Any>)
 }
 
-/** The one place that decides whether anything may be sent (S9). */
+/** Deletes an SDK's offline queue folders. Returns how many files went. Never throws. */
+object PendingTelemetry {
+    fun purge(dirs: List<File>): Int = dirs.sumOf { dir ->
+        runCatching {
+            if (!dir.exists()) return@runCatching 0
+            dir.walkBottomUp().filter { it != dir }.count { f -> val file = f.isFile; f.delete() && file }
+        }.getOrDefault(0)
+    }
+}
+
+/**
+ * The one place that decides whether anything may be sent (S9).
+ *
+ * [sdkThread] runs every SDK call in order. The app gives it one background thread: turning the
+ * switch off closes Sentry, which waits up to its shutdown timeout for the network, and that must
+ * never happen on the main thread (offline review: the Settings switch could freeze the screen
+ * for seconds with no network). [consent] itself changes at once, so nothing new is let through.
+ */
 class TelemetryGate(
     private val catalogue: EventCatalogue,
     private val sinks: List<TelemetrySink>,
     private val scrubber: PiiScrubber = PiiScrubber(),
+    private val sdkThread: Executor = Executor { it.run() },
 ) {
     @Volatile var consent: Consent = Consent.Unknown
         private set
@@ -21,11 +47,11 @@ class TelemetryGate(
     fun setConsent(value: Consent) {
         consent = value
         if (value == Consent.Granted && !started) {
-            sinks.forEach { it.start() }
             started = true
+            sdk { sinks.forEach { safe { it.start() } } }
         } else if (value != Consent.Granted && started) {
-            sinks.forEach { it.stop() }
             started = false
+            sdk { sinks.forEach { safe { it.stop() } } }
         }
     }
 
@@ -35,6 +61,18 @@ class TelemetryGate(
         if (!canSend()) return
         val allowed = catalogue.filter(name, props) ?: return
         val clean = allowed.mapValues { (_, v) -> if (v is String) scrubber.scrub(v) else v }
-        sinks.forEach { it.capture(name, clean) }
+        sdk { if (canSend()) sinks.forEach { safe { it.capture(name, clean) } } }
+    }
+
+    private fun sdk(block: () -> Unit) = runCatching { sdkThread.execute(block) }
+
+    /** An SDK failing (full disk, no network at start-up) must never crash the app. */
+    @Suppress("TooGenericExceptionCaught")
+    private inline fun safe(block: () -> Unit) {
+        try {
+            block()
+        } catch (ignored: Exception) {
+            // Dropped on purpose: telemetry is never worth a crash.
+        }
     }
 }

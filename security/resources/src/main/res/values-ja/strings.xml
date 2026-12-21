@@ -489,4 +489,6 @@
     <plurals name="alerts_summary">
         <item quantity="other">おやすみ時間中に %1$d 件のお知らせが届きました</item>
     </plurals>
+    <string name="toast_check_failed">チェックが完了しませんでした。もう一度お試しください。</string>
+    <string name="toast_no_browser">このスマホにはブラウザがありません。このページを開くには、ブラウザをインストールするか有効にしてください。</string>
 </resources>

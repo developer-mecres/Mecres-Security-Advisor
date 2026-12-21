@@ -123,15 +123,25 @@ class SettingsViewModel @Inject constructor(
         return p
     }
 
+    /**
+     * Offline or on a stalled network the answer is false within [FEEDBACK_TIMEOUT_MILLIS], so the
+     * Send button never stays greyed out; the screen keeps the text so the user can send it again.
+     */
     fun sendFeedback(mood: Int, text: String, done: (Boolean) -> Unit) {
         viewModelScope.launch {
-            val ok = runCatching {
-                val body = Feedback.request(mood, text, versionName)
-                val token = tokens.token(PlayProtectRepository.sha256Hex(body.text + body.version))
-                worker.feedback(token, body)
-            }.isSuccess
+            val ok = kotlinx.coroutines.withTimeoutOrNull(FEEDBACK_TIMEOUT_MILLIS) {
+                runCatching {
+                    val body = Feedback.request(mood, text, versionName)
+                    val token = tokens.token(PlayProtectRepository.sha256Hex(body.text + body.version))
+                    worker.feedback(token, body)
+                }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.isSuccess
+            } ?: false
             done(ok)
         }
+    }
+
+    companion object {
+        const val FEEDBACK_TIMEOUT_MILLIS = 30_000L
     }
 }
 

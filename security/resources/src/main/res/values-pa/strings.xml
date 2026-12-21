@@ -493,4 +493,6 @@
         <item quantity="one">ਸ਼ਾਂਤ ਸਮੇਂ ਦੌਰਾਨ %1$d ਅਲਰਟ ਆਇਆ</item>
         <item quantity="other">ਸ਼ਾਂਤ ਸਮੇਂ ਦੌਰਾਨ %1$d ਅਲਰਟ ਆਏ</item>
     </plurals>
+    <string name="toast_check_failed">ਜਾਂਚ ਪੂਰੀ ਨਹੀਂ ਹੋਈ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="toast_no_browser">ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਕੋਈ ਵੈੱਬ ਬ੍ਰਾਊਜ਼ਰ ਨਹੀਂ ਹੈ। ਇਹ ਪੰਨਾ ਖੋਲ੍ਹਣ ਲਈ ਕੋਈ ਬ੍ਰਾਊਜ਼ਰ ਇੰਸਟਾਲ ਕਰੋ ਜਾਂ ਚਾਲੂ ਕਰੋ।</string>
 </resources>

@@ -489,4 +489,6 @@
     <plurals name="alerts_summary">
         <item quantity="other">มีการแจ้งเตือน %1$d รายการในช่วงเวลาเงียบ</item>
     </plurals>
+    <string name="toast_check_failed">ตรวจไม่เสร็จ ลองอีกครั้ง</string>
+    <string name="toast_no_browser">ไม่มีเว็บเบราว์เซอร์ในโทรศัพท์เครื่องนี้ ติดตั้งหรือเปิดใช้เบราว์เซอร์เพื่อเปิดหน้านี้</string>
 </resources>

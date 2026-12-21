@@ -493,4 +493,6 @@
         <item quantity="one">शांत वेळेत %1$d अलर्ट आला</item>
         <item quantity="other">शांत वेळेत %1$d अलर्ट आले</item>
     </plurals>
+    <string name="toast_check_failed">तपासणी पूर्ण झाली नाही. पुन्हा प्रयत्न करा.</string>
+    <string name="toast_no_browser">या फोनवर कोणताही वेब ब्राउझर नाही. हे पेज उघडण्यासाठी ब्राउझर इंस्टॉल करा किंवा सुरू करा.</string>
 </resources>

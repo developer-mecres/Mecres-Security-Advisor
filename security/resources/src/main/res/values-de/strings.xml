@@ -493,4 +493,6 @@
         <item quantity="one">%1$d Warnung kam während der Ruhezeiten</item>
         <item quantity="other">%1$d Warnungen kamen während der Ruhezeiten</item>
     </plurals>
+    <string name="toast_check_failed">Die Prüfung wurde nicht fertig. Versuch es noch mal.</string>
+    <string name="toast_no_browser">Auf diesem Handy ist kein Browser. Installier oder aktivier einen Browser, um diese Seite zu öffnen.</string>
 </resources>

@@ -493,4 +493,6 @@
         <item quantity="one">Sessiz saatlerde %1$d uyarı geldi</item>
         <item quantity="other">Sessiz saatlerde %1$d uyarı geldi</item>
     </plurals>
+    <string name="toast_check_failed">Kontrol tamamlanmadı. Tekrar dene.</string>
+    <string name="toast_no_browser">Bu telefonda tarayıcı yok. Bu sayfayı açmak için bir tarayıcı yükle veya etkinleştir.</string>
 </resources>

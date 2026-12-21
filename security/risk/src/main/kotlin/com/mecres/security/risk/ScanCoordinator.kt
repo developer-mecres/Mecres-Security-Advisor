@@ -36,9 +36,11 @@ class ScanCoordinator(
         val known = snapshots.knownPackagesOrNull()
         val installed = withTrust(apps.all())
         if (installed.isEmpty() && !known.isNullOrEmpty()) throw AppListUnavailable()
-        val candidates = engine.evaluate(input(installed, known, simChanged()))
+        val sim = readSim()
+        val candidates = engine.evaluate(input(installed, known, sim.changed))
         val result = apply(candidates, ReconcileScope.Full, firstScan = known == null)
         snapshots.replaceAll(installed)
+        sim.commit()
         result.copy(appCount = installed.size)
     }
 
@@ -66,8 +68,9 @@ class ScanCoordinator(
         return lock.withLock {
             val known = snapshots.knownPackagesOrNull() ?: emptySet()
             val stored = snapshots.all()
-            val candidates = engine.evaluate(input(stored, known, simChanged())).filter { !it.type.isAppFinding }
-            apply(candidates, ReconcileScope.Device, firstScan = false)
+            val sim = readSim()
+            val candidates = engine.evaluate(input(stored, known, sim.changed)).filter { !it.type.isAppFinding }
+            apply(candidates, ReconcileScope.Device, firstScan = false).also { sim.commit() }
         }
     }
 
@@ -87,12 +90,21 @@ class ScanCoordinator(
         defaultSmsPackage = defaultSms(),
     )
 
-    private suspend fun simChanged(): Boolean {
+    /**
+     * The new SIM hash is stored only after the finding is saved (offline review, 2026-12-21).
+     * Before, it was stored first: if the app was killed in between (low memory, reboot), the next
+     * check saw the same SIM and the possible SIM swap was never reported.
+     */
+    private inner class SimReading(val changed: Boolean, private val toStore: String?) {
+        suspend fun commit() { toStore?.let { simStore.store(it) } }
+    }
+
+    private suspend fun readSim(): SimReading {
         val current = SimFingerprint.hash(sims.read())
         return when (SimChange.check(simStore.stored(), current)) {
-            SimChange.Result.FirstSeen -> { simStore.store(current!!); false }
-            SimChange.Result.Changed -> { simStore.store(current!!); true }
-            SimChange.Result.Same, SimChange.Result.NoReading -> false
+            SimChange.Result.FirstSeen -> SimReading(false, current)
+            SimChange.Result.Changed -> SimReading(true, current)
+            SimChange.Result.Same, SimChange.Result.NoReading -> SimReading(false, null)
         }
     }
 

@@ -489,4 +489,6 @@
     <plurals name="alerts_summary">
         <item quantity="other">방해 금지 시간에 알림 %1$d개가 왔습니다</item>
     </plurals>
+    <string name="toast_check_failed">검사를 끝내지 못했습니다. 다시 시도하세요.</string>
+    <string name="toast_no_browser">이 휴대전화에 웹 브라우저가 없습니다. 이 페이지를 열려면 브라우저를 설치하거나 사용 설정하세요.</string>
 </resources>

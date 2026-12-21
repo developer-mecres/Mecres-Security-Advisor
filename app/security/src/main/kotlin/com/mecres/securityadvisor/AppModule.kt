@@ -4,6 +4,7 @@ import android.content.Context
 import android.provider.Telephony
 import com.mecres.core.ai.NoTextIntelligence
 import com.mecres.core.ai.TextIntelligence
+import com.mecres.core.common.AppScope
 import com.mecres.core.network.NetworkClients
 import com.mecres.core.network.WorkerApi
 import com.mecres.core.network.WorkerApiFactory
@@ -31,6 +32,7 @@ import com.mecres.security.model.SecurityEvents
 import com.mecres.security.passwords.PasswordManagerDetector
 import com.mecres.security.risk.AlertPipeline
 import com.mecres.security.risk.AlertRanker
+import com.mecres.security.risk.AppOpenRoutine
 import com.mecres.security.risk.CheckNow
 import com.mecres.security.risk.FindingReconciler
 import com.mecres.security.risk.RiskEngine
@@ -52,17 +54,19 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZonedDateTime
+import java.util.concurrent.Executors
 import javax.inject.Named
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
-    @Provides @Singleton fun appScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    /** Failures in app-wide work are handled, never a crash (offline review, see AppScope). */
+    @Provides @Singleton fun appScope(): CoroutineScope = AppScope.create(Dispatchers.Default)
 
     @Provides @Named("versionName") fun versionName(): String = BuildConfig.VERSION_NAME
 
@@ -82,8 +86,12 @@ object AppModule {
 
     @Provides @Singleton fun scamChecker(ai: TextIntelligence) = ScamChecker(WarningSignRules(), ai)
 
+    /** Every Sentry/PostHog call runs on one background thread, in order (closing them can wait on the network). */
     @Provides @Singleton fun telemetry(@ApplicationContext context: Context): TelemetryGate =
-        TelemetryGate(SecurityEvents.catalogue, Telemetry.sinks(context))
+        TelemetryGate(
+            SecurityEvents.catalogue, Telemetry.sinks(context),
+            sdkThread = Executors.newSingleThreadExecutor { r -> Thread(r, "mecres-telemetry").apply { isDaemon = true } },
+        )
 
     @Provides @Singleton fun worker(): WorkerApi {
         val host = BuildConfig.WORKER_BASE_URL.substringAfter("://").substringBefore('/')
@@ -181,6 +189,22 @@ object AppModule {
         override suspend fun releaseQuietSummary() = pipeline.releaseHeld()
     }
 
-    @Provides @Singleton fun checkNow(jobs: SecurityJobs): CheckNow = CheckNow { jobs.fullScan() }
+    /**
+     * "Check now" runs in the app's scope: leaving the screen mid-scan doesn't cancel it halfway,
+     * and a failure comes back to the screen as an exception instead of crashing the app.
+     */
+    @Provides @Singleton fun checkNow(jobs: SecurityJobs, scope: CoroutineScope): CheckNow =
+        CheckNow { scope.async { jobs.fullScan() }.await() }
+
+    /** Section 13 "on app open": change watch or stale full scan, device check, Play Protect if due. */
+    @Provides @Singleton
+    fun appOpen(jobs: SecurityJobs, scheduler: WorkScheduler, settings: SettingsRepository) = AppOpenRoutine(
+        onboardingDone = { settings.current().onboardingDone },
+        scanIfStale = { jobs.onAppOpen() },
+        changeWatch = { jobs.changeWatch() },
+        deviceCheck = { jobs.deviceCheck() },
+        requestIntegrityCheck = { scheduler.integrityOnAppOpen() },
+        now = { Instant.now() },
+    )
 }
 

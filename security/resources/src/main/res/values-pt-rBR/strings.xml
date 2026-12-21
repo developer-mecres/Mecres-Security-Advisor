@@ -497,4 +497,6 @@
         <item quantity="many">%1$d alertas chegaram durante o horário de silêncio</item>
         <item quantity="other">%1$d alertas chegaram durante o horário de silêncio</item>
     </plurals>
+    <string name="toast_check_failed">A verificação não terminou. Tente de novo.</string>
+    <string name="toast_no_browser">Não há navegador neste celular. Instale ou ative um navegador para abrir esta página.</string>
 </resources>

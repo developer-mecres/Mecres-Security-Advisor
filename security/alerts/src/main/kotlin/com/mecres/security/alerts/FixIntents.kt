@@ -65,6 +65,21 @@ object FixIntents {
 
     fun playStore(pkg: String): Intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$pkg"))
 
+    /**
+     * Opens a web page in the user's browser. Offline the browser shows its own "no internet"
+     * page, which is the right answer. With no browser at all this returns false, so the screen
+     * can say so, instead of [launch]'s fallback to Settings, which made no sense for a web link
+     * (offline review, 2026-12-21).
+     */
+    fun launchBrowser(context: Context, url: String): Boolean = try {
+        context.startActivity(browser(url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (_: android.content.ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
+
     /** Starts an intent, falling back to the main Settings page if the phone lacks it. */
     fun launch(context: Context, intent: Intent?): Boolean {
         val i = intent ?: return false

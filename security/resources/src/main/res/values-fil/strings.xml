@@ -493,4 +493,6 @@
         <item quantity="one">%1$d alerto ang dumating habang quiet hours</item>
         <item quantity="other">%1$d alerto ang dumating habang quiet hours</item>
     </plurals>
+    <string name="toast_check_failed">Hindi natapos ang pag-check. Subukan ulit.</string>
+    <string name="toast_no_browser">Walang web browser sa phone na ito. Mag-install o i-on ang isang browser para mabuksan ang page na ito.</string>
 </resources>

@@ -1,16 +1,24 @@
 package com.mecres.securityadvisor
 
 import android.content.Context
+import com.mecres.core.telemetry.PendingTelemetry
 import com.mecres.core.telemetry.TelemetrySink
 import com.posthog.PostHog
 import com.posthog.android.PostHogAndroid
 import com.posthog.android.PostHogAndroidConfig
 import io.sentry.SentryOptions
 import io.sentry.android.core.SentryAndroid
+import java.io.File
 
 /**
  * Sentry and PostHog behind TelemetryGate: they start only after consent and stop when it ends.
  * No IP, no user id, no screen text, no session replay, no autocapture.
+ *
+ * Offline (review 2026-12-21): both keep unsent reports in the app's private cache folder (not
+ * backed up, not readable by other apps) and send them when the phone is online again. Sentry
+ * keeps at most [SentrySink.MAX_OFFLINE_REPORTS]; PostHog keeps its own limit (1,000 events).
+ * Turning sharing off deletes both folders, so nothing waiting is sent afterwards. CHECK ON SDK
+ * UPGRADE: PostHog's folder names below (posthog-android PostHogAndroid.setup, 4.4.0).
  */
 object Telemetry {
     fun sinks(context: Context): List<TelemetrySink> = listOfNotNull(
@@ -20,8 +28,13 @@ object Telemetry {
 }
 
 class SentrySink(private val context: Context, private val dsn: String) : TelemetrySink {
+    private val queue get() = File(context.cacheDir, "sentry")
+
     override fun start() = SentryAndroid.init(context) { o ->
         o.dsn = dsn
+        o.cacheDirPath = queue.absolutePath
+        o.maxCacheItems = MAX_OFFLINE_REPORTS
+        o.shutdownTimeoutMillis = SHUTDOWN_MILLIS
         o.isSendDefaultPii = false
         o.isAttachScreenshot = false
         o.isAttachViewHierarchy = false
@@ -35,18 +48,30 @@ class SentrySink(private val context: Context, private val dsn: String) : Teleme
         o.beforeSend = SentryOptions.BeforeSendCallback { event, _ -> event.apply { user = null; serverName = null } }
     }
 
-    override fun stop() = io.sentry.Sentry.close()
+    /** Runs on the telemetry thread (TelemetryGate): close may wait for the network. */
+    override fun stop() {
+        io.sentry.Sentry.close()
+        PendingTelemetry.purge(listOf(queue))
+    }
 
     override fun capture(name: String, props: Map<String, Any>) {
         if (name == "text_overflow") io.sentry.Sentry.captureMessage("text_overflow ${props["screen"]} ${props["string_key"]} ${props["locale"]}")
+    }
+
+    companion object {
+        const val MAX_OFFLINE_REPORTS = 30
+        const val SHUTDOWN_MILLIS = 2_000L
     }
 }
 
 class PostHogSink(private val context: Context, private val key: String) : TelemetrySink {
     private var started = false
 
+    private val queues get() = listOf("posthog-disk-queue", "posthog-disk-replay-queue", "posthog-disk-logs-queue", "posthog-disk-ai-queue")
+        .map { File(context.cacheDir, it) }
+
     override fun start() {
-        if (started) { PostHog.optIn(); return }
+        if (started) return
         val c = PostHogAndroidConfig(projectToken = key, host = BuildConfig.POSTHOG_HOST).apply {
             captureApplicationLifecycleEvents = false
             captureDeepLinks = false
@@ -55,10 +80,22 @@ class PostHogSink(private val context: Context, private val key: String) : Telem
             personProfiles = com.posthog.PersonProfiles.NEVER
         }
         PostHogAndroid.setup(context, c)
+        PostHog.optIn() // stop() opted out, and PostHog remembers that across launches
         started = true
     }
 
-    override fun stop() { if (started) PostHog.optOut() }
+    /**
+     * PostHog's opt-out doesn't stop its queue sending what was captured before it, and close()
+     * sends the queue first. So: delete the queue, opt out, close, delete again.
+     */
+    override fun stop() {
+        if (!started) return
+        PendingTelemetry.purge(queues)
+        PostHog.optOut()
+        PostHog.close()
+        PendingTelemetry.purge(queues)
+        started = false
+    }
 
     override fun capture(name: String, props: Map<String, Any>) { if (started) PostHog.capture(name, properties = props) }
 }

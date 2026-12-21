@@ -22,7 +22,7 @@ abstract class JobWorker(context: Context, params: WorkerParameters, private val
         if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
     }
 
-    private companion object { const val MAX_ATTEMPTS = 3 }
+    companion object { const val MAX_ATTEMPTS = 3 }
 }
 
 @HiltWorker class ChangeWatchWorker @AssistedInject constructor(@Assisted c: Context, @Assisted p: WorkerParameters, jobs: BackgroundJobs) : JobWorker(c, p, jobs) {

@@ -509,4 +509,6 @@
         <item quantity="many">وصل %1$d تنبيهًا خلال ساعات الهدوء</item>
         <item quantity="other">وصل %1$d تنبيه خلال ساعات الهدوء</item>
     </plurals>
+    <string name="toast_check_failed">لم يكتمل الفحص. حاول مرة أخرى.</string>
+    <string name="toast_no_browser">لا يوجد متصفح ويب على هذا الهاتف. ثبّت متصفحًا أو فعّله لفتح هذه الصفحة.</string>
 </resources>

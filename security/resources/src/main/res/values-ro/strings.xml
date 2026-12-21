@@ -497,4 +497,6 @@
         <item quantity="few">În orele de liniște au venit %1$d alerte</item>
         <item quantity="other">În orele de liniște au venit %1$d de alerte</item>
     </plurals>
+    <string name="toast_check_failed">Verificarea nu s-a terminat. Încearcă din nou.</string>
+    <string name="toast_no_browser">Nu există niciun browser pe acest telefon. Instalează sau activează un browser ca să deschizi pagina.</string>
 </resources>

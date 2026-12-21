@@ -13,6 +13,7 @@ import com.mecres.security.alerts.OverlayController
 import com.mecres.security.data.RoomFindingStore
 import com.mecres.security.data.SettingsRepository
 import com.mecres.security.feature.settings.ConsentSwitch
+import com.mecres.security.risk.AppOpenRoutine
 import com.mecres.security.risk.ScanCoordinator
 import com.mecres.security.watch.LivePackageReceiver
 import com.mecres.security.watch.WorkScheduler
@@ -34,6 +35,7 @@ class SecurityAdvisorApp : Application(), Configuration.Provider {
     @Inject lateinit var findings: RoomFindingStore
     @Inject lateinit var overlay: OverlayController
     @Inject lateinit var scope: CoroutineScope
+    @Inject lateinit var appOpen: AppOpenRoutine
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
@@ -47,6 +49,14 @@ class SecurityAdvisorApp : Application(), Configuration.Provider {
             if (settings.current().onboardingDone) scheduler.scheduleAll(ZonedDateTime.now())
         }
         registerLiveReceivers()
+    }
+
+    /**
+     * Called when the app comes to the front. Runs off the main thread and needs no network; any
+     * failure is kept inside [AppOpenRoutine], so opening the app offline never waits or crashes.
+     */
+    fun onAppOpened() {
+        scope.launch { appOpen.run() }
     }
 
     /**

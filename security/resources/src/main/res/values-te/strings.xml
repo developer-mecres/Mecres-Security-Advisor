@@ -493,4 +493,6 @@
         <item quantity="one">నిశ్శబ్ద సమయంలో %1$d అలర్ట్ వచ్చింది</item>
         <item quantity="other">నిశ్శబ్ద సమయంలో %1$d అలర్ట్‌లు వచ్చాయి</item>
     </plurals>
+    <string name="toast_check_failed">తనిఖీ పూర్తి కాలేదు. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="toast_no_browser">ఈ ఫోన్‌లో వెబ్ బ్రౌజర్ లేదు. ఈ పేజీ తెరవడానికి బ్రౌజర్‌ను ఇన్‌స్టాల్ చేయండి లేదా ఆన్ చేయండి.</string>
 </resources>
