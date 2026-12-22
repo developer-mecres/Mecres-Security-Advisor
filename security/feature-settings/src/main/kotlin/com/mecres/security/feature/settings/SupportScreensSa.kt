@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mecres.core.designsystem.MecresTheme
@@ -69,7 +70,7 @@ fun TicketScreen(version: String) {
 
 @Composable
 fun supportTexts(): SupportTexts {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     return SupportTexts(
         messageLabel = stringResource(R.string.sup_describe_problem),
         emailLabel = stringResource(R.string.sup_reply_email),
@@ -79,10 +80,10 @@ fun supportTexts(): SupportTexts {
         send = stringResource(R.string.sup_send_to_support),
         failed = stringResource(R.string.support_failed),
         loadFailed = stringResource(R.string.support_load_failed),
-        sent = { context.getString(R.string.support_sent, it) },
-        wait = { context.getString(R.string.support_wait, it) },
+        sent = { resources.getString(R.string.support_sent, it) },
+        wait = { resources.getString(R.string.support_wait, it) },
         problem = {
-            context.getString(
+            resources.getString(
                 when (it) {
                     SupportRelay.Problem.EMPTY -> R.string.support_need_message
                     SupportRelay.Problem.TOO_LONG -> R.string.support_too_long
@@ -91,7 +92,7 @@ fun supportTexts(): SupportTexts {
                 },
             )
         },
-        number = { context.getString(R.string.support_number, it) },
+        number = { resources.getString(R.string.support_number, it) },
         statusOpen = stringResource(R.string.support_open),
         statusWaiting = stringResource(R.string.support_waiting),
         statusResolved = stringResource(R.string.support_resolved),

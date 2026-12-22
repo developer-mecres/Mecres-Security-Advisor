@@ -86,7 +86,7 @@ fun PrimaryChips(options: List<String>, selected: Int, onSelect: (Int) -> Unit, 
             FilterChip(
                 selected = i == selected, onClick = { onSelect(i) }, label = { Text(label) },
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = c.primary, selectedLabelColor = c.onPrimary),
-                modifier = Modifier.testTag("${tag}_$i"),
+                modifier = Modifier.testTag("${tag}_$i").heightIn(min = 48.dp),
             )
         }
     }
