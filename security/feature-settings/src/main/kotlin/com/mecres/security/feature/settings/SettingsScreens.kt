@@ -65,7 +65,6 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mecres.core.designsystem.MecresTheme
-import com.mecres.core.network.WorkerApi
 import com.mecres.core.telemetry.TelemetryGate
 import com.mecres.core.ui.AmberBox
 import com.mecres.core.ui.CountryChecklist
@@ -80,8 +79,6 @@ import com.mecres.security.data.AppSettings
 import com.mecres.security.data.SettingsRepository
 import com.mecres.security.identity.CountrySelection
 import com.mecres.security.identity.IdentityCatalogue
-import com.mecres.security.integrity.IntegrityTokens
-import com.mecres.security.integrity.PlayProtectRepository
 import com.mecres.security.resources.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -97,8 +94,6 @@ class SettingsViewModel @Inject constructor(
     private val repo: SettingsRepository,
     private val telemetry: TelemetryGate,
     val catalogue: IdentityCatalogue,
-    private val worker: WorkerApi,
-    private val tokens: IntegrityTokens,
     @Named("versionName") val versionName: String,
 ) : ViewModel() {
     val settings: StateFlow<AppSettings> = repo.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppSettings())
@@ -123,13 +118,15 @@ class SettingsViewModel @Inject constructor(
         return p
     }
 
+    /** Feedback goes straight to the PostHog surveys (feedback text and thumbs), nowhere else. */
     fun sendFeedback(mood: Int, text: String, done: (Boolean) -> Unit) {
         viewModelScope.launch {
-            val ok = runCatching {
-                val body = Feedback.request(mood, text, versionName)
-                val token = tokens.token(PlayProtectRepository.sha256Hex(body.text + body.version))
-                worker.feedback(token, body)
-            }.isSuccess
+            val req = Feedback.request(mood, text, versionName)
+            val id = "fb-" + java.util.UUID.randomUUID()
+            val bodies = FeedbackSurvey.bodies(mood.takeIf { it >= 0 }, req.text, versionName, id)
+            val ok = bodies.isNotEmpty() && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                bodies.map { FeedbackSurvey.post(it) }.all { it }
+            }
             done(ok)
         }
     }
@@ -444,7 +441,7 @@ fun ContactScreen(version: String) {
 @Composable
 fun FeedbackScreen(vm: SettingsViewModel, onSent: () -> Unit) {
     val ctx = LocalContext.current
-    val moods = listOf(R.string.fb_sa_good, R.string.fb_sa_okay, R.string.fb_sa_bad).map { stringResource(it) }
+    val moods = listOf(R.string.fb_sa_happy, R.string.fb_sa_angry).map { stringResource(it) }
     var mood by rememberSaveable { mutableStateOf(-1) }
     var text by rememberSaveable { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }

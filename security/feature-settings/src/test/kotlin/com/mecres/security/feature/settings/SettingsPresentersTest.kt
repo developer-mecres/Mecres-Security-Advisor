@@ -87,7 +87,7 @@ class FeedbackTest {
     @Test fun `mood maps to fixed words and the text is trimmed and capped`() {
         val r = Feedback.request(mood = 0, text = "  more countries please  ", version = "2026.12.19")
         assertThat(r.app).isEqualTo("security_advisor")
-        assertThat(r.mood).isEqualTo("good")
+        assertThat(r.mood).isEqualTo("happy")
         assertThat(r.text).isEqualTo("more countries please")
         assertThat(Feedback.request(2, "x".repeat(5000), "v").text).hasLength(Feedback.MAX_CHARS)
         assertThat(Feedback.request(-1, "hi", "v").mood).isNull()

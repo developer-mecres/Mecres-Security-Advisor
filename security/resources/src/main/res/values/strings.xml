@@ -406,6 +406,8 @@
     <string name="contact_sa_include">Include phone details</string>
     <string name="contact_sa_include_sub">Android version, phone model and app version. Never your app list or messages.</string>
     <string name="fb_sa_how">How is Mecres Security Advisor working for you?</string>
+    <string name="fb_sa_happy" translatable="false">😊</string>
+    <string name="fb_sa_angry" translatable="false">😠</string>
     <string name="fb_sa_good">Good</string>
     <string name="fb_sa_okay">Okay</string>
     <string name="fb_sa_bad">Not good</string>
