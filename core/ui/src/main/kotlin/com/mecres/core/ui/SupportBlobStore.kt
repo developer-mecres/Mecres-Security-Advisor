@@ -51,8 +51,8 @@ class SupportBlobStore(context: Context) : BlobStore {
             try {
                 out.write(bytes)
                 file.finishWrite(out)
-            } catch (e: java.io.IOException) {
-                file.failWrite(out)
+            } catch (@Suppress("SwallowedException") e: java.io.IOException) {
+                file.failWrite(out) // the old file stays; nothing in the error is worth keeping, and it may hold draft text
             }
         }
     }
