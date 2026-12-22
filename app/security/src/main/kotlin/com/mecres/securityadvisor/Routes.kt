@@ -22,6 +22,8 @@ object Routes {
     const val SUPPORT = "support"
     const val CONTACT = "contact"
     const val FEEDBACK = "feedback"
+    const val TICKETS = "tickets"
+    const val TICKET = "ticket"
     const val PERMISSIONS = "permissions"
 
     fun appDetail(pkg: String) = "app/$pkg"
