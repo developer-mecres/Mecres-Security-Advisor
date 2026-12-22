@@ -22,9 +22,10 @@ internal object SupportJson {
     /** The new ticket from `POST /v1/support`. */
     fun created(body: String): StoredTicket? {
         val o = ok(body) ?: return null
-        val id = o.text("ticket_id")?.takeIf { it.isNotEmpty() } ?: return null
-        val token = o.text("token")?.takeIf { it.isNotEmpty() } ?: return null
-        val number = o.optLong("number", -1).takeIf { it >= 0 } ?: return null
+        val id = o.text("ticket_id").orEmpty()
+        val token = o.text("token").orEmpty()
+        val number = o.optLong("number", -1)
+        if (id.isEmpty() || token.isEmpty() || number < 0) return null
         return StoredTicket(id, token, number, o.text("created_at").orEmpty())
     }
 

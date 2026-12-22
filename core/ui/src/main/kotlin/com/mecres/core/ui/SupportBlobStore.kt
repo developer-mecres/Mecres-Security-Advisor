@@ -48,12 +48,10 @@ class SupportBlobStore(context: Context) : BlobStore {
             cipher.init(Cipher.ENCRYPT_MODE, key())
             val bytes = cipher.iv + cipher.doFinal(text.toByteArray(Charsets.UTF_8))
             val out = file.startWrite()
-            try {
+            runCatching {
                 out.write(bytes)
                 file.finishWrite(out)
-            } catch (e: java.io.IOException) {
-                file.failWrite(out)
-            }
+            }.onFailure { file.failWrite(out) }
         }
     }
 

@@ -26,6 +26,7 @@ import com.mecres.core.telemetry.SupportRelay
 import kotlinx.coroutines.delay
 
 /** Every word on the support screens, so each app uses its own string resources. */
+@Suppress("LongParameterList") // one string per label
 class SupportTexts(
     val messageLabel: String,
     val emailLabel: String,
