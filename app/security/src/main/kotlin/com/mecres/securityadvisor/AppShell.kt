@@ -42,6 +42,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.PermanentDrawerSheet
 import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -58,6 +59,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -127,7 +129,7 @@ fun AppShell(settings: AppSettings, start: StartTarget?, onStartHandled: () -> U
     }
 
     if (!settings.onboardingDone) {
-        OnboardingHost()
+        OnboardingFrame { OnboardingHost() }
         return
     }
 
@@ -176,6 +178,14 @@ fun AppShell(settings: AppSettings, start: StartTarget?, onStartHandled: () -> U
         PermanentNavigationDrawer({ PermanentDrawerSheet(Modifier.width(300.dp), drawerContainerColor = MecresTheme.colors.menu) { drawerContent() } }) { content() }
     } else {
         ModalNavigationDrawer({ ModalDrawerSheet(drawerContainerColor = MecresTheme.colors.menu) { drawerContent() } }, drawerState = drawerState) { content() }
+    }
+}
+
+/** Onboarding has no Scaffold: this gives it the theme's text colour (else black on dark) and keeps it clear of the system bars. */
+@Composable
+internal fun OnboardingFrame(content: @Composable () -> Unit) {
+    Surface(Modifier.fillMaxSize(), color = MecresTheme.colors.bg) {
+        Box(Modifier.safeDrawingPadding()) { content() }
     }
 }
 
