@@ -489,4 +489,6 @@
     <plurals name="alerts_summary">
         <item quantity="other">Có %1$d cảnh báo trong giờ yên tĩnh</item>
     </plurals>
+    <string name="toast_check_failed">Chưa kiểm tra xong. Hãy thử lại.</string>
+    <string name="toast_no_browser">Điện thoại này không có trình duyệt web.</string>
 </resources>

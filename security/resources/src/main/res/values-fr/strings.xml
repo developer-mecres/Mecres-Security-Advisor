@@ -497,4 +497,6 @@
         <item quantity="many">%1$d alertes sont arrivées pendant les heures calmes</item>
         <item quantity="other">%1$d alertes sont arrivées pendant les heures calmes</item>
     </plurals>
+    <string name="toast_check_failed">La vérification n\'a pas abouti. Réessayez.</string>
+    <string name="toast_no_browser">Aucun navigateur sur ce téléphone.</string>
 </resources>

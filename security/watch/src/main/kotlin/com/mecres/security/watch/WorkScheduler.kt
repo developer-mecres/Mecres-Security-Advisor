@@ -1,6 +1,7 @@
 package com.mecres.security.watch
 
 import android.content.Context
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -59,6 +60,8 @@ class WorkScheduler(private val context: Context) {
         val req = PeriodicWorkRequest.Builder(W::class.java, every.toMillis(), TimeUnit.MILLISECONDS)
             .setInitialDelay(initialDelay.toMillis(), TimeUnit.MILLISECONDS)
             .setConstraints(constraints)
+            // WorkManager refuses backoff on an idle-only job (the daily scan); it retries in the next idle window.
+            .apply { if (!constraints.requiresDeviceIdle()) setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RETRY_AFTER.toMillis(), TimeUnit.MILLISECONDS) }
             .build()
         wm.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.UPDATE, req)
     }
@@ -67,5 +70,16 @@ class WorkScheduler(private val context: Context) {
         OneTimeWorkRequest.Builder(W::class.java)
             .setInitialDelay(delay.toMillis(), TimeUnit.MILLISECONDS)
             .setConstraints(constraints)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RETRY_AFTER.toMillis(), TimeUnit.MILLISECONDS)
             .build()
+
+    companion object {
+        /**
+         * Offline review (2026-12-21): a failed job (flaky network, a server error, a captive
+         * portal) retries after 1, 2 and then 4 minutes, at most [JobWorker.MAX_ATTEMPTS] tries a
+         * run. Jobs that need a network don't start at all while there is none: WorkManager holds
+         * them, also across app kills and reboots, and runs them when the phone is back online.
+         */
+        val RETRY_AFTER: Duration = Duration.ofMinutes(1)
+    }
 }

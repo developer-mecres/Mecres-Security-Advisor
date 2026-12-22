@@ -497,4 +497,6 @@
         <item quantity="many">Llegaron %1$d avisos durante las horas de silencio</item>
         <item quantity="other">Llegaron %1$d avisos durante las horas de silencio</item>
     </plurals>
+    <string name="toast_check_failed">La revisión no terminó. Vuelve a intentarlo.</string>
+    <string name="toast_no_browser">No hay ningún navegador en este teléfono.</string>
 </resources>

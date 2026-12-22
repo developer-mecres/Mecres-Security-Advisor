@@ -270,12 +270,17 @@ object PasswordInterview {
 @Composable
 fun LeakScreen() {
     val context = LocalContext.current
+    val noBrowser = stringResource(R.string.toast_no_browser)
     val c = MecresTheme.colors
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_shield_mark), null, Modifier.size(96.dp))
         Text(stringResource(R.string.id_leak_q), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.leak_body), color = c.sub)
-        PrimaryButton(stringResource(R.string.leak_open), { FixIntents.launch(context, FixIntents.browser(HIBP_URL)) }, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Filled.OpenInNew)
+        PrimaryButton(stringResource(R.string.leak_open), {
+            if (!FixIntents.launchBrowser(context, HIBP_URL)) {
+                android.widget.Toast.makeText(context, noBrowser, android.widget.Toast.LENGTH_LONG).show()
+            }
+        }, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Filled.OpenInNew)
         Text(stringResource(R.string.leak_browser_note), color = c.sub, style = MaterialTheme.typography.bodySmall)
         MecresCard {
             Text(stringResource(R.string.leak_if), style = MaterialTheme.typography.titleSmall)

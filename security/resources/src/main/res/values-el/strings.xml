@@ -493,4 +493,6 @@
         <item quantity="one">%1$d ειδοποίηση ήρθε κατά τις ώρες ησυχίας</item>
         <item quantity="other">%1$d ειδοποιήσεις ήρθαν κατά τις ώρες ησυχίας</item>
     </plurals>
+    <string name="toast_check_failed">Ο έλεγχος δεν ολοκληρώθηκε. Δοκιμάστε ξανά.</string>
+    <string name="toast_no_browser">Δεν βρέθηκε πρόγραμμα περιήγησης στο τηλέφωνο.</string>
 </resources>

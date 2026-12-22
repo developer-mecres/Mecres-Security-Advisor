@@ -501,4 +501,6 @@
         <item quantity="many">W godzinach ciszy przyszło %1$d alertów</item>
         <item quantity="other">W godzinach ciszy przyszło %1$d alertu</item>
     </plurals>
+    <string name="toast_check_failed">Sprawdzanie nie zostało ukończone. Spróbuj ponownie.</string>
+    <string name="toast_no_browser">Na tym telefonie nie ma przeglądarki.</string>
 </resources>

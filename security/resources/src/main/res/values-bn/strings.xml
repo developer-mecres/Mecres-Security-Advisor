@@ -493,4 +493,6 @@
         <item quantity="one">শান্ত সময়ে %1$dটি সতর্কতা এসেছে</item>
         <item quantity="other">শান্ত সময়ে %1$dটি সতর্কতা এসেছে</item>
     </plurals>
+    <string name="toast_check_failed">যাচাই শেষ হয়নি। আবার চেষ্টা করুন।</string>
+    <string name="toast_no_browser">এই ফোনে কোনো ওয়েব ব্রাউজার নেই।</string>
 </resources>

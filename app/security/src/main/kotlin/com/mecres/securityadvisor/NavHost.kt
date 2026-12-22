@@ -84,6 +84,9 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
                     Toast.makeText(ctx, text, Toast.LENGTH_SHORT).show()
                 }
             }
+            LaunchedEffect(Unit) {
+                vm.checkFailed.collect { Toast.makeText(ctx, res.getString(R.string.toast_check_failed), Toast.LENGTH_SHORT).show() }
+            }
             val home: @Composable () -> Unit = {
                 state?.let { s ->
                     HomeScreen(

@@ -501,4 +501,6 @@
         <item quantity="many">За тихі години надійшло %1$d попереджень</item>
         <item quantity="other">За тихі години надійшло %1$d попередження</item>
     </plurals>
+    <string name="toast_check_failed">Перевірка не завершилася. Спробуйте ще раз.</string>
+    <string name="toast_no_browser">На телефоні немає браузера.</string>
 </resources>

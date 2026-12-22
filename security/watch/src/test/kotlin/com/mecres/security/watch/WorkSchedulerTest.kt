@@ -110,4 +110,56 @@ class WorkSchedulerTest {
         val w = TestListenableWorkerBuilder.from(context, ChangeWatchWorker::class.java).setWorkerFactory(factory(jobs)).build()
         assertThat(w.startWork().get()).isEqualTo(ListenableWorker.Result.retry())
     }
+
+    // ---- Offline review (2026-12-21) ----
+
+    @Test fun `a job that keeps failing (flaky network) retries, then gives up for this run`() = runTest {
+        val jobs = FakeJobs().apply { fail = true }
+        listOf(0, 1, 2).forEach { attempt ->
+            val w = TestListenableWorkerBuilder.from(context, IntegrityWorker::class.java).setWorkerFactory(factory(jobs)).setRunAttemptCount(attempt).build()
+            assertThat(w.startWork().get()).isEqualTo(ListenableWorker.Result.retry())
+        }
+        val last = TestListenableWorkerBuilder.from(context, IntegrityWorker::class.java).setWorkerFactory(factory(jobs))
+            .setRunAttemptCount(JobWorker.MAX_ATTEMPTS).build()
+        assertThat(last.startWork().get()).isEqualTo(ListenableWorker.Result.failure())
+    }
+
+    @Test fun `offline, opening the app many times leaves one Play Protect check waiting for a network`() {
+        val s = WorkScheduler(context)
+        repeat(5) { s.integrityOnAppOpen() }
+        val all = WorkManager.getInstance(context).getWorkInfosForUniqueWork(WorkNames.INTEGRITY).get()
+        assertThat(all).hasSize(1)
+        assertThat(all.single().state).isEqualTo(WorkInfo.State.ENQUEUED) // no network in the test: it waits
+    }
+
+    @Test fun `the waiting check is held only by the network, and its worker runs the check`() = runTest {
+        // Running it through WorkManager's own scheduler deadlocks under Robolectric (the worker starts on
+        // the main looper the test thread is blocked on), so: the request waits on a network and nothing
+        // else, and the same worker class, run directly, does the check.
+        WorkScheduler(context).integrityOnAppOpen()
+        val c = info(WorkNames.INTEGRITY).constraints
+        assertThat(c.requiredNetworkType).isEqualTo(androidx.work.NetworkType.CONNECTED)
+        assertThat(c.requiresDeviceIdle()).isFalse()
+        assertThat(c.requiresCharging()).isFalse()
+        assertThat(c.requiresBatteryNotLow()).isFalse()
+        val jobs = FakeJobs()
+        val w = TestListenableWorkerBuilder.from(context, IntegrityWorker::class.java).setWorkerFactory(factory(jobs)).build()
+        assertThat(w.startWork().get()).isEqualTo(ListenableWorker.Result.success())
+        assertThat(jobs.ran).containsExactly("integrity")
+    }
+
+    @Test fun `on-device jobs need no network, so they run in airplane mode`() {
+        WorkScheduler(context).scheduleAll(now)
+        listOf(WorkNames.CHANGE_WATCH, WorkNames.DAILY_SCAN, WorkNames.DEVICE_CHECK, WorkNames.SIM_CHECK, WorkNames.SIDELOAD_REMINDER).forEach {
+            assertThat(info(it).constraints.requiredNetworkType).isEqualTo(androidx.work.NetworkType.NOT_REQUIRED)
+        }
+    }
+
+    @Test fun `scheduling again on every app start keeps the same jobs (no duplicates after a reboot or kill)`() {
+        val s = WorkScheduler(context)
+        s.scheduleAll(now)
+        val ids = listOf(WorkNames.CHANGE_WATCH, WorkNames.DAILY_SCAN).associateWith { info(it).id }
+        s.scheduleAll(now.plusHours(1))
+        ids.forEach { (name, id) -> assertThat(info(name).id).isEqualTo(id) }
+    }
 }

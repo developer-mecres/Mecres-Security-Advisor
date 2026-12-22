@@ -489,4 +489,6 @@
     <plurals name="alerts_summary">
         <item quantity="other">勿扰时段内收到 %1$d 条提醒</item>
     </plurals>
+    <string name="toast_check_failed">检查没有完成。请重试。</string>
+    <string name="toast_no_browser">这部手机上没有网页浏览器。</string>
 </resources>

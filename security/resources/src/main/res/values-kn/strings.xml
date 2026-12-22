@@ -493,4 +493,6 @@
         <item quantity="one">ನಿಶ್ಶಬ್ದ ಸಮಯದಲ್ಲಿ %1$d ಎಚ್ಚರಿಕೆ ಬಂದಿದೆ</item>
         <item quantity="other">ನಿಶ್ಶಬ್ದ ಸಮಯದಲ್ಲಿ %1$d ಎಚ್ಚರಿಕೆಗಳು ಬಂದಿವೆ</item>
     </plurals>
+    <string name="toast_check_failed">ಪರಿಶೀಲನೆ ಪೂರ್ಣಗೊಳ್ಳಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="toast_no_browser">ಈ ಫೋನ್‌ನಲ್ಲಿ ವೆಬ್ ಬ್ರೌಸರ್ ಇಲ್ಲ.</string>
 </resources>

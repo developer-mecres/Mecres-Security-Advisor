@@ -17,6 +17,10 @@ class AndroidSimSource(private val context: Context) : SimSource {
     @SuppressLint("MissingPermission")
     override suspend fun read(): List<SimInfo> {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) return emptyList()
+        // In airplane mode some phones drop or reorder SIMs in this list. No reading means no
+        // decision: the stored SIM is kept and the check runs again once airplane mode is off,
+        // so a real change is reported then and a false "possible SIM swap" is never shown.
+        if (airplaneModeOn()) return emptyList()
         val sm = context.getSystemService(SubscriptionManager::class.java) ?: return emptyList()
         return runCatching {
             sm.activeSubscriptionInfoList.orEmpty().map {
@@ -30,4 +34,7 @@ class AndroidSimSource(private val context: Context) : SimSource {
             }
         }.getOrDefault(emptyList())
     }
+
+    private fun airplaneModeOn(): Boolean =
+        runCatching { android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0) == 1 }.getOrDefault(false)
 }

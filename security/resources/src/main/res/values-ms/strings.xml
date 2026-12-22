@@ -489,4 +489,6 @@
     <plurals name="alerts_summary">
         <item quantity="other">%1$d amaran diterima semasa waktu senyap</item>
     </plurals>
+    <string name="toast_check_failed">Semakan tidak selesai. Cuba lagi.</string>
+    <string name="toast_no_browser">Tiada pelayar web pada telefon ini.</string>
 </resources>

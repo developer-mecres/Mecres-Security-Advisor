@@ -39,6 +39,11 @@ class HomeViewModel @Inject constructor(
     private val _events = MutableSharedFlow<ScanResult>(extraBufferCapacity = 1)
     val checked: SharedFlow<ScanResult> = _events
 
+    private val _failed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** "Check now" didn't finish (Android gave no app list, storage full): the screen says so. */
+    val checkFailed: SharedFlow<Unit> = _failed
+
     val state: StateFlow<HomeState?> = combine(findings.observe(), snapshots.observe(), checklist.observe(), settings.settings) { f, apps, done, s ->
         val countries = s.countries
         val progress = ChecklistProgress.overall(catalogue, countries, done)
@@ -53,8 +58,17 @@ class HomeViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Before the offline review an exception here crashed the app (viewModelScope has no handler). */
     fun checkNow() {
-        viewModelScope.launch { _events.tryEmit(checkNow.run()) }
+        viewModelScope.launch {
+            try {
+                _events.tryEmit(checkNow.run())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+                _failed.tryEmit(Unit)
+            }
+        }
     }
 
     private fun format(millis: Long): String =

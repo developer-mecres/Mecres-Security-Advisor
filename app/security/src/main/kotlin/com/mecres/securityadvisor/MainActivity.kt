@@ -56,6 +56,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        (application as? SecurityAdvisorApp)?.onAppOpened()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         start.value = StartTarget.from(intent)
