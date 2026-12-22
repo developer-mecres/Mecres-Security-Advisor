@@ -1,8 +1,5 @@
 package com.mecres.security.feature.settings
 
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
@@ -30,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
@@ -49,6 +47,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,10 +64,13 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mecres.core.designsystem.MecresTheme
+import com.mecres.core.telemetry.SurveyProduct
 import com.mecres.core.telemetry.TelemetryGate
 import com.mecres.core.ui.AmberBox
 import com.mecres.core.ui.CountryChecklist
 import com.mecres.core.ui.CountryItem
+import com.mecres.core.ui.FeedbackForm
+import com.mecres.core.ui.FeedbackTexts
 import com.mecres.core.ui.MecresCard
 import com.mecres.core.ui.NavRow
 import com.mecres.core.ui.PrimaryButton
@@ -116,19 +118,6 @@ class SettingsViewModel @Inject constructor(
         val p = QuietEdit.check(start, end)
         if (p == null) update { it.copy(quietStart = start, quietEnd = end) }
         return p
-    }
-
-    /** Feedback goes straight to the PostHog surveys (feedback text and thumbs), nowhere else. */
-    fun sendFeedback(mood: Int, text: String, done: (Boolean) -> Unit) {
-        viewModelScope.launch {
-            val req = Feedback.request(mood, text, versionName)
-            val id = "fb-" + java.util.UUID.randomUUID()
-            val bodies = FeedbackSurvey.bodies(mood.takeIf { it >= 0 }, req.text, versionName, id)
-            val ok = bodies.isNotEmpty() && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                bodies.map { FeedbackSurvey.post(it) }.all { it }
-            }
-            done(ok)
-        }
     }
 }
 
@@ -393,11 +382,15 @@ private fun Numbered(n: String, title: String, sub: String) {
 
 /** Help and support (prototype "support"). */
 @Composable
-fun SupportScreen(version: String, year: Int, onContact: () -> Unit, onFeedback: () -> Unit, onPolicy: () -> Unit) {
+fun SupportScreen(version: String, year: Int, onContact: () -> Unit, onFeedback: () -> Unit, onPolicy: () -> Unit, onTickets: () -> Unit = {}) {
     val c = MecresTheme.colors
+    val support = supportController(version)
+    LaunchedEffect(Unit) { support.refresh() }
+    val unread = support.data.unreadCount
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         MecresCard {
             NavRow(stringResource(R.string.common_contact_support), stringResource(R.string.sup_sa_contact_sub), onContact, icon = Icons.Filled.Call)
+            NavRow(stringResource(R.string.support_my_tickets), if (unread > 0) stringResource(R.string.support_unread, unread) else null, onTickets, icon = Icons.Filled.Email)
             NavRow(stringResource(R.string.common_send_feedback), stringResource(R.string.sup_feedback_sub), onFeedback, icon = Icons.AutoMirrored.Filled.Message)
             NavRow(stringResource(R.string.common_privacy_policy), stringResource(R.string.sup_sa_what_send), onPolicy, icon = Icons.Filled.Lock)
         }
@@ -414,51 +407,33 @@ fun SupportScreen(version: String, year: Int, onContact: () -> Unit, onFeedback:
     }
 }
 
-/** Contact support (prototype "contact"): opens the user's mail app; nothing is sent by us. */
-@Composable
-fun ContactScreen(version: String) {
-    val ctx = LocalContext.current
-    val topics = listOf(R.string.contact_sa_t1, R.string.contact_sa_t2, R.string.contact_sa_t3, R.string.contact_sa_t4).map { stringResource(it) }
-    var topic by rememberSaveable { mutableStateOf(-1) }
-    var text by rememberSaveable { mutableStateOf("") }
-    var details by rememberSaveable { mutableStateOf(true) }
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.contact_sa_intro), color = MecresTheme.colors.sub)
-        Text(stringResource(R.string.contact_sa_about), style = MaterialTheme.typography.titleSmall)
-        com.mecres.core.ui.ChoiceChips(topics, topic, { topic = it })
-        OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp), label = { Text(stringResource(R.string.sup_describe_problem)) })
-        SwitchRow(stringResource(R.string.contact_sa_include), stringResource(R.string.contact_sa_include_sub), details, { details = it })
-        PrimaryButton(stringResource(R.string.sup_send_to_support), {
-            val e = SupportEmail.build(topics.getOrElse(topic) { topics.last() }, text, details, DeviceInfo(Build.VERSION.RELEASE, "${Build.MANUFACTURER} ${Build.MODEL}", version))
-            val i = Intent(Intent.ACTION_SENDTO, Uri.parse(SupportEmail.mailto()))
-                .putExtra(Intent.EXTRA_SUBJECT, e.subject).putExtra(Intent.EXTRA_TEXT, e.body)
-            runCatching { ctx.startActivity(i) }
-        }, Modifier.fillMaxWidth(), enabled = text.isNotBlank())
-    }
-}
-
 /** Send feedback (prototype "feedback"). */
 @Composable
 fun FeedbackScreen(vm: SettingsViewModel, onSent: () -> Unit) {
     val ctx = LocalContext.current
-    val moods = listOf(R.string.fb_sa_happy, R.string.fb_sa_angry).map { stringResource(it) }
-    var mood by rememberSaveable { mutableStateOf(-1) }
-    var text by rememberSaveable { mutableStateOf("") }
-    var sending by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.fb_sa_how), style = MaterialTheme.typography.titleSmall)
-        com.mecres.core.ui.ChoiceChips(moods, mood, { mood = it })
-        OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp), placeholder = { Text(stringResource(R.string.fb_sa_hint)) }, label = { Text(stringResource(R.string.sup_your_feedback)) })
-        Text(stringResource(R.string.fb_sa_note), color = MecresTheme.colors.sub, style = MaterialTheme.typography.bodySmall)
-        PrimaryButton(stringResource(R.string.common_send_feedback), {
-            sending = true
-            vm.sendFeedback(mood, text) { ok ->
-                sending = false
-                Toast.makeText(ctx, if (ok) R.string.toast_feedback_sent else R.string.toast_feedback_failed, Toast.LENGTH_LONG).show()
-                if (ok) onSent()
-            }
-        }, Modifier.fillMaxWidth(), enabled = !sending && Feedback.canSend(mood, text))
-    }
+    val texts = FeedbackTexts(
+        productName = stringResource(R.string.app_name),
+        howLike = stringResource(R.string.fb_sa_how),
+        categoryLabel = stringResource(R.string.fb_top_label),
+        categories = listOf(
+            R.string.fb_top_broken, R.string.fb_top_speed, R.string.fb_top_feature,
+            R.string.fb_top_design, R.string.fb_top_general, R.string.fb_top_other,
+        ).map { stringResource(it) },
+        messageLabel = stringResource(R.string.sup_your_feedback),
+        messageHint = stringResource(R.string.fb_sa_hint),
+        note = stringResource(R.string.fb_sa_note),
+        send = stringResource(R.string.common_send_feedback),
+    )
+    FeedbackForm(
+        SurveyProduct.SecurityAdvisor, vm.versionName, texts,
+        onResult = { ok ->
+            Toast.makeText(ctx, if (ok) R.string.toast_feedback_sent else R.string.toast_feedback_failed, Toast.LENGTH_LONG).show()
+            if (ok) onSent()
+        },
+        button = { label, enabled, onClick, modifier -> PrimaryButton(label, onClick, modifier, enabled = enabled) },
+        // The privacy promise: no email, phone number or app list leaves the phone, even typed into feedback.
+        scrub = Feedback::scrub,
+    )
 }
 
 /** The Mecres logo (symbol + MECRES wordmark): the light or dark version from branding/, to match the theme. */

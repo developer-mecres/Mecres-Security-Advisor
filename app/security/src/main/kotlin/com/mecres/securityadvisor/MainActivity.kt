@@ -9,6 +9,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.mecres.core.ui.SupportController
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.mecres.core.designsystem.DisplayDensity
 import com.mecres.core.designsystem.MecresTheme
 import com.mecres.core.designsystem.ThemeMode
@@ -29,6 +35,16 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         start.value = StartTarget.from(intent)
+        // New support replies: on launch and every 15 minutes while the app is on screen.
+        val support = SupportController.get(this, "security", BuildConfig.VERSION_NAME)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    support.refresh()
+                    delay(SupportController.REFRESH_MS)
+                }
+            }
+        }
         setContent {
             val s by settings.settings.collectAsStateWithLifecycle(initialValue = null)
             val current = s ?: return@setContent

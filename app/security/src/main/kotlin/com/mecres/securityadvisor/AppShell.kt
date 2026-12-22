@@ -97,7 +97,8 @@ private val titles = mapOf(
     Routes.LEAK to R.string.leak_title, Routes.HELP to R.string.get_help, Routes.SETTINGS to R.string.common_settings,
     Routes.LANGUAGE to R.string.set_language, Routes.COUNTRIES to R.string.cty_title, Routes.PRIVACY to R.string.promise_title,
     Routes.POLICY to R.string.pp_title, Routes.SUPPORT to R.string.common_help_support, Routes.CONTACT to R.string.common_contact_support,
-    Routes.FEEDBACK to R.string.common_send_feedback, Routes.PERMISSIONS to R.string.set_permissions,
+    Routes.FEEDBACK to R.string.common_send_feedback, Routes.TICKETS to R.string.support_my_tickets, Routes.TICKET to R.string.support_ticket_title,
+    Routes.PERMISSIONS to R.string.set_permissions,
 )
 
 fun NavHostController.goTop(route: String) = navigate(route) {

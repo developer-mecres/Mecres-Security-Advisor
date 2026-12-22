@@ -45,6 +45,8 @@ import com.mecres.security.feature.settings.PrivacyPromiseScreen
 import com.mecres.security.feature.settings.SettingsScreen
 import com.mecres.security.feature.settings.SettingsViewModel
 import com.mecres.security.feature.settings.SupportScreen
+import com.mecres.security.feature.settings.TicketScreen
+import com.mecres.security.feature.settings.TicketsScreen
 import com.mecres.security.feature.shield.AntivirusScreen
 import com.mecres.security.feature.shield.AntivirusViewModel
 import com.mecres.security.feature.shield.ScamShieldScreen
@@ -187,9 +189,11 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
             PrivacyPolicyScreen(ConsentSwitch.isOn(settings.consent)) { vm.setSharing(it) }
         }
         composable(Routes.SUPPORT) {
-            SupportScreen(BuildConfig.VERSION_NAME, Year.now().value, { nav.navigate(Routes.CONTACT) }, { nav.navigate(Routes.FEEDBACK) }, { nav.navigate(Routes.POLICY) })
+            SupportScreen(BuildConfig.VERSION_NAME, Year.now().value, { nav.navigate(Routes.CONTACT) }, { nav.navigate(Routes.FEEDBACK) }, { nav.navigate(Routes.POLICY) }, { nav.navigate(Routes.TICKETS) })
         }
         composable(Routes.CONTACT) { ContactScreen(BuildConfig.VERSION_NAME) }
+        composable(Routes.TICKETS) { TicketsScreen(BuildConfig.VERSION_NAME) { nav.navigate(Routes.TICKET) } }
+        composable(Routes.TICKET) { TicketScreen(BuildConfig.VERSION_NAME) }
         composable(Routes.FEEDBACK) { FeedbackScreen(hiltViewModel()) { nav.popBackStack() } }
     }
 }
@@ -231,9 +235,11 @@ fun OnboardingHost() {
             PrivacyPolicyScreen(ConsentSwitch.isOn(s.consent)) { vm.setSharing(it) }
         }
         composable(Routes.SUPPORT) {
-            SupportScreen(BuildConfig.VERSION_NAME, Year.now().value, { nav.navigate(Routes.CONTACT) }, { nav.navigate(Routes.FEEDBACK) }, { nav.navigate(Routes.POLICY) })
+            SupportScreen(BuildConfig.VERSION_NAME, Year.now().value, { nav.navigate(Routes.CONTACT) }, { nav.navigate(Routes.FEEDBACK) }, { nav.navigate(Routes.POLICY) }, { nav.navigate(Routes.TICKETS) })
         }
         composable(Routes.CONTACT) { ContactScreen(BuildConfig.VERSION_NAME) }
+        composable(Routes.TICKETS) { TicketsScreen(BuildConfig.VERSION_NAME) { nav.navigate(Routes.TICKET) } }
+        composable(Routes.TICKET) { TicketScreen(BuildConfig.VERSION_NAME) }
         composable(Routes.FEEDBACK) { FeedbackScreen(hiltViewModel()) { nav.popBackStack() } }
     }
 }

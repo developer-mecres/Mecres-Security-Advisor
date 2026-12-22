@@ -67,6 +67,10 @@ later cut toasts at two lines. New strings, translated into all 35 languages: `t
 
 ## Not in this review
 
+- Native support tickets and the new feedback and rating forms (main, 2026-12-22, `bf6e30d`) came after
+  this review and weren't reviewed for offline use. From a quick look: their calls have 10-second connect and
+  read limits, and the support relay doesn't follow redirects.
+
 - The Worker itself (its own offline and error behaviour) lives in the SMS Organizer repo.
 - The Play Protect check stays off in this build until the Play Integrity cloud project number is set
   (`docs/decisions.md`).

@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Play Protect check and feedback go to our Worker; nothing else is sent. -->
+    <!-- Play Protect check goes to our Worker, feedback to PostHog, Contact support to the Mecres support relay. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Wi-Fi tablets and Chromebooks have no phone radio: the app still installs there, and the SIM check

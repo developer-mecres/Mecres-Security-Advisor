@@ -63,48 +63,27 @@ class LanguageRowsTest {
     }
 }
 
-class SupportEmailTest {
-    private val device = DeviceInfo(androidVersion = "15", model = "Pixel 8", appVersion = "2026.12.19")
+class ContactMessageTest {
+    private val device = DeviceInfo("15", "Google Pixel 9", "2026.12.19")
 
-    @Test fun `body has topic and text, and phone details only when asked`() {
-        val with = SupportEmail.build("A wrong warning", "It flagged my bank app", includeDetails = true, device)
-        assertThat(with.subject).isEqualTo("Mecres Security Advisor: A wrong warning")
-        assertThat(with.body).contains("It flagged my bank app")
-        assertThat(with.body).contains("Android 15")
-        assertThat(with.body).contains("Pixel 8")
-        assertThat(with.body).contains("2026.12.19")
-        val without = SupportEmail.build("Settings", "x", includeDetails = false, device)
-        assertThat(without.body).doesNotContain("Pixel 8")
-    }
-
-    @Test fun `support address is a placeholder that can't deliver`() {
-        assertThat(SupportEmail.ADDRESS).endsWith(".invalid")
-        assertThat(SupportEmail.mailto().startsWith("mailto:")).isTrue()
+    @Test fun `topic is the first line and details are optional`() {
+        val with = ContactMessage.build("A wrong warning", " It flagged my bank app ", includeDetails = true, device)
+        assertThat(with.lines().first()).isEqualTo("A wrong warning")
+        assertThat(with).contains("It flagged my bank app")
+        assertThat(with).contains("Android 15")
+        assertThat(with).contains("Google Pixel 9")
+        val without = ContactMessage.build("Settings", "x", includeDetails = false, device)
+        assertThat(without).isEqualTo("Settings\nx")
     }
 }
 
 class FeedbackTest {
-    @Test fun `mood maps to fixed words and the text is trimmed and capped`() {
-        val r = Feedback.request(mood = 0, text = "  more countries please  ", version = "2026.12.19")
-        assertThat(r.app).isEqualTo("security_advisor")
-        assertThat(r.mood).isEqualTo("happy")
-        assertThat(r.text).isEqualTo("more countries please")
-        assertThat(Feedback.request(2, "x".repeat(5000), "v").text).hasLength(Feedback.MAX_CHARS)
-        assertThat(Feedback.request(-1, "hi", "v").mood).isNull()
-    }
-
     @Test fun `email, phone number and app names typed into feedback are taken out`() {
-        val r = Feedback.request(1, "Mail me at a@b.com or call +91 98765 43210, com.quickloan.pro is flagged", "v")
-        assertThat(r.text).doesNotContain("a@b.com")
-        assertThat(r.text).doesNotContain("98765")
-        assertThat(r.text).doesNotContain("com.quickloan.pro")
-        assertThat(r.text).contains("is flagged")
-    }
-
-    @Test fun `empty feedback can't be sent`() {
-        assertThat(Feedback.canSend(-1, "  ")).isFalse()
-        assertThat(Feedback.canSend(1, "")).isTrue()
-        assertThat(Feedback.canSend(-1, "hi")).isTrue()
+        val r = Feedback.scrub("Mail me at a@b.com or call +91 98765 43210, com.quickloan.pro is flagged")
+        assertThat(r).doesNotContain("a@b.com")
+        assertThat(r).doesNotContain("98765")
+        assertThat(r).doesNotContain("com.quickloan.pro")
+        assertThat(r).contains("is flagged")
     }
 }
 
