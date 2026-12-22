@@ -21,7 +21,7 @@ built yet (bundled defaults), so it has no network path to review.
 | O4 | Airplane mode: some phones drop or reorder SIMs in the subscription list then, which could show a false "possible SIM swap". | In airplane mode the SIM isn't read, so nothing is decided; the stored SIM is kept and the check runs again once airplane mode is off. A real change is reported then, never missed. | `SimSourceTest`, `ResumeIntegrityTest` |
 | O5 | "Check now" crashed the app if the scan failed (for example Android returning no app list): the screen's coroutine had no error handler. | The screen shows "The check didn't finish. Please try again." The scan also runs in the app's scope, so leaving the screen doesn't stop it halfway. | Manual (screen); handler path covered by `AppScopeTest` |
 | O6 | Any failure in app-wide background work (the live install receiver, the unlock receiver, settings writes) went to the crash handler and closed the app. | The app scope handles failures; WorkManager or the next app open retries the work. | `AppScopeTest` |
-| O7 | Send feedback could leave the Send button greyed out for good if Google Play services stalled (no timeout on the integrity token). | 30 seconds at most, then "Couldn't send your feedback. Check your connection and try again."; the text stays in the box. | Manual (screen) |
+| O7 | Send feedback could leave the Send button greyed out for good if Google Play services stalled (no timeout on the integrity token). | Superseded on main (2026-12-22): feedback now goes straight to PostHog surveys with 10-second connect and read limits per request, so offline it ends with "Couldn't send your feedback..." and the text stays in the box. Merged as is. | Manual (screen) |
 | O8 | Data leak check: with no browser on the phone, the haveibeenpwned.com button opened the main Settings page. | It says "No web browser found on this phone." Offline, the browser opens and shows its own offline page, which is the right answer; nothing is opened inside the app. | `FixIntentsTest` |
 | O9 | A proxy or portal answering `{}` would be saved as a Play Protect check and block the next one for a day. A blank or huge nonce went to Play services. | Neither is saved or sent; the check stays due and retries. | `PlayProtectOfflineTest` |
 | O10 | Offline the last good Play Protect result must stay on screen, not turn into "unknown". | Confirmed: a failed check saves nothing. | `PlayProtectOfflineTest` |
@@ -68,8 +68,8 @@ later cut toasts at two lines. New strings, translated into all 35 languages: `t
 ## Not in this review
 
 - The Worker itself (its own offline and error behaviour) lives in the SMS Organizer repo.
-- The Play Protect check and Send feedback stay off in this build until the Play Integrity cloud project
-  number is set (`docs/decisions.md`). Until then Send feedback always shows "Couldn't send"; that was already so.
+- The Play Protect check stays off in this build until the Play Integrity cloud project number is set
+  (`docs/decisions.md`).
 - `core/network`, `core/telemetry` and `core/common` changed (`core/VERSION` 2026-12-21). The same changes
   belong in the SMS Organizer repo's copy of `core/*`; this PR doesn't touch that repo.
 

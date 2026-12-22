@@ -46,6 +46,10 @@ class SentrySink(private val context: Context, private val dsn: String) : Teleme
         o.isEnableAutoSessionTracking = false
         o.release = BuildConfig.VERSION_NAME
         o.beforeSend = SentryOptions.BeforeSendCallback { event, _ -> event.apply { user = null; serverName = null } }
+        // Logs: only while consent holds (this sink starts/stops with TelemetryGate). Every log is scrubbed and
+        // loses all attributes except the allow-listed ones before it leaves the device.
+        o.logs.isEnabled = true
+        o.logs.setBeforeSend { log -> LogScrub.clean(log) }
     }
 
     /** Runs on the telemetry thread (TelemetryGate): close may wait for the network. */

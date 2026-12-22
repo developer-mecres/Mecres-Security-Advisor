@@ -61,7 +61,7 @@ a Samsung (One UI 6+), a Xiaomi/Redmi/Poco (HyperOS or MIUI) and one Android 10 
 - [ ] Airplane mode on for a few hours, then off: no "possible SIM change" alert (dual-SIM phone and an eSIM phone too).
 - [ ] Take the SIM out and put another in while airplane mode is on: the alert comes once airplane mode is off.
 - [ ] Hotel or airport Wi-Fi before signing in to its page (captive portal): open the app; nothing hangs; the Play Protect line keeps its last result; once signed in to the Wi-Fi, the check runs on the next app open. Note whether Android's own network check (JobScheduler) held the job until sign-in.
-- [ ] Weak signal (lift, basement): Send feedback ends within about 30 seconds with "Couldn't send..." and the text is still in the box. (Needs the Play Integrity project number set.)
+- [ ] Weak signal (lift, basement): Send feedback ends within about 40 seconds with "Couldn't send..." and the text is still in the box.
 - [ ] Data leak check with airplane mode on: the browser opens and shows its own offline page.
 - [ ] Force stop the app, then wait 30 minutes without opening it: background checks don't run (Android rule). Open the app: they start again, and the install check catches up.
 - [ ] Restart the phone and don't open the app: the 15-minute install check still runs (install a test app, wait).

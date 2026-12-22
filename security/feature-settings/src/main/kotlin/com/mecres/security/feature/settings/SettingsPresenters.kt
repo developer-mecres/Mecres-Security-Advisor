@@ -68,7 +68,7 @@ object SupportEmail {
 /** Send feedback: posted to the Worker's /v1/feedback with a Play Integrity token. */
 object Feedback {
     const val MAX_CHARS = 2000
-    private val moods = listOf("good", "okay", "bad")
+    private val moods = listOf("happy", "angry")
     private val scrubber = com.mecres.core.telemetry.PiiScrubber()
 
     fun canSend(mood: Int, text: String) = mood in moods.indices || text.isNotBlank()
