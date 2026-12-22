@@ -48,12 +48,10 @@ class SupportBlobStore(context: Context) : BlobStore {
             cipher.init(Cipher.ENCRYPT_MODE, key())
             val bytes = cipher.iv + cipher.doFinal(text.toByteArray(Charsets.UTF_8))
             val out = file.startWrite()
-            try {
+            runCatching {
                 out.write(bytes)
                 file.finishWrite(out)
-            } catch (@Suppress("SwallowedException") e: java.io.IOException) {
-                file.failWrite(out) // the old file stays; nothing in the error is worth keeping, and it may hold draft text
-            }
+            }.onFailure { file.failWrite(out) }
         }
     }
 

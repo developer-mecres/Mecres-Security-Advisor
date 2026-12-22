@@ -40,8 +40,8 @@ object SupportRelay {
     }
 
     fun isPlausibleEmail(s: String): Boolean {
-        val shapeOk = s.length <= MAX_EMAIL && s.none { it.isWhitespace() } && ".." !in s
-        if (!shapeOk || s.count { it == '@' } != 1) return false
+        val badText = s.length > MAX_EMAIL || s.any { it.isWhitespace() } || ".." in s
+        if (badText || s.count { it == '@' } != 1) return false
         val user = s.substringBefore('@')
         val host = s.substringAfter('@')
         return user.isNotEmpty() && '.' in host && !host.startsWith('.') && !host.endsWith('.')
