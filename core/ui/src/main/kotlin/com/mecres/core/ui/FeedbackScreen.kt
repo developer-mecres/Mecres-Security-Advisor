@@ -81,12 +81,13 @@ class FeedbackTexts(
 @Composable
 fun PrimaryChips(options: List<String>, selected: Int, onSelect: (Int) -> Unit, tag: String, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEachIndexed { i, label ->
             FilterChip(
                 selected = i == selected, onClick = { onSelect(i) }, label = { Text(label) },
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = c.primary, selectedLabelColor = c.onPrimary),
-                modifier = Modifier.testTag("${tag}_$i"),
+                // 48dp tap target, like ChoiceChips (the screen matrix measured 33dp on Contact support).
+                modifier = Modifier.heightIn(min = 48.dp).testTag("${tag}_$i"),
             )
         }
     }
