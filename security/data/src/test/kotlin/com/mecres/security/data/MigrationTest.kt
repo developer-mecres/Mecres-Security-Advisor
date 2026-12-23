@@ -1,6 +1,7 @@
 package com.mecres.security.data
 
 import androidx.room.testing.MigrationTestHelper
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
 import org.junit.Test
@@ -12,9 +13,13 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class MigrationTest {
-    @get:Rule val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), SecurityDatabase::class.java)
+    // Built from a File and driver: the name-based helper compares paths with '/' only and fails on Windows.
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    @get:Rule val helper = MigrationTestHelper(
+        instrumentation, instrumentation.targetContext.getDatabasePath("migration-test"), AndroidSQLiteDriver(), SecurityDatabase::class,
+    )
 
     @Test fun `schema 1 creates`() {
-        helper.createDatabase("migration-test", 1).close()
+        helper.createDatabase(1).close()
     }
 }

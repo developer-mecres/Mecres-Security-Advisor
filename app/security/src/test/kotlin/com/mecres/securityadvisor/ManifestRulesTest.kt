@@ -12,7 +12,7 @@ class ManifestRulesTest {
 
     private val manifests = root.walkTopDown()
         .onEnter { it.name != "build" && it.name != ".gradle" }
-        .filter { it.name == "AndroidManifest.xml" && "/src/main/" in it.path }
+        .filter { it.name == "AndroidManifest.xml" && "/src/main/" in it.invariantSeparatorsPath }
         .toList()
 
     private fun permissions(f: File): List<Pair<String, String?>> {
