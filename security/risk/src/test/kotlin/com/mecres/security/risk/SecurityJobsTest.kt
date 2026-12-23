@@ -86,6 +86,13 @@ class SecurityJobsTest {
         assertThat(f.reminded).containsExactly("com.a")
     }
 
+    @Test fun `trusted and copied-over apps are not reminded about`() = runTest {
+        val f = Fixture()
+        f.findings.saveAll(listOf(Finding(FindingType.SIDELOADED, "com.a", Severity.P3, FindingState.OPEN, now, now)))
+        jobs(f).sideloadReminder()
+        assertThat(f.reminded).isEmpty()
+    }
+
     @Test fun `no sideload reminders when new app warnings are off or during quiet hours`() = runTest {
         val f = Fixture()
         f.findings.saveAll(listOf(Finding(FindingType.SIDELOADED, "com.a", Severity.P1, FindingState.OPEN, now, now)))

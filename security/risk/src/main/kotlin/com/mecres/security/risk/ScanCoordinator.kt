@@ -101,9 +101,10 @@ class ScanCoordinator(
 
     private suspend fun readSim(): SimReading {
         val current = SimFingerprint.hash(sims.read())
-        return when (SimChange.check(simStore.stored(), current)) {
+        val stored = simStore.stored()
+        return when (SimChange.check(stored, current)) {
             SimChange.Result.FirstSeen -> SimReading(false, current)
-            SimChange.Result.Changed -> SimReading(true, current)
+            SimChange.Result.Changed -> SimReading(true, SimChange.remember(stored!!, current!!))
             SimChange.Result.Same, SimChange.Result.NoReading -> SimReading(false, null)
         }
     }

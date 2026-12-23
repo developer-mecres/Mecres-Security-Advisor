@@ -42,7 +42,14 @@ data class SecurityConfig(
         /**
          * CHECK AT BUILD: Arif approves the store list; other OEM stores are added by config.
          */
-        val DEFAULT_STORES = setOf("com.android.vending", "com.sec.android.app.samsungapps")
+        val DEFAULT_STORES = setOf(
+            "com.android.vending",
+            "com.sec.android.app.samsungapps",
+            "com.xiaomi.mipicks", "com.xiaomi.market", "com.xiaomi.discover",
+            "com.heytap.market", "com.oppo.market", "com.vivo.appstore", "com.bbk.appstore",
+            "com.huawei.appmarket", "com.hihonor.appmarket", "com.amazon.venezia",
+            "com.facebook.system",
+        )
 
         /** Starter list; CHECK AT BUILD against each vendor's Play listing. */
         val DEFAULT_ANTIVIRUS = setOf(

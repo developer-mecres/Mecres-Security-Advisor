@@ -11,9 +11,9 @@ class SimFingerprintTest {
         assertThat(SimFingerprint.hash(listOf(jio, airtel))).isEqualTo(SimFingerprint.hash(listOf(airtel, jio)))
     }
 
-    @Test fun `hash is a hex sha-256 and contains no SIM details`() {
+    @Test fun `each SIM is a hex sha-256 and contains no SIM details`() {
         val h = SimFingerprint.hash(listOf(jio))!!
-        assertThat(h).matches("[0-9a-f]{64}")
+        assertThat(h).matches("v2:[0-9a-f]{64}")
         assertThat(h).doesNotContain("405857")
     }
 
@@ -39,6 +39,28 @@ class SimFingerprintTest {
         val before = SimFingerprint.hash(listOf(jio))
         val after = SimFingerprint.hash(listOf(jio.copy(carrierId = 9999, mccMnc = "40410")))
         assertThat(SimChange.check(before, after)).isEqualTo(SimChange.Result.Changed)
+    }
+
+    @Test fun `second SIM switched off and on again is not a change`() {
+        val both = SimFingerprint.hash(listOf(jio, airtel))!!
+        assertThat(SimChange.check(both, SimFingerprint.hash(listOf(jio)))).isEqualTo(SimChange.Result.Same)
+        assertThat(SimChange.check(both, both)).isEqualTo(SimChange.Result.Same)
+    }
+
+    @Test fun `a carrier id renamed by Android is not a change`() {
+        val h = SimFingerprint.hash(listOf(jio))
+        assertThat(SimChange.check(h, SimFingerprint.hash(listOf(jio.copy(carrierId = 1))))).isEqualTo(SimChange.Result.Same)
+    }
+
+    @Test fun `a new SIM next to a known one is a change, and is remembered`() {
+        val one = SimFingerprint.hash(listOf(jio))!!
+        val two = SimFingerprint.hash(listOf(jio, airtel))!!
+        assertThat(SimChange.check(one, two)).isEqualTo(SimChange.Result.Changed)
+        assertThat(SimChange.check(SimChange.remember(one, two), two)).isEqualTo(SimChange.Result.Same)
+    }
+
+    @Test fun `a value in the old format is replaced quietly`() {
+        assertThat(SimChange.check("a".repeat(64), SimFingerprint.hash(listOf(jio)))).isEqualTo(SimChange.Result.FirstSeen)
     }
 
     @Test fun `no SIM readable (removed, airplane mode, no permission) decides nothing and keeps the stored value`() {

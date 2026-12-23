@@ -13,6 +13,7 @@ import android.view.accessibility.AccessibilityManager
 import android.accessibilityservice.AccessibilityServiceInfo
 import com.mecres.security.model.AppSnapshot
 import com.mecres.security.risk.AppSource
+import com.mecres.security.risk.InstallSource
 import com.mecres.security.risk.NotificationListeners
 import com.mecres.security.risk.PermissionMapper
 import kotlinx.coroutines.Dispatchers
@@ -65,7 +66,7 @@ class AndroidAppSource(private val context: Context) : AppSource {
             versionCode = if (Build.VERSION.SDK_INT >= 28) longVersionCode else @Suppress("DEPRECATION") versionCode.toLong(),
             installer = installer,
             initiatingInstaller = initiating,
-            isSystem = ai != null && ai.flags and ApplicationInfo.FLAG_SYSTEM != 0,
+            isSystem = ai != null && (ai.flags and ApplicationInfo.FLAG_SYSTEM != 0 || InstallSource.isPreloadedPath(ai.sourceDir)),
             isUpdatedSystem = ai != null && ai.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP != 0,
             firstInstall = Instant.ofEpochMilli(firstInstallTime),
             lastUpdate = Instant.ofEpochMilli(lastUpdateTime),
