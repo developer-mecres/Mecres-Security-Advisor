@@ -103,6 +103,16 @@ fun OnboardingScreen(
     }
 }
 
+/** The content scrolls; the main button stays on screen at every size and font scale. */
+@Composable
+private fun PinnedStep(gap: Int, footer: @Composable () -> Unit, content: @Composable () -> Unit) {
+    val pad = MecresTheme.sizes.pad
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(pad), verticalArrangement = Arrangement.spacedBy(gap.dp)) { content() }
+        Column(Modifier.fillMaxWidth().padding(start = pad, end = pad, bottom = pad)) { footer() }
+    }
+}
+
 @Composable
 private fun Dots(active: Int) {
     val c = MecresTheme.colors
@@ -128,7 +138,10 @@ private fun PromiseCard(icon: androidx.compose.ui.graphics.vector.ImageVector, t
 @Composable
 fun WelcomeStep(onLanguage: () -> Unit, onSupport: () -> Unit, onPolicy: () -> Unit, onNext: () -> Unit) {
     val c = MecresTheme.colors
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    PinnedStep(12, footer = {
+        Dots(0)
+        PrimaryButton(stringResource(R.string.common_get_started), onNext, Modifier.fillMaxWidth())
+    }) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             SecondaryButton(stringResource(R.string.common_change_language), onLanguage, icon = Icons.Filled.Language)
         }
@@ -142,16 +155,16 @@ fun WelcomeStep(onLanguage: () -> Unit, onSupport: () -> Unit, onPolicy: () -> U
         }
         PromiseCard(Icons.Filled.Block, stringResource(R.string.onb_adfree_title), stringResource(R.string.common_ad_free_full), stringResource(R.string.common_help_support), onSupport)
         PromiseCard(Icons.Filled.Lock, stringResource(R.string.set_promise_sub), stringResource(R.string.promise_exceptions), stringResource(R.string.common_privacy_policy), onPolicy)
-        Dots(0)
-        PrimaryButton(stringResource(R.string.common_get_started), onNext, Modifier.fillMaxWidth())
     }
 }
 
 /** Privacy (prototype "onb3"); the consent card only in the EU, EEA and UK. */
 @Composable
 fun PrivacyStep(askConsent: Boolean, choice: Boolean?, onChoice: (Boolean) -> Unit, onPolicy: () -> Unit, onNext: () -> Unit) {
-    val c = MecresTheme.colors
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    PinnedStep(12, footer = {
+        Dots(2)
+        PrimaryButton(stringResource(R.string.common_continue), onNext, Modifier.fillMaxWidth())
+    }) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Image(painterResource(R.drawable.ic_shield_mark), null, Modifier.size(100.dp)) }
         Text(stringResource(R.string.set_promise_sub), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.promise_exceptions))
@@ -167,8 +180,6 @@ fun PrivacyStep(askConsent: Boolean, choice: Boolean?, onChoice: (Boolean) -> Un
                 }
             }
         }
-        Dots(2)
-        PrimaryButton(stringResource(R.string.common_continue), onNext, Modifier.fillMaxWidth())
     }
 }
 
@@ -228,7 +239,9 @@ fun PermissionsStep(
         val (t, d) = texts(r.id)
         PermissionRow(t, d, stringResource(R.string.common_allow), r.state, strings, { act(r.id) }, { confirming = r.id })
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    PinnedStep(10, footer = {
+        PrimaryButton(stringResource(if (fromSettings) R.string.common_done else R.string.onb_start), onStart, Modifier.fillMaxWidth())
+    }) {
         Text(stringResource(R.string.perm_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.perm_sa_body), color = MecresTheme.colors.sub)
         SectionLabel(stringResource(R.string.perm_needed)); MecresCard { Rows(rows.needed) }
@@ -243,7 +256,6 @@ fun PermissionsStep(
                 Rows(rows.xiaomi)
             }
         }
-        PrimaryButton(stringResource(if (fromSettings) R.string.common_done else R.string.onb_start), onStart, Modifier.fillMaxWidth())
     }
     confirming?.let { id ->
         SelfConfirmDialog(id, onYes = { if (id == PermId.AUTOSTART) onAutostart(true) else onShortcuts(true); confirming = null },

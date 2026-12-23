@@ -1,5 +1,7 @@
 package com.mecres.security.feature.home
 
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -129,7 +131,9 @@ private fun Tile(value: String, label: String, onClick: () -> Unit, modifier: Mo
         color = MecresTheme.colors.card,
     ) {
         Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            // Shrinks rather than clips: "12:55 AM" in a third of a narrow screen at large text.
+            val big = MaterialTheme.typography.titleLarge
+            Text(value, style = big, maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = big.fontSize))
             Text(label, style = MaterialTheme.typography.bodySmall, color = MecresTheme.colors.sub, maxLines = 2)
         }
     }

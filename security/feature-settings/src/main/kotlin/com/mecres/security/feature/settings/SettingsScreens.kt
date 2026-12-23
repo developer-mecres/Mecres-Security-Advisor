@@ -252,22 +252,29 @@ fun CountriesScreen(catalogue: IdentityCatalogue, initial: List<String>, simIso:
     val locale = appLocale()
     var sel by rememberSaveable(initial) { mutableStateOf(initial) }
     var warn by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val items = catalogue.countries.map {
-            val note = if (it.iso.equals(simIso, true)) stringResource(R.string.id_phone_region) else null
-            CountryItem(it.iso, Locale.Builder().setRegion(it.iso).build().getDisplayCountry(locale), note)
-        }.sortedBy { it.name }
-        CountryChecklist(
-            intro = stringResource(R.string.cty_pick, sel.size),
-            warning = if (warn) stringResource(R.string.cty_max) else null,
-            items = items, picked = sel,
-            onToggle = { iso ->
-                val t = CountrySelection(sel).toggle(iso)
-                warn = t.refusedOverLimit
-                sel = t.selection.picked
-            },
+    // The list scrolls; Save stays on screen however long the list is.
+    val pad = MecresTheme.sizes.pad
+    Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(pad), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val items = catalogue.countries.map {
+                    val note = if (it.iso.equals(simIso, true)) stringResource(R.string.id_phone_region) else null
+                    CountryItem(it.iso, Locale.Builder().setRegion(it.iso).build().getDisplayCountry(locale), note)
+                }.sortedBy { it.name }
+                CountryChecklist(
+                    intro = stringResource(R.string.cty_pick, sel.size),
+                    warning = if (warn) stringResource(R.string.cty_max) else null,
+                    items = items, picked = sel,
+                    onToggle = { iso ->
+                        val t = CountrySelection(sel).toggle(iso)
+                        warn = t.refusedOverLimit
+                        sel = t.selection.picked
+                    },
+                )
+        }
+        PrimaryButton(
+            buttonLabel ?: stringResource(R.string.common_save), { onSave(sel) },
+            Modifier.fillMaxWidth().padding(start = pad, end = pad, bottom = pad), enabled = sel.isNotEmpty(),
         )
-        PrimaryButton(buttonLabel ?: stringResource(R.string.common_save), { onSave(sel) }, Modifier.fillMaxWidth(), enabled = sel.isNotEmpty())
     }
 }
 
