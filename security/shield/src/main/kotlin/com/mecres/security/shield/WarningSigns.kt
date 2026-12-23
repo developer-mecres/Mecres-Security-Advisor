@@ -28,7 +28,7 @@ class WarningSignRules {
         val out = LinkedHashMap<WarningSign, Float>()
         fun put(sign: WarningSign, w: Float) { out[sign] = maxOf(out[sign] ?: 0f, w) }
 
-        if (asksForCode(t)) put(WarningSign.ASKS_FOR_CODE, 2f)
+        if (asksForCode(t, hasLink = Links.hosts(t).isNotEmpty())) put(WarningSign.ASKS_FOR_CODE, 2f)
         val hosts = Links.hosts(t)
         if (hosts.any { Links.isLookalike(it) }) put(WarningSign.LOOKALIKE_LINK, 2f)
         if (hosts.any { Links.isShortener(it) }) put(WarningSign.LINK_SHORTENER, 1f)
@@ -45,8 +45,10 @@ class WarningSignRules {
         return out
     }
 
-    private fun asksForCode(t: String): Boolean {
-        val m = (askCode.findAll(t) + askCodeHi.findAll(t)).toList()
+    private fun asksForCode(t: String, hasLink: Boolean): Boolean {
+        // "Enter this OTP" is how a real code is used; it only asks for trouble next to a link.
+        val typed = if (hasLink) enterCode.findAll(t) else emptySequence()
+        val m = (askCode.findAll(t) + askCodeHi.findAll(t) + typed).toList()
         return m.any { match ->
             val before = t.substring(maxOf(0, match.range.first - 12), match.range.first)
             !negation.containsMatchIn(before)
@@ -55,7 +57,8 @@ class WarningSignRules {
 
     private companion object {
         const val codeWords = "(?:otp|one[- ]time password|code|pin|upi pin|cvv|password|verification code|\\d+[- ]digit code)"
-        val askCode = Regex("\\b(?:share|send|sending|tell|give|enter|provide|forward|reply with)\\s+(?:me\\s+|us\\s+|it\\s+to\\s+us\\s+)?(?:the\\s+|your\\s+|this\\s+|apna\\s+)?(?:\\w+\\s+)?$codeWords\\b")
+        val askCode = Regex("\\b(?:share|send|sending|tell|give|provide|forward|reply with)\\s+(?:me\\s+|us\\s+|it\\s+to\\s+us\\s+)?(?:the\\s+|your\\s+|this\\s+|apna\\s+)?(?:\\w+\\s+)?$codeWords\\b")
+        val enterCode = Regex("\\benter\\s+(?:the\\s+|your\\s+|this\\s+)?(?:\\w+\\s+)?$codeWords\\b")
         val askCodeHi = Regex("(?:otp|pin|code)\\s+(?:batayein|bataye|batao|bhejein|bhejo|share karein|share kare)")
         val negation = Regex("(?:do not|don't|dont|never|not to|mat)\\s*$")
         val kyc = Regex("\\b(?:e-?kyc|kyc|update (?:your )?pan|pan (?:card )?(?:update|link)|link (?:your )?aadhaar)\\b")
@@ -89,7 +92,7 @@ object Links {
         "kotak" to setOf("kotak.com", "kotak.bank.in"),
         "paytm" to setOf("paytm.com", "paytmbank.com"),
         "phonepe" to setOf("phonepe.com"),
-        "amazon" to setOf("amazon.in", "amazon.com", "amazon.co.uk", "amazon.de", "amazon.ae", "amazon.sa", "amazon.ca", "amazon.com.au"),
+        "amazon" to setOf("amazon.in", "amazon.com", "amazon.co.uk", "amazon.de", "amazon.ae", "amazon.sa", "amazon.ca", "amazon.com.au", "amazon.fr", "amazon.it", "amazon.es", "amazon.de", "amazon.co.jp", "amazon.nl"),
         "flipkart" to setOf("flipkart.com"),
         "netflix" to setOf("netflix.com"),
         "paypal" to setOf("paypal.com", "paypal.me"),
@@ -111,10 +114,22 @@ object Links {
 
     fun isShortener(h: String): Boolean = h.removePrefix("www.") in shorteners
 
+    /** Words scammers glue to a brand: "sbikyc", "hdfcbank-secure", "securepaypal". */
+    private val bait = setOf(
+        "kyc", "bank", "online", "secure", "security", "login", "verify", "update", "support", "help", "care", "reward",
+        "rewards", "card", "pay", "refund", "offer", "offers", "account", "service", "alert", "india", "in", "net", "app",
+    )
+
+    /** The brand as a word of its own (or glued to bait), so "pineapple.com" and "taxis.com" stay clean. */
+    private fun mentions(host: String, brand: String): Boolean = host.split('.', '-').any { word ->
+        word == brand || (word.startsWith(brand) && word.removePrefix(brand).trimEnd(Char::isDigit) in bait) ||
+            (word.endsWith(brand) && word.removeSuffix(brand) in bait)
+    }
+
     fun isLookalike(h: String): Boolean {
         val host = h.removePrefix("www.")
         return brands.any { (brand, official) ->
-            host.contains(brand) && official.none { host == it || host.endsWith(".$it") }
+            mentions(host, brand) && official.none { host == it || host.endsWith(".$it") }
         }
     }
 }

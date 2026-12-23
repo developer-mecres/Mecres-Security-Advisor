@@ -184,7 +184,7 @@ fun AppDetailScreen(pkg: String, data: AppsData, trustedStores: Set<String>, onT
                             SourceKind.PLAY_STORE -> R.string.detail_from_play
                             SourceKind.OTHER_TRUSTED_STORE -> R.string.detail_from_other_store
                             SourceKind.PREINSTALLED -> R.string.detail_preinstalled
-                            SourceKind.OUTSIDE_STORE -> R.string.detail_outside_store
+                            SourceKind.TRANSFERRED, SourceKind.OUTSIDE_STORE -> R.string.detail_outside_store
                         },
                     ),
                     color = c.sub, style = MaterialTheme.typography.bodySmall,

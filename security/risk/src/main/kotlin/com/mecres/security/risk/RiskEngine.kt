@@ -70,8 +70,9 @@ class RiskEngine(private val ownPackage: String) {
         val preinstalled = app.isSystem || app.isUpdatedSystem
         val pkg = app.packageName
 
-        if (InstallSource.isSideloaded(app, input.config.trustedStores)) {
-            out += if (app.userTrusted) {
+        val source = InstallSource.describe(app, input.config.trustedStores)
+        if (source == SourceKind.OUTSIDE_STORE || source == SourceKind.TRANSFERRED) {
+            out += if (app.userTrusted || source == SourceKind.TRANSFERRED) {
                 Candidate(FindingType.SIDELOADED, pkg, Severity.P3, lowersExisting = true)
             } else {
                 Candidate(FindingType.SIDELOADED, pkg, accessSeverity)

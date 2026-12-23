@@ -44,21 +44,37 @@ object NotificationListeners {
     }
 }
 
-enum class SourceKind { PLAY_STORE, OTHER_TRUSTED_STORE, PREINSTALLED, OUTSIDE_STORE }
+enum class SourceKind { PLAY_STORE, OTHER_TRUSTED_STORE, PREINSTALLED, TRANSFERRED, OUTSIDE_STORE }
 
 /** Install source (section 4): trusted stores come from remote config. */
 object InstallSource {
     const val PLAY = "com.android.vending"
 
+    /**
+     * Phone makers' "copy my old phone" tools. An app they bring over has no installer, so where it
+     * first came from is unknown: listed quietly (P3), never an alarm.
+     */
+    private val transferTools = setOf(
+        "com.miui.huanji", "com.sec.android.easyMover", "com.google.android.apps.restore",
+        "com.coloros.backuprestore", "com.oneplus.backuprestore", "com.vivo.easyshare", "com.hihonor.android.clone",
+    )
+
+    /** Apps the maker ships outside the system image's app folders (e.g. /product/data-app) live outside /data. */
+    fun isPreloadedPath(sourceDir: String?): Boolean =
+        sourceDir != null && sourceDir.startsWith("/") && !sourceDir.startsWith("/data/") && !sourceDir.startsWith("/mnt/")
+
     fun isSideloaded(app: AppSnapshot, trustedStores: Set<String>): Boolean =
         describe(app, trustedStores) == SourceKind.OUTSIDE_STORE
 
     fun describe(app: AppSnapshot, trustedStores: Set<String>): SourceKind {
-        if (app.isSystem || app.isUpdatedSystem) return SourceKind.PREINSTALLED
         val sources = listOfNotNull(app.installer, app.initiatingInstaller)
-        if (PLAY in sources) return SourceKind.PLAY_STORE
-        if (sources.any { it in trustedStores }) return SourceKind.OTHER_TRUSTED_STORE
-        return SourceKind.OUTSIDE_STORE
+        return when {
+            app.isSystem || app.isUpdatedSystem -> SourceKind.PREINSTALLED
+            PLAY in sources -> SourceKind.PLAY_STORE
+            sources.any { it in trustedStores } -> SourceKind.OTHER_TRUSTED_STORE
+            app.installer == null && app.initiatingInstaller in transferTools -> SourceKind.TRANSFERRED
+            else -> SourceKind.OUTSIDE_STORE
+        }
     }
 }
 

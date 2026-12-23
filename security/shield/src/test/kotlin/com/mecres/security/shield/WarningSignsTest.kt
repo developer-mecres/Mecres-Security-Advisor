@@ -52,4 +52,23 @@ class WarningSignsTest {
     @Test fun `case does not matter`() {
         assertThat(rules.detect("ACCOUNT WILL BE BLOCKED")).contains(WarningSign.ACCOUNT_BLOCKED)
     }
+
+    @Test fun `ordinary sites that only contain a brand's letters are not lookalikes`() {
+        listOf("pineapple.com", "taxis.com", "amazonaws.com", "snapple.com", "amazon.fr").forEach {
+            assertThat(Links.isLookalike(it)).isFalse()
+        }
+    }
+
+    @Test fun `brand glued to bait words is still a lookalike`() {
+        listOf("sbikyc.com", "hdfcbank-secure.in", "securepaypal.com", "amazon-offers.xyz", "sbi.kyc-update.in").forEach {
+            assertThat(Links.isLookalike(it)).isTrue()
+        }
+    }
+
+    @Test fun `a real login code message is not a request for your code`() {
+        assertThat(WarningSignRules().detect("Your OTP is 482913. Enter this OTP to finish signing in."))
+            .doesNotContain(WarningSign.ASKS_FOR_CODE)
+        assertThat(WarningSignRules().detect("Enter your OTP at http://bad-site.xyz to keep your account"))
+            .contains(WarningSign.ASKS_FOR_CODE)
+    }
 }

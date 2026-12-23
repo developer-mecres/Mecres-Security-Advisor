@@ -3,6 +3,7 @@ package com.mecres.security.risk
 import com.mecres.security.model.Finding
 import com.mecres.security.model.FindingState
 import com.mecres.security.model.FindingType
+import com.mecres.security.model.Severity
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.ZonedDateTime
@@ -69,6 +70,6 @@ class SecurityJobs(
     suspend fun sideloadReminder() {
         val p = prefs()
         if (!p.newAppWarnings || p.quietHours.isQuiet(clock())) return
-        findings.all().filter { it.type == FindingType.SIDELOADED && it.state == FindingState.OPEN }.forEach(remind)
+        findings.all().filter { it.type == FindingType.SIDELOADED && it.state == FindingState.OPEN && it.severity != Severity.P3 }.forEach(remind)
     }
 }
