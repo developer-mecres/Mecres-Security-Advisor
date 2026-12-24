@@ -5,6 +5,17 @@ import com.mecres.core.ui.PermissionState
 import org.junit.Test
 
 class OnboardingFlowTest {
+    @Test fun `an earlier answer survives a replay of onboarding`() {
+        assertThat(OnboardingFlow.consentAtFinish("IN", chosen = null, stored = "denied")).isEqualTo("denied")
+        assertThat(OnboardingFlow.consentAtFinish("FR", chosen = null, stored = "granted")).isEqualTo("granted")
+        assertThat(OnboardingFlow.consentAtFinish("FR", chosen = null, stored = "denied")).isEqualTo("denied")
+    }
+
+    @Test fun `a new answer replaces the earlier one`() {
+        assertThat(OnboardingFlow.consentAtFinish("FR", chosen = true, stored = "denied")).isEqualTo("granted")
+        assertThat(OnboardingFlow.consentAtFinish("FR", chosen = false, stored = "granted")).isEqualTo("denied")
+    }
+
     @Test fun `four steps everywhere, and the consent question only in the EU and UK`() {
         assertThat(OnboardingFlow.steps).containsExactly(Step.Welcome, Step.Countries, Step.Privacy, Step.Permissions).inOrder()
         assertThat(OnboardingFlow.askConsent("DE")).isTrue()
@@ -14,10 +25,10 @@ class OnboardingFlowTest {
     }
 
     @Test fun `outside the EU sharing starts on, inside it stays off until Allow`() {
-        assertThat(OnboardingFlow.consentAtFinish("IN", chosen = null)).isEqualTo("granted")
-        assertThat(OnboardingFlow.consentAtFinish("FR", chosen = null)).isEqualTo("unknown")
-        assertThat(OnboardingFlow.consentAtFinish("FR", chosen = true)).isEqualTo("granted")
-        assertThat(OnboardingFlow.consentAtFinish("FR", chosen = false)).isEqualTo("denied")
+        assertThat(OnboardingFlow.consentAtFinish("IN", chosen = null, stored = "unknown")).isEqualTo("granted")
+        assertThat(OnboardingFlow.consentAtFinish("FR", chosen = null, stored = "unknown")).isEqualTo("unknown")
+        assertThat(OnboardingFlow.consentAtFinish("FR", chosen = true, stored = "unknown")).isEqualTo("granted")
+        assertThat(OnboardingFlow.consentAtFinish("FR", chosen = false, stored = "unknown")).isEqualTo("denied")
     }
 
     @Test fun `continue from countries needs at least one`() {

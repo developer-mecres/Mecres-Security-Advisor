@@ -11,22 +11,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      # The repo uses SHA-256 object IDs, which actions/checkout can't fetch yet, so clone by branch name.
+      # The repo uses SHA-256 object IDs, which actions/checkout can't fetch yet, so use plain git.
+      # Fetch the exact commit that triggered the run: a branch name can point at other code
+      # (a fork's branch called "main" used to test our own main).
       - name: Check out
         env:
-          BRANCH: ${{ github.head_ref || github.ref_name }}
           REPO: ${{ github.repository }}
-        run: git clone --depth 1 --branch "$BRANCH" "https://github.com/$REPO.git" .
+        run: |
+          set -e
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$REPO.git"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - name: Refuse to ship placeholders
+        env:
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          PLAY_CLOUD_PROJECT: ${{ secrets.PLAY_CLOUD_PROJECT }}
         run: |
           set -e
           fail=0
-          grep -rn "mecres.invalid" --include=*.kt --include=*.kts . && fail=1 || true
+          # The build file keeps a .invalid default for local builds, so check the real secrets instead.
+          grep -rn "mecres.invalid" --include=*.kt . && fail=1 || true
+          case "$WORKER_URL" in ""|*.invalid*) echo "WORKER_URL secret is not set."; fail=1 ;; esac
+          if [ -z "$PLAY_CLOUD_PROJECT" ]; then echo "PLAY_CLOUD_PROJECT secret is not set."; fail=1; fi
           grep -n "REFERRAL_URL_PLACEHOLDER: String? = null" -r security/feature-shield && fail=1 || true
           grep -n "\[Company address\]\|\[Add support email\]" -r security/resources/src/main/res/values/strings_legal.xml && fail=1 || true
           if [ "$fail" = 1 ]; then echo "Placeholders still in the build (support email, Worker URL, Bitdefender link or legal text)."; exit 1; fi

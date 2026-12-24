@@ -1,5 +1,6 @@
 package com.mecres.security.risk
 
+import kotlin.coroutines.cancellation.CancellationException
 import com.google.common.truth.Truth.assertThat
 import com.mecres.security.model.AppSnapshot
 import com.mecres.security.model.DeviceState
@@ -31,6 +32,8 @@ class ResumeIntegrityTest {
         val snapshots = FlakySnapshots()
         val sim = InMemorySimStore()
         val alerted = mutableListOf<Finding>()
+        val outbox = InMemoryAlertOutbox()
+        var alertFailure: Throwable? = null
     }
 
     private class FlakyFindings : FindingStore {
@@ -71,13 +74,41 @@ class ResumeIntegrityTest {
         engine = RiskEngine("com.mecres.securityadvisor"),
         reconciler = FindingReconciler(),
         onChange = object : FindingListener {
-            override suspend fun opened(findings: List<Finding>, firstScan: Boolean) { if (!firstScan) w.alerted += findings }
+            override suspend fun opened(findings: List<Finding>, firstScan: Boolean) {
+                w.alertFailure?.let { w.alertFailure = null; throw it }
+                if (!firstScan) w.alerted += findings
+            }
             override suspend fun fixed(findings: List<Finding>) = Unit
         },
         clock = { T0.atZone(zone) },
+        outbox = w.outbox,
     )
 
     private suspend fun killed(block: suspend () -> Unit) { assertThat(runCatching { block() }.exceptionOrNull()).isInstanceOf(Killed::class.java) }
+
+    @Test fun `an alert cut off after the finding is saved is sent by the next scan`() = runTest {
+        val w = World()
+        coordinator(w).fullScan()
+        w.apps += app("com.quickloan.pro", installer = null)
+        w.alertFailure = CancellationException("worker stopped")
+        assertThat(runCatching { coordinator(w).fullScan() }.exceptionOrNull()).isInstanceOf(CancellationException::class.java)
+        assertThat(w.alerted).isEmpty()
+        coordinator(w).fullScan()
+        coordinator(w).fullScan()
+        assertThat(w.alerted.map { it.subject }).containsExactly("com.quickloan.pro")
+    }
+
+    @Test fun `a failing alert does not stop the scan and is tried again`() = runTest {
+        val w = World()
+        coordinator(w).fullScan()
+        w.apps += app("com.quickloan.pro", installer = null)
+        w.alertFailure = IllegalStateException("no window")
+        coordinator(w).fullScan()
+        assertThat(w.snapshots.real.knownPackages()).contains("com.quickloan.pro")
+        coordinator(w).deviceCheck()
+        assertThat(w.alerted.map { it.subject }).containsExactly("com.quickloan.pro")
+        assertThat(w.outbox.all()).isEmpty()
+    }
 
     @Test fun `a SIM change survives the app being killed before the finding is saved`() = runTest {
         val w = World()

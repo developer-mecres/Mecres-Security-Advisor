@@ -1,6 +1,7 @@
 package com.mecres.securityadvisor
 
 import android.content.Context
+import android.util.Log
 import android.provider.Telephony
 import com.mecres.core.ai.NoTextIntelligence
 import com.mecres.core.ai.TextIntelligence
@@ -18,7 +19,10 @@ import com.mecres.security.data.RoomAlertLog
 import com.mecres.security.data.RoomFindingStore
 import com.mecres.security.data.RoomSimStore
 import com.mecres.security.data.RoomSnapshotStore
+import com.mecres.security.data.SettingsAlertOutbox
 import com.mecres.security.data.SettingsHeldStore
+import com.mecres.security.risk.OperationGuard
+import com.mecres.security.risk.SingleFlight
 import com.mecres.security.data.SettingsRepository
 import com.mecres.security.device.AndroidDeviceSource
 import com.mecres.security.device.AndroidPhoneState
@@ -54,7 +58,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -146,6 +149,7 @@ object AppModule {
     fun coordinator(
         @ApplicationContext context: Context, device: AndroidDeviceSource, findings: RoomFindingStore, snapshots: RoomSnapshotStore,
         sims: RoomSimStore, playProtect: PlayProtectRepository, config: SecurityConfigProvider, pipeline: AlertPipeline,
+        outbox: SettingsAlertOutbox,
     ) = ScanCoordinator(
         apps = AndroidAppSource(context),
         device = device,
@@ -160,6 +164,9 @@ object AppModule {
         reconciler = FindingReconciler(),
         onChange = pipeline,
         clock = { ZonedDateTime.now() },
+        outbox = outbox,
+        // The step name only: never an app name.
+        guard = OperationGuard(onHang = { Log.w("MecresGuard", "stuck: $it") }),
     )
 
     @Provides @Singleton
@@ -193,8 +200,11 @@ object AppModule {
      * "Check now" runs in the app's scope: leaving the screen mid-scan doesn't cancel it halfway,
      * and a failure comes back to the screen as an exception instead of crashing the app.
      */
-    @Provides @Singleton fun checkNow(jobs: SecurityJobs, scope: CoroutineScope): CheckNow =
-        CheckNow { scope.async { jobs.fullScan() }.await() }
+    @Provides @Singleton fun checkNow(jobs: SecurityJobs, scope: CoroutineScope): CheckNow {
+        // Repeated taps join the scan already running.
+        val scan = SingleFlight(scope) { jobs.fullScan() }
+        return CheckNow { scan.run() }
+    }
 
     /** Section 13 "on app open": change watch or stale full scan, device check, Play Protect if due. */
     @Provides @Singleton
