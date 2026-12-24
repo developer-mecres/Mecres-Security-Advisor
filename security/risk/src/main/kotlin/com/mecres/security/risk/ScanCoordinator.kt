@@ -2,6 +2,10 @@ package com.mecres.security.risk
 
 import com.mecres.security.model.Finding
 import com.mecres.security.model.SecurityConfig
+import com.mecres.security.model.FindingState
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.ZonedDateTime
@@ -15,6 +19,8 @@ data class ScanResult(val firstScan: Boolean, val opened: List<Finding>, val fix
  * Runs a scan end to end (section 5): read, evaluate, reconcile, store, notify listeners.
  * Called by the background workers and on app open. Pure Kotlin so it is tested without a phone.
  */
+// Each parameter is one port of the pipeline, named at the single place it is wired (AppModule).
+@Suppress("LongParameterList")
 class ScanCoordinator(
     private val apps: AppSource,
     private val device: DeviceSource,
@@ -29,30 +35,36 @@ class ScanCoordinator(
     private val reconciler: FindingReconciler,
     private val onChange: FindingListener,
     private val clock: () -> ZonedDateTime,
+    private val outbox: AlertOutbox = InMemoryAlertOutbox(),
+    private val guard: OperationGuard = OperationGuard(),
 ) : Scans {
     /** Workers, the live install receiver, app open and Check now can all start scans: one at a time. */
     private val lock = Mutex()
-    override suspend fun fullScan(): ScanResult = lock.withLock {
+    override suspend fun fullScan(): ScanResult = lock.withLock { fullLocked() }
+
+    private suspend fun fullLocked(): ScanResult {
+        deliverPending()
         val known = snapshots.knownPackagesOrNull()
-        val installed = withTrust(apps.all())
+        val installed = withTrust(guard.run("read-apps", FULL_READ) { apps.all() })
         if (installed.isEmpty() && !known.isNullOrEmpty()) throw AppListUnavailable()
         val sim = readSim()
         val candidates = engine.evaluate(input(installed, known, sim.changed))
         val result = apply(candidates, ReconcileScope.Full, firstScan = known == null)
         snapshots.replaceAll(installed)
         sim.commit()
-        result.copy(appCount = installed.size)
+        return result.copy(appCount = installed.size)
     }
 
     override suspend fun partialScan(packages: List<String>): ScanResult {
         if (packages.isEmpty()) return ScanResult(false, emptyList(), emptyList(), 0)
-        if (snapshots.knownPackagesOrNull() == null) return fullScan()
-        return lock.withLock { partialLocked(packages.distinct()) }
+        // Checked inside the lock: several first-run jobs must not each do their own full scan.
+        return lock.withLock { if (snapshots.knownPackagesOrNull() == null) fullLocked() else partialLocked(packages.distinct()) }
     }
 
     private suspend fun partialLocked(packages: List<String>): ScanResult {
+        deliverPending()
         val known = snapshots.knownPackagesOrNull() ?: emptySet()
-        val present = withTrust(apps.only(packages))
+        val present = withTrust(guard.run("read-some-apps", PART_READ) { apps.only(packages) })
         val scope = ReconcileScope.Packages(packages.toSet())
         val candidates = engine.evaluate(input(present, known, simChanged = false))
             .filter { it.type.isAppFinding && it.subject in scope.packages }
@@ -63,10 +75,12 @@ class ScanCoordinator(
     }
 
     /** Device settings, SIM and Play Protect, without re-reading apps (every 6 h / 1 h). */
-    override suspend fun deviceCheck(): ScanResult {
-        if (snapshots.knownPackagesOrNull() == null) return fullScan()
-        return lock.withLock {
-            val known = snapshots.knownPackagesOrNull() ?: emptySet()
+    override suspend fun deviceCheck(): ScanResult = lock.withLock {
+        val known = snapshots.knownPackagesOrNull()
+        if (known == null) {
+            fullLocked()
+        } else {
+            deliverPending()
             val stored = snapshots.all()
             val sim = readSim()
             val candidates = engine.evaluate(input(stored, known, sim.changed)).filter { !it.type.isAppFinding }
@@ -82,7 +96,7 @@ class ScanCoordinator(
     private suspend fun input(list: List<com.mecres.security.model.AppSnapshot>, known: Set<String>?, simChanged: Boolean) = ScanInput(
         apps = list,
         knownPackages = known,
-        device = device.read(),
+        device = guard.run("read-device", SHORT_READ) { device.read() },
         config = config(),
         simChanged = simChanged,
         playProtect = playProtect.current(),
@@ -100,7 +114,7 @@ class ScanCoordinator(
     }
 
     private suspend fun readSim(): SimReading {
-        val current = SimFingerprint.hash(sims.read())
+        val current = SimFingerprint.hash(guard.run("read-sim", SHORT_READ) { sims.read() })
         val stored = simStore.stored()
         return when (SimChange.check(stored, current)) {
             SimChange.Result.FirstSeen -> SimReading(false, current)
@@ -112,11 +126,42 @@ class ScanCoordinator(
     private suspend fun apply(candidates: List<Candidate>, scope: ReconcileScope, firstScan: Boolean): ScanResult {
         val now = clock().toInstant()
         val r = reconciler.reconcile(findings.all(), candidates, now, scope)
+        // Noted before saving: once a finding is saved as open it is never "new" again.
+        outbox.add(r.newlyOpened.map { PendingAlert(it.type, it.subject, firstScan) })
         val saved = findings.saveAll(r.findings).associateBy { it.type to it.subject }
         val opened = r.newlyOpened.mapNotNull { saved[it.type to it.subject] }
         val fixed = r.newlyFixed.mapNotNull { saved[it.type to it.subject] }
-        if (opened.isNotEmpty()) onChange.opened(opened, firstScan)
+        deliverPending()
         if (fixed.isNotEmpty()) onChange.fixed(fixed)
         return ScanResult(firstScan, opened, fixed, 0)
+    }
+
+    /**
+     * Sends every alert still owed, most serious first. A failed or stuck alert stays queued and
+     * is tried again by the next scan; it never stops the scan itself.
+     */
+    private suspend fun deliverPending() {
+        val pending = outbox.all()
+        if (pending.isEmpty()) return
+        val open = findings.all().filter { it.state == FindingState.OPEN }.associateBy { it.type to it.subject }
+        pending.sortedBy { open[it.type to it.subject]?.severity }.forEach { alert ->
+            val finding = open[alert.type to alert.subject]
+            if (finding == null || send(finding, alert.firstScan)) outbox.remove(alert)
+        }
+    }
+
+    private suspend fun send(finding: Finding, firstScan: Boolean): Boolean = try {
+        guard.run("alert", SHORT_READ) { onChange.opened(listOf(finding), firstScan) }
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+        false
+    }
+
+    private companion object {
+        val FULL_READ = 2.minutes
+        val PART_READ = 30.seconds
+        val SHORT_READ = 15.seconds
     }
 }

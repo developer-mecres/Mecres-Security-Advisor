@@ -38,6 +38,7 @@ import com.mecres.security.risk.FixAction
 import com.mecres.security.risk.FixActions
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** P1 pop-up over other apps (section 6). Only for P1, one main button, always dismissable. */
 interface OverlayController {
@@ -60,12 +61,18 @@ class WindowOverlayController(
 ) : OverlayController {
     private val main = Handler(Looper.getMainLooper())
 
+    private companion object { const val MAIN_WAIT_MS = 5_000L }
+
     override fun show(finding: Finding): Boolean {
         if (!Settings.canDrawOverlays(context)) return false
         if (Looper.myLooper() == Looper.getMainLooper()) return runCatching { add(finding) }.isSuccess
         val done = CompletableDeferred<Boolean>()
-        main.post { done.complete(runCatching { add(finding) }.isSuccess) }
-        return runBlocking { done.await() }
+        val task = Runnable { done.complete(runCatching { add(finding) }.isSuccess) }
+        main.post(task)
+        // A frozen main thread must not freeze the scan too: give up and post a notification.
+        val shown = runBlocking { withTimeoutOrNull(MAIN_WAIT_MS) { done.await() } }
+        if (shown == null) main.removeCallbacks(task)
+        return shown == true
     }
 
     private fun add(finding: Finding) {

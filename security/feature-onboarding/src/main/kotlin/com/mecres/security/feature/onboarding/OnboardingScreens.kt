@@ -67,7 +67,7 @@ import com.mecres.security.feature.settings.CountriesScreen
 import com.mecres.security.identity.IdentityCatalogue
 import com.mecres.security.resources.R
 
-data class OnboardingResult(val countries: List<String>, val consent: String, val autostartConfirmed: Boolean, val shortcutsConfirmed: Boolean)
+data class OnboardingResult(val countries: List<String>, val consentChoice: Boolean?, val autostartConfirmed: Boolean, val shortcutsConfirmed: Boolean)
 
 /** The whole onboarding, one step at a time. [onFinish] saves and starts the first check. */
 @Composable
@@ -98,7 +98,7 @@ fun OnboardingScreen(
         }
         Step.Privacy -> PrivacyStep(OnboardingFlow.askConsent(simIso), consentChoice, { consentChoice = it }, onPolicy) { step = 3 }
         Step.Permissions -> PermissionsStep(autostart, shortcuts, { autostart = it }, { shortcuts = it }) {
-            onFinish(OnboardingResult(countries, OnboardingFlow.consentAtFinish(simIso, consentChoice), autostart, shortcuts))
+            onFinish(OnboardingResult(countries, consentChoice, autostart, shortcuts))
         }
     }
 }

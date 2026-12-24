@@ -2,7 +2,9 @@ package com.mecres.security.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
+import com.mecres.security.risk.AlertOutbox
 import com.mecres.security.risk.AlertPrefs
+import com.mecres.security.risk.PendingAlert
 import com.mecres.security.risk.HeldStore
 import com.mecres.security.risk.HeldSummary
 import com.mecres.security.risk.QuietHours
@@ -38,6 +40,7 @@ data class AppSettings(
     val xiaomiAutostartConfirmed: Boolean = false,
     val xiaomiShortcutsConfirmed: Boolean = false,
     val heldSummary: String = "",
+    val pendingAlerts: List<String> = emptyList(),
     val pendingOverlayIds: List<Long> = emptyList(),
     val lastSequence: Int? = null,
     val bootCount: Int? = null,
@@ -87,6 +90,17 @@ class SettingsRepository(private val store: DataStore<AppSettings>) {
     suspend fun current(): AppSettings = store.data.first()
 
     suspend fun update(change: (AppSettings) -> AppSettings) { store.updateData(change) }
+}
+
+/** Alerts still owed to the user, kept across restarts. */
+class SettingsAlertOutbox(private val repo: SettingsRepository) : AlertOutbox {
+    override suspend fun add(alerts: List<PendingAlert>) {
+        if (alerts.isNotEmpty()) repo.update { s -> s.copy(pendingAlerts = (s.pendingAlerts + alerts.map { it.encode() }).distinct()) }
+    }
+
+    override suspend fun all(): List<PendingAlert> = repo.current().pendingAlerts.mapNotNull(PendingAlert::decode)
+
+    override suspend fun remove(alert: PendingAlert) = repo.update { it.copy(pendingAlerts = it.pendingAlerts - alert.encode()) }
 }
 
 /** Held quiet-hours alerts live in settings so they survive a restart. */

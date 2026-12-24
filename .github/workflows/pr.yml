@@ -17,12 +17,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      # The repo uses SHA-256 object IDs, which actions/checkout can't fetch yet, so clone by branch name.
+      # The repo uses SHA-256 object IDs, which actions/checkout can't fetch yet, so use plain git.
+      # Fetch the exact commit that triggered the run: a branch name can point at other code
+      # (a fork's branch called "main" used to test our own main).
       - name: Check out
         env:
-          BRANCH: ${{ github.head_ref || github.ref_name }}
           REPO: ${{ github.repository }}
-        run: git clone --depth 1 --branch "$BRANCH" "https://github.com/$REPO.git" .
+        run: |
+          set -e
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$REPO.git"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

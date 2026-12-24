@@ -63,7 +63,10 @@ class WorkScheduler(private val context: Context) {
             // WorkManager refuses backoff on an idle-only job (the daily scan); it retries in the next idle window.
             .apply { if (!constraints.requiresDeviceIdle()) setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RETRY_AFTER.toMillis(), TimeUnit.MILLISECONDS) }
             .build()
-        wm.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.UPDATE, req)
+        // A job aimed at a clock time is left alone once scheduled. UPDATE keeps the first enqueue
+        // time but takes the new delay, so each app start moved the 10:00 reminder earlier (F9).
+        val policy = if (initialDelay.isZero) ExistingPeriodicWorkPolicy.UPDATE else ExistingPeriodicWorkPolicy.KEEP
+        wm.enqueueUniquePeriodicWork(name, policy, req)
     }
 
     private inline fun <reified W : ListenableWorker> oneTime(delay: Duration, constraints: Constraints) =

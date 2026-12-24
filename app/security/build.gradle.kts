@@ -14,8 +14,8 @@ android {
         buildConfigField("String", "SENTRY_DSN", "\"${providers.gradleProperty("mecresSentryDsn").getOrElse("")}\"")
         buildConfigField("String", "POSTHOG_KEY", "\"${providers.gradleProperty("mecresPosthogKey").getOrElse("")}\"")
         buildConfigField("String", "POSTHOG_HOST", "\"https://eu.i.posthog.com\"")
-        buildConfigField("String", "WORKER_BASE_URL", "\"${providers.gradleProperty("mecresWorkerUrl").getOrElse("https://api.mecres.invalid/")}\"")
-        buildConfigField("long", "PLAY_CLOUD_PROJECT", providers.gradleProperty("mecresPlayCloudProject").getOrElse("0") + "L")
+        buildConfigField("String", "WORKER_BASE_URL", "\"${providers.gradleProperty("mecresWorkerUrl").orNull?.ifBlank { null } ?: "https://api.mecres.invalid/"}\"")
+        buildConfigField("long", "PLAY_CLOUD_PROJECT", (providers.gradleProperty("mecresPlayCloudProject").orNull?.ifBlank { null } ?: "0") + "L")
     }
     buildFeatures { buildConfig = true }
     androidResources { generateLocaleConfig = false }

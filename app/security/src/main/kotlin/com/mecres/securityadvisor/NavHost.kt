@@ -52,6 +52,8 @@ import com.mecres.security.feature.shield.AntivirusViewModel
 import com.mecres.security.feature.shield.ScamShieldScreen
 import com.mecres.security.feature.shield.ScamShieldViewModel
 import com.mecres.security.identity.ChecklistProgress
+import com.mecres.security.risk.FixAction
+import com.mecres.security.feature.onboarding.OnboardingFlow
 import com.mecres.security.model.FindingType
 import com.mecres.security.resources.R
 import com.mecres.security.risk.FixActions
@@ -95,8 +97,13 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
                             when (item) {
                                 is FixItem.FromFinding -> {
                                     val f = item.finding
-                                    if (f.type.isAppFinding) nav.navigate(Routes.appDetail(f.subject))
-                                    else FixIntents.launch(ctx, FixIntents.forAction(ctx, FixActions.primary(f.type), null))
+                                    val action = FixActions.primary(f.type)
+                                    when {
+                                        f.type.isAppFinding -> nav.navigate(Routes.appDetail(f.subject))
+                                        // No system screen for this one (SIM change): our own help screen.
+                                        action == FixAction.SAFETY_HELP -> nav.navigate(Routes.HELP)
+                                        else -> FixIntents.launch(ctx, FixIntents.forAction(ctx, action, null))
+                                    }
                                 }
                                 FixItem.FindMyDevice -> identity.toggle(ChecklistProgress.commonKey("fmd"), true)
                                 FixItem.PasswordManager -> nav.navigate(Routes.PASSWORDS)
@@ -141,7 +148,15 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
             val data by vm.data.collectAsStateWithLifecycle()
             IdentityScreen(vm, data, sim, { nav.navigate(Routes.PASSWORDS) }, { nav.navigate(Routes.LEAK) })
         }
-        composable(Routes.PASSWORDS) { PasswordSafetyScreen { nav.popBackStack() } }
+        composable(Routes.PASSWORDS) {
+            // Activity-scoped, so the save is not cancelled when this screen closes.
+            val identity: IdentityViewModel = activityViewModel()
+            PasswordSafetyScreen {
+                identity.toggle(ChecklistProgress.commonKey("pm"), true)
+                Toast.makeText(ctx, res.getString(R.string.pm_marked), Toast.LENGTH_SHORT).show()
+                nav.popBackStack()
+            }
+        }
         composable(Routes.LEAK) { LeakScreen() }
         composable(Routes.HELP) {
             val vm: IdentityViewModel = hiltViewModel()
@@ -219,7 +234,12 @@ fun OnboardingHost() {
                 savedAutostart = s.xiaomiAutostartConfirmed, savedShortcuts = s.xiaomiShortcutsConfirmed,
                 onLanguage = { nav.navigate(Routes.LANGUAGE) }, onSupport = { nav.navigate(Routes.SUPPORT) }, onPolicy = { nav.navigate(Routes.POLICY) },
             ) { r ->
-                vm.update { it.copy(countries = r.countries, consent = r.consent, xiaomiAutostartConfirmed = r.autostartConfirmed, xiaomiShortcutsConfirmed = r.shortcutsConfirmed, onboardingDone = true) }
+                vm.update {
+                    it.copy(
+                        countries = r.countries, consent = OnboardingFlow.consentAtFinish(sim, r.consentChoice, it.consent),
+                        xiaomiAutostartConfirmed = r.autostartConfirmed, xiaomiShortcutsConfirmed = r.shortcutsConfirmed, onboardingDone = true,
+                    )
+                }
                 (ctx.applicationContext as SecurityAdvisorApp).scheduler.scheduleAll(java.time.ZonedDateTime.now())
                 home.checkNow()
             }

@@ -12,9 +12,15 @@ object OnboardingFlow {
     /** Unknown region asks too: the safe side. */
     fun askConsent(region: String?): Boolean = ConsentPolicy.needsOptIn(region)
 
-    fun consentAtFinish(region: String?, chosen: Boolean?): String = when {
+    /**
+     * The consent to save when onboarding ends. [stored] matters because onboarding can be replayed
+     * and the privacy policy opens on top of it: an earlier yes or no is kept unless the user
+     * answers again here (review 2026-12-24, F1).
+     */
+    fun consentAtFinish(region: String?, chosen: Boolean?, stored: String): String = when {
         chosen == true -> "granted"
         chosen == false -> "denied"
+        stored == "granted" || stored == "denied" -> stored
         askConsent(region) -> "unknown"
         else -> "granted"
     }

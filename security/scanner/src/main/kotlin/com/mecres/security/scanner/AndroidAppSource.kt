@@ -17,6 +17,7 @@ import com.mecres.security.risk.InstallSource
 import com.mecres.security.risk.NotificationListeners
 import com.mecres.security.risk.PermissionMapper
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.time.Instant
 
@@ -27,9 +28,11 @@ import java.time.Instant
 class AndroidAppSource(private val context: Context) : AppSource {
     private val pm: PackageManager = context.packageManager
 
+    private companion object { const val MAX_LABEL = 100 }
+
     override suspend fun all(): List<AppSnapshot> = withContext(Dispatchers.IO) {
         val ctx = ScanContext()
-        installed().map { it.toSnapshot(ctx) }
+        installed().map { ensureActive(); it.toSnapshot(ctx) }
     }
 
     override suspend fun only(packages: Collection<String>): List<AppSnapshot> = withContext(Dispatchers.IO) {
@@ -62,7 +65,8 @@ class AndroidAppSource(private val context: Context) : AppSource {
         val (installer, initiating) = installSource(packageName)
         return AppSnapshot(
             packageName = packageName,
-            label = ai?.loadLabel(pm)?.toString() ?: packageName,
+            // Capped: an app chooses its own name, and a huge one could break every database read.
+            label = ai?.loadLabel(pm)?.toString()?.take(MAX_LABEL) ?: packageName,
             versionCode = if (Build.VERSION.SDK_INT >= 28) longVersionCode else @Suppress("DEPRECATION") versionCode.toLong(),
             installer = installer,
             initiatingInstaller = initiating,

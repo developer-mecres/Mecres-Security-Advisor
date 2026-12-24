@@ -30,4 +30,5 @@ object DataModule {
     @Provides @Singleton fun checklist(db: SecurityDatabase) = ChecklistRepository(db) { Instant.now() }
     @Provides @Singleton fun integrity(db: SecurityDatabase) = IntegrityStore(db)
     @Provides @Singleton fun held(settings: SettingsRepository) = SettingsHeldStore(settings)
+    @Provides @Singleton fun outbox(settings: SettingsRepository) = SettingsAlertOutbox(settings)
 }
