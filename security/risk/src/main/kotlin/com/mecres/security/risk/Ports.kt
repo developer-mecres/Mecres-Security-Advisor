@@ -3,6 +3,7 @@ package com.mecres.security.risk
 import com.mecres.security.model.AppSnapshot
 import com.mecres.security.model.DeviceState
 import com.mecres.security.model.Finding
+import com.mecres.security.model.PermFlags
 import com.mecres.security.model.PlayProtect
 import com.mecres.security.model.Severity
 import java.time.Instant
@@ -35,6 +36,8 @@ interface SnapshotStore {
     suspend fun knownPackagesOrNull(): Set<String>?
     suspend fun all(): List<AppSnapshot>
     suspend fun trusted(): Set<String>
+    /** The access each known app held at the last scan, by package name. */
+    suspend fun flags(): Map<String, PermFlags> = all().associate { it.packageName to it.flags }
     suspend fun replaceAll(apps: List<AppSnapshot>)
     suspend fun upsert(apps: List<AppSnapshot>)
     suspend fun remove(packages: Collection<String>)

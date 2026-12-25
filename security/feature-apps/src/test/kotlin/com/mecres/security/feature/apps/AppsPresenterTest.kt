@@ -59,4 +59,25 @@ class AppsPresenterTest {
         assertThat(AppsPresenter.letter("quick loan")).isEqualTo("Q")
         assertThat(AppsPresenter.letter("")).isEqualTo("?")
     }
+
+    @Test fun `All includes an app with an open finding but no core access`() {
+        val extra = apps + app("com.files", "Files") + app("com.odd", "Odd")
+        val found = findings + Finding(FindingType.INSTALL_UNKNOWN_APPS, "com.files", Severity.P2, FindingState.OPEN, t0, t0)
+        val rows = AppsPresenter.list(extra, found, AppFilter.ALL)
+        assertThat(rows.first { it.pkg == "com.files" }.tags).containsExactly(PermFlag.INSTALL_UNKNOWN)
+        assertThat(rows.map { it.pkg }).doesNotContain("com.odd")
+        assertThat(AppsPresenter.list(extra, found, AppFilter.SMS).map { it.pkg }).doesNotContain("com.files")
+    }
+
+    @Test fun `trusted and transferred apps are listed without a flag`() {
+        val mine = app("com.mine", "Mine").copy(userTrusted = true)
+        val found = listOf(
+            Finding(FindingType.SIDELOADED, "com.mine", Severity.P1, FindingState.OPEN, t0, t0),
+            Finding(FindingType.SIDELOADED, "com.mapgo", Severity.P3, FindingState.OPEN, t0, t0),
+        )
+        val rows = AppsPresenter.list(apps + mine, found, AppFilter.ALL)
+        assertThat(rows.first { it.pkg == "com.mine" }.flag).isNull()
+        assertThat(rows.map { it.pkg }).doesNotContain("com.mapgo")
+        assertThat(AppsPresenter.flagsBySubject(found, setOf("com.mine"))).isEmpty()
+    }
 }

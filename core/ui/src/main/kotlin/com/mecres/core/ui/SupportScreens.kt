@@ -1,13 +1,9 @@
 package com.mecres.core.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -85,11 +81,22 @@ fun ContactSupportForm(
     val small = MaterialTheme.typography.bodySmall
     val problem = controller.problem
     val emailProblem = problem == SupportRelay.Problem.NEED_EMAIL || problem == SupportRelay.Problem.BAD_EMAIL
-    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Send, and what happened to the last send, stay on screen under the scrolling form.
+    val actions: @Composable ColumnScope.() -> Unit = {
+        if (problem != null) Text(texts.problem(problem), color = colors.error, modifier = Modifier.testTag("support_problem"))
+        if (controller.failed) Text(texts.failed, color = colors.error, modifier = Modifier.testTag("support_failed"))
+        controller.sentNumber?.let { Text(texts.sent(it), color = colors.primary, modifier = Modifier.testTag("support_sent")) }
+        if (wait > 0) Text(texts.wait((wait + 59) / 60), style = small, color = colors.onSurfaceVariant)
+        button(
+            texts.send, !controller.sending && wait == 0L && controller.message.isNotBlank(),
+            { controller.send(compose) }, Modifier.fillMaxWidth().testTag("support_send"),
+        )
+    }
+    PinnedActionColumn(16.dp, 12.dp, actions, modifier) {
         header()
         OutlinedTextField(
             controller.message, { controller.message = it },
-            Modifier.fillMaxWidth().heightIn(min = 120.dp).testTag("support_message"),
+            Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 240.dp).testTag("support_message"),
             label = { Text(texts.messageLabel) }, isError = problem != null && !emailProblem,
         )
         OutlinedTextField(
@@ -100,13 +107,5 @@ fun ContactSupportForm(
         Text(texts.emailReason, style = small, color = colors.onSurfaceVariant)
         extra()
         Text(texts.privacyLine, style = small, color = colors.onSurfaceVariant)
-        if (problem != null) Text(texts.problem(problem), color = colors.error, modifier = Modifier.testTag("support_problem"))
-        if (controller.failed) Text(texts.failed, color = colors.error, modifier = Modifier.testTag("support_failed"))
-        controller.sentNumber?.let { Text(texts.sent(it), color = colors.primary, modifier = Modifier.testTag("support_sent")) }
-        if (wait > 0) Text(texts.wait((wait + 59) / 60), style = small, color = colors.onSurfaceVariant)
-        button(
-            texts.send, !controller.sending && wait == 0L && controller.message.isNotBlank(),
-            { controller.send(compose) }, Modifier.fillMaxWidth().testTag("support_send"),
-        )
     }
 }

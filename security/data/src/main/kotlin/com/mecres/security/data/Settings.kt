@@ -4,10 +4,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
 import com.mecres.security.risk.AlertOutbox
 import com.mecres.security.risk.AlertPrefs
+import com.mecres.security.risk.FailureReporter
 import com.mecres.security.risk.PendingAlert
 import com.mecres.security.risk.HeldStore
 import com.mecres.security.risk.HeldSummary
 import com.mecres.security.risk.QuietHours
+import com.mecres.security.risk.reportSafely
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -62,18 +64,19 @@ data class AppSettings(
 object SettingsSerializer : Serializer<AppSettings> {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
+    /** Set once at app start, before the first read. */
+    @Volatile var failures: FailureReporter = FailureReporter.None
+
     override val defaultValue = AppSettings()
 
     /** A damaged settings file falls back to defaults rather than crashing on every start. */
-    @Suppress("SwallowedException")
     override suspend fun readFrom(input: InputStream): AppSettings {
         val bytes = input.readBytes()
         if (bytes.isEmpty()) return defaultValue
         return try {
             json.decodeFromString(AppSettings.serializer(), bytes.decodeToString())
-        } catch (e: kotlinx.serialization.SerializationException) {
-            defaultValue
-        } catch (e: IllegalArgumentException) {
+        } catch (e: IllegalArgumentException) { // SerializationException is one too
+            failures.reportSafely("read-settings", e)
             defaultValue
         }
     }

@@ -21,8 +21,11 @@ class CallScreeningPolicy(
     scamPrefixes: List<String>,
     private val silenceLikelyScams: Boolean,
 ) {
-    private val blocked = blocklist.map { PhoneNumbers.normalize(it) }.toSet()
+    private val blocked = blocklist.map { PhoneNumbers.normalize(it) }.filter { it.isNotEmpty() }.toSet()
     private val prefixes = scamPrefixes.map { PhoneNumbers.normalize(it) }.filter { it.length >= 3 }
+
+    /** False while there is no number to compare calls with, so a warning could never fire. */
+    val hasNumberData: Boolean get() = blocked.isNotEmpty() || prefixes.isNotEmpty()
 
     fun decide(rawNumber: String?): CallDecision {
         if (rawNumber.isNullOrBlank()) return CallDecision.Allow

@@ -9,6 +9,7 @@ import com.mecres.core.common.AppScope
 import com.mecres.core.network.NetworkClients
 import com.mecres.core.network.WorkerApi
 import com.mecres.core.network.WorkerApiFactory
+import com.mecres.core.telemetry.ErrorReports
 import com.mecres.core.telemetry.TelemetryGate
 import com.mecres.security.alerts.AndroidAlertPresenter
 import com.mecres.security.alerts.FindingTexts
@@ -17,6 +18,7 @@ import com.mecres.security.alerts.WindowOverlayController
 import com.mecres.security.data.IntegrityStore
 import com.mecres.security.data.RoomAlertLog
 import com.mecres.security.data.RoomFindingStore
+import com.mecres.security.data.RoomHousekeeping
 import com.mecres.security.data.RoomSimStore
 import com.mecres.security.data.RoomSnapshotStore
 import com.mecres.security.data.SettingsAlertOutbox
@@ -34,16 +36,20 @@ import com.mecres.security.integrity.RoomIntegrityResults
 import com.mecres.security.model.SecurityConfig
 import com.mecres.security.model.SecurityEvents
 import com.mecres.security.passwords.PasswordManagerDetector
+import com.mecres.security.risk.AccessWatch
 import com.mecres.security.risk.AlertPipeline
 import com.mecres.security.risk.AlertRanker
 import com.mecres.security.risk.AppOpenRoutine
 import com.mecres.security.risk.CheckNow
+import com.mecres.security.risk.FailureReporter
 import com.mecres.security.risk.FindingReconciler
 import com.mecres.security.risk.RiskEngine
 import com.mecres.security.risk.ScanCoordinator
 import com.mecres.security.risk.SecurityConfigProvider
 import com.mecres.security.risk.SecurityJobs
 import com.mecres.security.risk.SummaryScheduler
+import com.mecres.security.risk.reportSafely
+import com.mecres.security.risk.watching
 import com.mecres.security.scanner.AndroidAppSource
 import com.mecres.security.shield.ScamChecker
 import com.mecres.security.shield.WarningSignRules
@@ -69,7 +75,18 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object AppModule {
     /** Failures in app-wide work are handled, never a crash (offline review, see AppScope). */
-    @Provides @Singleton fun appScope(): CoroutineScope = AppScope.create(Dispatchers.Default)
+    @Provides @Singleton fun appScope(failures: FailureReporter): CoroutineScope =
+        AppScope.create(Dispatchers.Default) { failures.reportSafely("app-scope", it) }
+
+    /** Caught failures go here. ErrorReports keeps consent and drops exception messages. */
+    @Provides @Singleton fun failureReporter(): FailureReporter = FailureReporter { step, error -> ErrorReports.report(error, step) }
+
+    /** One guard for every Android read, so stuck calls are counted in one place. Logs the step name only, never an app name. */
+    @Provides @Singleton fun operationGuard(): OperationGuard = OperationGuard(onHang = { Log.w("MecresGuard", "stuck: $it") })
+
+    @Provides @Singleton fun appSource(@ApplicationContext context: Context, failures: FailureReporter) = AndroidAppSource(context, failures)
+
+    @Provides @Singleton fun accessWatch(apps: AndroidAppSource, snapshots: RoomSnapshotStore, guard: OperationGuard) = AccessWatch(apps, snapshots, guard)
 
     @Provides @Named("versionName") fun versionName(): String = BuildConfig.VERSION_NAME
 
@@ -96,9 +113,9 @@ object AppModule {
             sdkThread = Executors.newSingleThreadExecutor { r -> Thread(r, "mecres-telemetry").apply { isDaemon = true } },
         )
 
-    @Provides @Singleton fun worker(): WorkerApi {
+    @Provides @Singleton fun worker(): WorkerApi = LazyWorkerApi {
         val host = BuildConfig.WORKER_BASE_URL.substringAfter("://").substringBefore('/')
-        return WorkerApiFactory.create(BuildConfig.WORKER_BASE_URL, NetworkClients.plain(setOf(host)))
+        WorkerApiFactory.create(BuildConfig.WORKER_BASE_URL, NetworkClients.plain(setOf(host)))
     }
 
     @Provides @Singleton fun tokens(@ApplicationContext context: Context): IntegrityTokens =
@@ -145,15 +162,17 @@ object AppModule {
         clock = { ZonedDateTime.now() },
     )
 
+    // One parameter per port of the scan pipeline.
+    @Suppress("LongParameterList")
     @Provides @Singleton
     fun coordinator(
         @ApplicationContext context: Context, device: AndroidDeviceSource, findings: RoomFindingStore, snapshots: RoomSnapshotStore,
         sims: RoomSimStore, playProtect: PlayProtectRepository, config: SecurityConfigProvider, pipeline: AlertPipeline,
-        outbox: SettingsAlertOutbox,
+        outbox: SettingsAlertOutbox, apps: AndroidAppSource, guard: OperationGuard, failures: FailureReporter,
     ) = ScanCoordinator(
-        apps = AndroidAppSource(context),
+        apps = apps,
         device = device,
-        sims = AndroidSimSource(context),
+        sims = AndroidSimSource(context, failures),
         findings = findings,
         snapshots = snapshots,
         simStore = sims,
@@ -165,14 +184,14 @@ object AppModule {
         onChange = pipeline,
         clock = { ZonedDateTime.now() },
         outbox = outbox,
-        // The step name only: never an app name.
-        guard = OperationGuard(onHang = { Log.w("MecresGuard", "stuck: $it") }),
+        guard = guard,
+        failures = failures,
     )
 
     @Provides @Singleton
     fun jobs(
         coordinator: ScanCoordinator, settings: SettingsRepository, changes: PackageChanges, findings: RoomFindingStore,
-        alerts: AndroidAlertPresenter,
+        alerts: AndroidAlertPresenter, access: AccessWatch, failures: FailureReporter, housekeeping: RoomHousekeeping,
     ) = SecurityJobs(
         scans = coordinator,
         watch = SettingsWatchStore(settings),
@@ -183,10 +202,15 @@ object AppModule {
         remind = { alerts.sideloadReminder(it) },
         prefs = { settings.current().alertPrefs() },
         clock = { ZonedDateTime.now() },
+        accessChanged = { access.changedPackages() },
+        failures = failures,
+        housekeeping = housekeeping,
     )
 
     @Provides @Singleton
-    fun backgroundJobs(jobs: SecurityJobs, playProtect: PlayProtectRepository, pipeline: AlertPipeline): BackgroundJobs = object : BackgroundJobs {
+    fun backgroundJobs(
+        jobs: SecurityJobs, playProtect: PlayProtectRepository, pipeline: AlertPipeline,
+    ): BackgroundJobs = object : BackgroundJobs {
         override suspend fun changeWatch() = jobs.changeWatch()
         override suspend fun fullScan() { jobs.fullScan() }
         override suspend fun deviceCheck() { jobs.deviceCheck() }
@@ -200,21 +224,22 @@ object AppModule {
      * "Check now" runs in the app's scope: leaving the screen mid-scan doesn't cancel it halfway,
      * and a failure comes back to the screen as an exception instead of crashing the app.
      */
-    @Provides @Singleton fun checkNow(jobs: SecurityJobs, scope: CoroutineScope): CheckNow {
+    @Provides @Singleton fun checkNow(jobs: SecurityJobs, scope: CoroutineScope, failures: FailureReporter): CheckNow {
         // Repeated taps join the scan already running.
-        val scan = SingleFlight(scope) { jobs.fullScan() }
+        val scan = SingleFlight(scope) { failures.watching("check-now") { jobs.fullScan() } }
         return CheckNow { scan.run() }
     }
 
     /** Section 13 "on app open": change watch or stale full scan, device check, Play Protect if due. */
     @Provides @Singleton
-    fun appOpen(jobs: SecurityJobs, scheduler: WorkScheduler, settings: SettingsRepository) = AppOpenRoutine(
+    fun appOpen(jobs: SecurityJobs, scheduler: WorkScheduler, settings: SettingsRepository, failures: FailureReporter) = AppOpenRoutine(
         onboardingDone = { settings.current().onboardingDone },
         scanIfStale = { jobs.onAppOpen() },
         changeWatch = { jobs.changeWatch() },
         deviceCheck = { jobs.deviceCheck() },
         requestIntegrityCheck = { scheduler.integrityOnAppOpen() },
         now = { Instant.now() },
+        failures = failures,
     )
 }
 

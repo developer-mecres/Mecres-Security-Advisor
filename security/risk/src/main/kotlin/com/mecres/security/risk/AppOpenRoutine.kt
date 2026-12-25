@@ -29,6 +29,7 @@ class AppOpenRoutine(
     private val requestIntegrityCheck: () -> Unit,
     private val now: () -> Instant,
     private val minGap: Duration = Duration.ofMinutes(1),
+    private val failures: FailureReporter = FailureReporter.None,
 ) {
     private val lock = Mutex()
     private var lastRun: Instant? = null
@@ -36,8 +37,9 @@ class AppOpenRoutine(
     /** Rotating the phone or coming back from the share sheet re-opens the screen: at most once a minute. */
     suspend fun run(): AppOpenRun = lock.withLock {
         val t = now()
-        val last = lastRun
-        if (!onboardingDone() || (last != null && Duration.between(last, t) < minGap)) return@withLock AppOpenRun(emptyList(), emptyList(), skipped = true)
+        // Not when the clock went back: the last run then looks like the future.
+        val tooSoon = lastRun?.let { !t.isBefore(it) && Duration.between(it, t) < minGap } ?: false
+        if (tooSoon || !onboardingDone()) return@withLock AppOpenRun(emptyList(), emptyList(), skipped = true)
         lastRun = t
         val ran = mutableListOf<String>()
         val failed = mutableListOf<String>()
@@ -46,8 +48,9 @@ class AppOpenRoutine(
                 block(); ran += name
             } catch (e: CancellationException) {
                 throw e
-            } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 failed += name // retried by its WorkManager job or the next app open
+                failures.reportSafely("app-open-$name", e)
             }
         }
         step("integrity") { requestIntegrityCheck() }

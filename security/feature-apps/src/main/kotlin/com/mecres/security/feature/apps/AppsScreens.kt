@@ -19,13 +19,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,7 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -43,14 +38,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.mecres.core.designsystem.MecresTheme
-import com.mecres.core.ui.AmberBox
 import com.mecres.core.ui.ChoiceChips
 import com.mecres.core.ui.MecresCard
 import com.mecres.core.ui.NavRow
-import com.mecres.core.ui.PrimaryButton
-import com.mecres.core.ui.QuietButton
-import com.mecres.core.ui.SecondaryButton
-import com.mecres.security.alerts.FixIntents
 import com.mecres.security.data.RoomFindingStore
 import com.mecres.security.data.RoomSnapshotStore
 import com.mecres.security.model.AppSnapshot
@@ -59,10 +49,10 @@ import com.mecres.security.model.PermFlag
 import com.mecres.security.risk.SecurityConfigProvider
 import com.mecres.security.resources.R
 import com.mecres.security.risk.CheckNow
-import com.mecres.security.risk.FixAction
-import com.mecres.security.risk.InstallSource
-import com.mecres.security.risk.SourceKind
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -78,17 +68,29 @@ class AppsViewModel @Inject constructor(
     private val snapshots: RoomSnapshotStore,
     private val config: SecurityConfigProvider,
     private val checkNow: CheckNow,
+    private val appScope: CoroutineScope,
 ) : ViewModel() {
     val data: StateFlow<AppsData> = combine(snapshots.observe(), findings.observe()) { a, f -> AppsData(a, f) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppsData(emptyList(), emptyList()))
 
+    private val trustActions = TrustActions({ pkg, on -> snapshots.setUserTrusted(pkg, on) }, { checkNow.run() }, HandledErrors::report)
+    private val _trustFailed = MutableSharedFlow<TrustResult>(extraBufferCapacity = 1)
+
+    /** A trust change that wasn't saved, or was saved but not rechecked. */
+    val trustFailed: SharedFlow<TrustResult> = _trustFailed
+
     fun trustedStores() = config.current().trustedStores
 
     /** "I trust this app": the finding drops to P3 and the daily reminder stops (section 6). */
-    fun trust(pkg: String) {
-        viewModelScope.launch {
-            snapshots.setUserTrusted(pkg, true)
-            checkNow.run()
+    fun trust(pkg: String) = setTrust(pkg, true)
+
+    fun untrust(pkg: String) = setTrust(pkg, false)
+
+    /** In the app's scope: leaving the screen must not stop the change halfway. */
+    private fun setTrust(pkg: String, trusted: Boolean) {
+        appScope.launch {
+            val result = trustActions.set(pkg, trusted)
+            if (result != TrustResult.DONE) _trustFailed.tryEmit(result)
         }
     }
 }
@@ -107,7 +109,7 @@ fun permDescription(f: PermFlag) = stringResource(
     when (f) {
         PermFlag.SMS -> R.string.perm_sms_d; PermFlag.NOTIF -> R.string.perm_notif_d; PermFlag.A11Y -> R.string.perm_acc_d
         PermFlag.MIC -> R.string.perm_mic_d; PermFlag.CAM -> R.string.perm_cam_d; PermFlag.LOC -> R.string.perm_loc_d
-        PermFlag.INSTALL_UNKNOWN -> R.string.dev_unknown
+        PermFlag.INSTALL_UNKNOWN -> R.string.perm_unknown_d
     },
 )
 
@@ -164,69 +166,6 @@ fun AppsScreen(data: AppsData, onOpen: (String) -> Unit, onSensors: () -> Unit) 
         }
         item { MecresCard { NavRow(stringResource(R.string.apps_sensors), stringResource(R.string.apps_sensors_sub), onSensors, icon = Icons.Filled.Mic) } }
     }
-}
-
-/** App details (prototype "appDetail"). Uninstall goes through Android's own dialog. */
-@Composable
-fun AppDetailScreen(pkg: String, data: AppsData, trustedStores: Set<String>, onTrust: (String) -> Unit) {
-    val context = LocalContext.current
-    val c = MecresTheme.colors
-    val app = data.apps.firstOrNull { it.packageName == pkg } ?: return
-    val flag = AppsPresenter.flagsBySubject(data.findings)[pkg]
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            LetterAvatar(app.label, Modifier.size(52.dp))
-            Column {
-                Text(app.label, style = MaterialTheme.typography.titleLarge)
-                Text(
-                    stringResource(
-                        when (InstallSource.describe(app, trustedStores)) {
-                            SourceKind.PLAY_STORE -> R.string.detail_from_play
-                            SourceKind.OTHER_TRUSTED_STORE -> R.string.detail_from_other_store
-                            SourceKind.PREINSTALLED -> R.string.detail_preinstalled
-                            SourceKind.TRANSFERRED, SourceKind.OUTSIDE_STORE -> R.string.detail_outside_store
-                        },
-                    ),
-                    color = c.sub, style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
-        when {
-            app.userTrusted -> AmberBox(stringResource(R.string.detail_trusted))
-            flag == AppFlag.OUTSIDE_STORE -> AmberBox(stringResource(R.string.detail_note_unknown), icon = Icons.Filled.Warning)
-            flag == AppFlag.ODD_ACCESS -> AmberBox(stringResource(R.string.finding_odd_body), icon = Icons.Filled.Warning)
-        }
-        val uses = PermFlag.entries.filter { it in app.flags && it != PermFlag.INSTALL_UNKNOWN }
-        if (uses.isNotEmpty()) {
-            MecresCard {
-                Text(stringResource(R.string.detail_can_use), style = MaterialTheme.typography.labelLarge, color = c.label)
-                uses.forEach { p ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Column(Modifier.weight(1f)) {
-                            Text(permTitle(p), style = MaterialTheme.typography.titleSmall)
-                            Text(permDescription(p), color = c.sub, style = MaterialTheme.typography.bodySmall)
-                        }
-                        OutlinedButton(onClick = { FixIntents.launch(context, FixIntents.forAction(context, turnOff(p), pkg)) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(stringResource(R.string.detail_turn_off))
-                        }
-                    }
-                }
-                Text(stringResource(R.string.detail_turn_off_note), color = c.sub, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        PrimaryButton(
-            stringResource(R.string.detail_uninstall), { FixIntents.launch(context, FixIntents.forAction(context, FixAction.UNINSTALL, pkg)) },
-            Modifier.fillMaxWidth(), icon = Icons.Filled.Delete, amber = flag == AppFlag.OUTSIDE_STORE,
-        )
-        SecondaryButton(stringResource(R.string.common_open_settings), { FixIntents.launch(context, FixIntents.forAction(context, FixAction.APP_DETAILS, pkg)) }, Modifier.fillMaxWidth(), icon = Icons.Filled.Settings)
-        if (flag == AppFlag.OUTSIDE_STORE && !app.userTrusted) QuietButton(stringResource(R.string.detail_trust_app), { onTrust(pkg) }, Modifier.fillMaxWidth())
-    }
-}
-
-private fun turnOff(p: PermFlag): FixAction = when (p) {
-    PermFlag.A11Y -> FixAction.ACCESSIBILITY_SETTINGS
-    PermFlag.NOTIF -> FixAction.NOTIFICATION_ACCESS_SETTINGS
-    else -> FixAction.APP_DETAILS
 }
 
 /** Mic, camera and location (prototype "sensors"). We see who is allowed, not live use. */

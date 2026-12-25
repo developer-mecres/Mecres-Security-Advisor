@@ -30,6 +30,9 @@ class SecurityJobsTest {
         val findings = InMemoryFindingStore()
         val reminded = mutableListOf<String>()
         var prefs = AlertPrefs()
+        var access: suspend () -> Set<String> = { emptySet() }
+        val reported = mutableListOf<String>()
+        var prune: suspend () -> Unit = {}
     }
 
     private fun jobs(f: Fixture, at: Instant = now) = SecurityJobs(
@@ -45,6 +48,9 @@ class SecurityJobsTest {
         remind = { f.reminded += it.subject },
         prefs = { f.prefs },
         clock = { at.atZone(zone) },
+        accessChanged = { f.access() },
+        failures = { step, _ -> f.reported += step },
+        housekeeping = { f.prune() },
     )
 
     @Test fun `no change since last look does nothing`() = runTest {
@@ -59,6 +65,44 @@ class SecurityJobsTest {
         jobs(f).changeWatch()
         assertThat(f.scans.calls).containsExactly("partial:[com.quickloan.pro]")
         assertThat(f.state.lastSequence).isEqualTo(7)
+    }
+
+    @Test fun `an app whose access changed is rescanned even when no package changed`() = runTest {
+        val f = Fixture()
+        f.access = { setOf("com.quickloan.pro") }
+        jobs(f).changeWatch()
+        assertThat(f.scans.calls).containsExactly("partial:[com.quickloan.pro]")
+        assertThat(f.state.lastSequence).isEqualTo(5)
+    }
+
+    @Test fun `an app both updated and given access is rescanned once`() = runTest {
+        val f = Fixture()
+        f.changed = ChangedPackagesResult(7, listOf("com.a", "com.b"))
+        f.access = { setOf("com.b", "com.c") }
+        jobs(f).changeWatch()
+        assertThat(f.scans.calls).containsExactly("partial:[com.a, com.b, com.c]")
+        assertThat(f.state.lastSequence).isEqualTo(7)
+    }
+
+    @Test fun `a failed access read is reported and installs are still scanned`() = runTest {
+        val f = Fixture()
+        f.changed = ChangedPackagesResult(7, listOf("com.a"))
+        f.access = { error("settings unavailable") }
+        jobs(f).changeWatch()
+        assertThat(f.scans.calls).containsExactly("partial:[com.a]")
+        assertThat(f.reported).containsExactly("access-watch")
+    }
+
+    @Test fun `old rows are tidied after a full scan, and failing to is reported, not fatal`() = runTest {
+        val f = Fixture()
+        var pruned = 0
+        f.prune = { pruned++ }
+        jobs(f).fullScan()
+        assertThat(pruned).isEqualTo(1)
+        f.prune = { error("disk full") }
+        jobs(f).fullScan()
+        assertThat(f.reported).containsExactly("housekeeping")
+        assertThat(f.state.lastFullScan).isEqualTo(now)
     }
 
     @Test fun `a reboot means a full scan, then the sequence and boot count are saved`() = runTest {

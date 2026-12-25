@@ -1,6 +1,8 @@
 package com.mecres.securityadvisor
 
 import android.widget.Toast
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Help
@@ -200,7 +204,8 @@ private fun NavHostController.handleStart(t: StartTarget) {
 @Composable
 private fun DrawerItems(current: String?, onGo: (String) -> Unit) {
     val c = MecresTheme.colors
-    Column(Modifier.padding(12.dp)) {
+    // Scrolls: in landscape or with large text the lower items would otherwise be unreachable.
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp)) {
         Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 16.dp)) {
             androidx.compose.foundation.Image(painterResource(if (c.isDark) R.drawable.ic_mecres_symbol_dark else R.drawable.ic_mecres_symbol_light), null, Modifier.size(48.dp))
             Column(Modifier.padding(start = 12.dp)) {
@@ -234,7 +239,8 @@ private fun TopBar(
     val home: com.mecres.security.feature.home.HomeViewModel = activityViewModel()
     var menu by remember { mutableStateOf(false) }
     TopAppBar(
-        title = { Text(title, maxLines = 1) },
+        // Shrinks at large text sizes instead of dropping the end of the name.
+        title = { Text(title, maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 22.sp)) },
         navigationIcon = {
             if (topLevel && showMenuButton) IconButton(onMenu) { Icon(Icons.Filled.Menu, stringResource(R.string.sa_open_menu)) }
             else if (!topLevel) IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) }

@@ -3,6 +3,8 @@ package com.mecres.securityadvisor
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -28,6 +30,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     @Inject lateinit var settings: SettingsRepository
+    @Inject lateinit var events: TelemetryEvents
 
     private val start = mutableStateOf<StartTarget?>(null)
 
@@ -35,6 +38,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         start.value = StartTarget.from(intent)
+        events.watchScans()
         // New support replies: on launch and every 15 minutes while the app is on screen.
         val support = SupportController.get(this, "security", BuildConfig.VERSION_NAME)
         lifecycleScope.launch {
@@ -59,6 +63,22 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         (application as? SecurityAdvisorApp)?.onAppOpened()
+        if (!recreating) events.appOpened() // rotating the phone is not another app open
+        recreating = false
+    }
+
+    override fun onStop() {
+        recreating = isChangingConfigurations
+        super.onStop()
+    }
+
+    /** Hidden switch marking this phone as internal: volume up three times, then down three times. */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (event.repeatCount == 0 && internalSwitch.onKey(keyCode, event.eventTime)) {
+            val on = InternalDevice.toggle(this)
+            Toast.makeText(this, "Internal test device: ${if (on) "on" else "off"}", Toast.LENGTH_LONG).show()
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -66,7 +86,18 @@ class MainActivity : AppCompatActivity() {
         start.value = StartTarget.from(intent)
     }
 
+    private val internalSwitch = SecretSequence(
+        List(SWITCH_PRESSES) { KeyEvent.KEYCODE_VOLUME_UP } + List(SWITCH_PRESSES) { KeyEvent.KEYCODE_VOLUME_DOWN },
+        SWITCH_WINDOW_MILLIS,
+    )
+
     companion object {
+        private const val SWITCH_PRESSES = 3
+        private const val SWITCH_WINDOW_MILLIS = 8_000L
+
+        /** Set while the activity is being rebuilt; main thread only. */
+        private var recreating = false
+
         const val EXTRA_DEST = "com.mecres.securityadvisor.DEST"
         const val DEST_HELP = "help"
 

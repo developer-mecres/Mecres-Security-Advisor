@@ -84,4 +84,26 @@ class AppOpenRoutineTest {
         val e = runCatching { routine.run() }.exceptionOrNull()
         assertThat(e).isInstanceOf(CancellationException::class.java)
     }
+
+    @Test fun `after the clock is moved back, opening the app still checks`() = runTest {
+        val f = F()
+        val r = f.routine()
+        r.run()
+        f.now = f.now.minus(Duration.ofDays(30))
+        assertThat(r.run().skipped).isFalse()
+        assertThat(r.run().skipped).isTrue()
+    }
+
+    @Test fun `a failed step is reported, and a broken reporter changes nothing`() = runTest {
+        val reported = mutableListOf<String>()
+        fun routine(reporter: FailureReporter) = AppOpenRoutine(
+            onboardingDone = { true }, scanIfStale = { error("boom") }, changeWatch = {}, deviceCheck = {},
+            requestIntegrityCheck = {}, now = { T0 }, failures = reporter,
+        )
+        routine { step, _ -> reported += step }.run()
+        assertThat(reported).containsExactly("app-open-scan")
+        val r = routine { _, _ -> error("reporter broke") }.run()
+        assertThat(r.failed).containsExactly("scan")
+        assertThat(r.ran).containsExactly("integrity", "device")
+    }
 }

@@ -6,14 +6,16 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.telephony.SubscriptionManager
 import androidx.core.content.ContextCompat
+import com.mecres.security.risk.FailureReporter
 import com.mecres.security.risk.SimInfo
 import com.mecres.security.risk.SimSource
+import com.mecres.security.risk.reportSafely
 
 /**
  * SIM fingerprint input (section 4). Without READ_PHONE_STATE (optional in onboarding) it reads
  * nothing, and the check decides nothing. ICCID isn't readable on API 29+, and only a hash is kept.
  */
-class AndroidSimSource(private val context: Context) : SimSource {
+class AndroidSimSource(private val context: Context, private val failures: FailureReporter = FailureReporter.None) : SimSource {
     @SuppressLint("MissingPermission")
     override suspend fun read(): List<SimInfo> {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) return emptyList()
@@ -32,7 +34,7 @@ class AndroidSimSource(private val context: Context) : SimSource {
                     mccMnc = it.mccString.orEmpty() + it.mncString.orEmpty(),
                 )
             }
-        }.getOrDefault(emptyList())
+        }.onFailure { failures.reportSafely("read-sim", it) }.getOrDefault(emptyList())
     }
 
     private fun airplaneModeOn(): Boolean =

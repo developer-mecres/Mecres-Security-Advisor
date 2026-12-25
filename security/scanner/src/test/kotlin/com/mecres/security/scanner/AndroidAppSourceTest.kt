@@ -32,6 +32,8 @@ class AndroidAppSourceTest {
                 packageName = pkg
                 flags = if (system) ApplicationInfo.FLAG_SYSTEM else 0
                 nonLocalizedLabel = label
+                // Robolectric's own temp path would look like a maker's preload folder on Linux.
+                sourceDir = "/data/app/$pkg/base.apk"
             }
         }
         shadowOf(pm).installPackage(info)
@@ -64,6 +66,52 @@ class AndroidAppSourceTest {
         Settings.Secure.putString(context.contentResolver, "enabled_notification_listeners", "com.fitwatch/com.fitwatch.Svc")
         val app = AndroidAppSource(context).all().single { it.packageName == "com.fitwatch" }
         assertThat(PermFlag.NOTIF in app.flags).isTrue()
+    }
+
+    private suspend fun verified(pkg: String) = AndroidAppSource(context).all().single { it.packageName == pkg }.sourceVerified
+
+    @Test fun `a store that came with the phone is a verified source`() = runTest {
+        install("com.android.vending", system = true, installer = null)
+        install("com.bank")
+        assertThat(verified("com.bank")).isTrue()
+    }
+
+    @Test fun `an ordinary app using a store's name is not a verified source`() = runTest {
+        install("com.amazon.venezia", installer = null)
+        install("com.quickloan.pro", installer = "com.amazon.venezia")
+        assertThat(verified("com.quickloan.pro")).isFalse()
+    }
+
+    @Test fun `an installer that is no longer on the phone is not a verified source`() = runTest {
+        install("com.quickloan.pro", installer = "com.amazon.venezia")
+        assertThat(verified("com.quickloan.pro")).isFalse()
+    }
+
+    @Test fun `an installer that came from the phone's own Play Store is verified`() = runTest {
+        install("com.android.vending", system = true, installer = null)
+        install("com.vivo.easyshare")
+        install("com.moved", installer = "com.vivo.easyshare")
+        assertThat(verified("com.moved")).isTrue()
+    }
+
+    @Test fun `a Play Store that is not part of the system verifies nothing`() = runTest {
+        install("com.android.vending", installer = null)
+        install("com.vivo.easyshare")
+        install("com.moved", installer = "com.vivo.easyshare")
+        assertThat(verified("com.vivo.easyshare")).isFalse()
+        assertThat(verified("com.moved")).isFalse()
+    }
+
+    @Test fun `app names are cleaned before they are stored`() = runTest {
+        install("com.trick", label = "Bank\n\u202EApp")
+        assertThat(AndroidAppSource(context).only(listOf("com.trick")).single().label).isEqualTo("Bank App")
+    }
+
+    @Test fun `reads accessibility and notification access for the change watch`() = runTest {
+        Settings.Secure.putString(context.contentResolver, "enabled_notification_listeners", "com.fitwatch/com.fitwatch.Svc")
+        val access = AndroidAppSource(context).specialAccess()
+        assertThat(access.notificationListeners).containsExactly("com.fitwatch")
+        assertThat(access.accessibility).isEmpty()
     }
 
     @Test fun `only reads the packages asked for`() = runTest {

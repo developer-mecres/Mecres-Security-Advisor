@@ -1,5 +1,6 @@
 package com.mecres.security.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -7,6 +8,9 @@ import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+
+/** One app's access bits, without loading the whole row. */
+data class PackageFlags(@ColumnInfo(name = "package") val pkg: String, @ColumnInfo(name = "perm_flags") val flags: Int)
 
 @Dao
 interface AppSnapshotDao {
@@ -16,6 +20,12 @@ interface AppSnapshotDao {
     @Query("SELECT * FROM app_snapshot ORDER BY label COLLATE NOCASE")
     fun observe(): Flow<List<AppSnapshotEntity>>
 
+    @Query("SELECT package FROM app_snapshot")
+    suspend fun packages(): List<String>
+
+    @Query("SELECT package, perm_flags FROM app_snapshot")
+    suspend fun flags(): List<PackageFlags>
+
     @Query("SELECT package FROM app_snapshot WHERE user_trusted = 1")
     suspend fun trusted(): List<String>
 
@@ -23,9 +33,6 @@ interface AppSnapshotDao {
 
     @Query("DELETE FROM app_snapshot WHERE package IN (:packages)")
     suspend fun delete(packages: List<String>)
-
-    @Query("DELETE FROM app_snapshot")
-    suspend fun clear()
 
     @Query("UPDATE app_snapshot SET user_trusted = :trusted WHERE package = :pkg")
     suspend fun setTrusted(pkg: String, trusted: Boolean)
@@ -48,6 +55,9 @@ interface FindingDao {
     @Insert suspend fun insert(item: FindingEntity): Long
 
     @Update suspend fun update(item: FindingEntity)
+
+    @Query("DELETE FROM finding WHERE state = 'FIXED' AND last_seen < :before")
+    suspend fun deleteFixed(before: Long)
 }
 
 @Dao
@@ -91,6 +101,13 @@ interface IntegrityDao {
     fun observeLatest(): Flow<IntegrityResultEntity?>
 
     @Insert suspend fun insert(item: IntegrityResultEntity)
+
+    @Query("DELETE FROM integrity_result WHERE checked_at > :after")
+    suspend fun deleteAfter(after: Long)
+
+    /** Always keeps the newest row: it is the verdict on screen. */
+    @Query("DELETE FROM integrity_result WHERE checked_at < :before AND id NOT IN (SELECT id FROM integrity_result ORDER BY checked_at DESC LIMIT 1)")
+    suspend fun deleteOld(before: Long)
 }
 
 @Dao
@@ -99,4 +116,7 @@ interface AlertLogDao {
     suspend fun count(severity: String, since: Long): Int
 
     @Insert suspend fun insert(item: AlertLogEntity)
+
+    @Query("DELETE FROM alert_log WHERE shown_at < :before OR shown_at > :after")
+    suspend fun deleteOutside(before: Long, after: Long)
 }

@@ -5,8 +5,11 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
+import com.mecres.core.telemetry.ErrorReports
+import com.mecres.security.risk.OperationHung
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import java.io.IOException
 
 /** Shared body: run the job, retry on failure (never crash the process from background). */
 abstract class JobWorker(context: Context, params: WorkerParameters, private val jobs: BackgroundJobs) : CoroutineWorker(context, params) {
@@ -17,10 +20,15 @@ abstract class JobWorker(context: Context, params: WorkerParameters, private val
         Result.success()
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
-    } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
         // A background job must never crash the app; WorkManager retries with backoff.
-        if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
+        val retry = runAttemptCount < MAX_ATTEMPTS
+        if (!(retry && isFlakyNetwork(e))) runCatching { jobs.reportFailure(javaClass.simpleName, e) }
+        if (retry) Result.retry() else Result.failure()
     }
+
+    /** Being offline or on a weak signal is normal: only worth reporting once the retries run out. */
+    private fun isFlakyNetwork(e: Exception) = e is IOException && e !is OperationHung
 
     companion object { const val MAX_ATTEMPTS = 3 }
 }
@@ -33,12 +41,8 @@ abstract class JobWorker(context: Context, params: WorkerParameters, private val
     override suspend fun run(jobs: BackgroundJobs) = jobs.fullScan()
 }
 
+/** Device settings, SIM and the last Play Protect verdict, hourly (section 13). */
 @HiltWorker class DeviceCheckWorker @AssistedInject constructor(@Assisted c: Context, @Assisted p: WorkerParameters, jobs: BackgroundJobs) : JobWorker(c, p, jobs) {
-    override suspend fun run(jobs: BackgroundJobs) = jobs.deviceCheck()
-}
-
-/** SIM is part of the device check; this runs it hourly (section 13). */
-@HiltWorker class SimCheckWorker @AssistedInject constructor(@Assisted c: Context, @Assisted p: WorkerParameters, jobs: BackgroundJobs) : JobWorker(c, p, jobs) {
     override suspend fun run(jobs: BackgroundJobs) = jobs.deviceCheck()
 }
 
@@ -64,7 +68,6 @@ object JobWorkers {
         ChangeWatchWorker::class.java.name -> ChangeWatchWorker(c, p, jobs)
         DailyScanWorker::class.java.name -> DailyScanWorker(c, p, jobs)
         DeviceCheckWorker::class.java.name -> DeviceCheckWorker(c, p, jobs)
-        SimCheckWorker::class.java.name -> SimCheckWorker(c, p, jobs)
         SideloadReminderWorker::class.java.name -> SideloadReminderWorker(c, p, jobs)
         IntegrityWorker::class.java.name -> IntegrityWorker(c, p, jobs)
         RemoteConfigWorker::class.java.name -> RemoteConfigWorker(c, p, jobs)

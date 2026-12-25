@@ -26,6 +26,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.mecres.core.designsystem.MecresTheme
@@ -41,6 +42,7 @@ import com.mecres.security.resources.R
 import com.mecres.security.risk.FixAction
 import com.mecres.security.risk.PatchAge
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -98,18 +100,32 @@ class DeviceChecksViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Re-read on every screen visit: the user may have just changed a setting. */
-    fun refresh() { viewModelScope.launch { live.value = device.read() } }
+    fun refresh() {
+        viewModelScope.launch {
+            try {
+                live.value = device.read()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                HandledErrors.report("read-device", e)
+            }
+        }
+    }
 }
 
 @Composable
-fun DeviceChecksScreen(vm: DeviceChecksViewModel) {
-    androidx.compose.runtime.LaunchedEffect(Unit) { vm.refresh() }
+fun DeviceChecksScreen(vm: DeviceChecksViewModel, onLeftForFix: (FixAction) -> Unit = {}) {
+    // On every resume, so coming back from a settings page shows the new state.
+    LifecycleResumeEffect(vm) {
+        vm.refresh()
+        onPauseOrDispose {}
+    }
     val rows by vm.rows.collectAsStateWithLifecycle()
-    DeviceChecksContent(rows, LocalTime.now())
+    DeviceChecksContent(rows, LocalTime.now(), onLeftForFix)
 }
 
 @Composable
-fun DeviceChecksContent(rows: List<DeviceRow>, checkedAt: LocalTime) {
+fun DeviceChecksContent(rows: List<DeviceRow>, checkedAt: LocalTime, onLeftForFix: (FixAction) -> Unit = {}) {
     val context = LocalContext.current
     val c = MecresTheme.colors
     val warnCount = rows.count { it.warn }
@@ -133,7 +149,7 @@ fun DeviceChecksContent(rows: List<DeviceRow>, checkedAt: LocalTime) {
                         Text(title(row), style = MaterialTheme.typography.titleSmall)
                         Text(line(row), style = MaterialTheme.typography.bodySmall, color = c.sub)
                         action(row)?.let { (label, act) ->
-                            SecondaryButton(label, { FixIntents.launch(context, FixIntents.forAction(context, act, null)) })
+                            SecondaryButton(label, { if (FixIntents.launch(context, FixIntents.forAction(context, act, null))) onLeftForFix(act) })
                         }
                     }
                 }

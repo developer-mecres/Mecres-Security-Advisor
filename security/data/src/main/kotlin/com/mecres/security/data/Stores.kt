@@ -9,6 +9,7 @@ import com.mecres.security.model.PermFlags
 import com.mecres.security.model.Severity
 import com.mecres.security.risk.AlertLog
 import com.mecres.security.risk.FindingStore
+import com.mecres.security.risk.Housekeeping
 import com.mecres.security.risk.SimStore
 import com.mecres.security.risk.SnapshotStore
 import kotlinx.coroutines.flow.Flow
@@ -32,11 +33,12 @@ internal fun Finding.toEntity(id: Long) = FindingEntity(
 
 internal fun AppSnapshotEntity.toModel() = AppSnapshot(
     pkg, label, versionCode, installer, initiatingInstaller, isSystem, isUpdatedSystem,
-    Instant.ofEpochMilli(firstInstall), Instant.ofEpochMilli(lastUpdate), PermFlags(permFlags), userTrusted,
+    Instant.ofEpochMilli(firstInstall), Instant.ofEpochMilli(lastUpdate), PermFlags(permFlags), userTrusted, isTrustedSource,
 )
 
-internal fun AppSnapshot.toEntity(trustedSource: Boolean, userTrusted: Boolean) = AppSnapshotEntity(
-    packageName, label, versionCode, installer, initiatingInstaller, isSystem, isUpdatedSystem, trustedSource,
+/** is_trusted_source holds [AppSnapshot.sourceVerified]. */
+internal fun AppSnapshot.toEntity(userTrusted: Boolean) = AppSnapshotEntity(
+    packageName, label, versionCode, installer, initiatingInstaller, isSystem, isUpdatedSystem, sourceVerified,
     firstInstall.toEpochMilli(), lastUpdate.toEpochMilli(), flags.bits, userTrusted,
 )
 
@@ -69,38 +71,51 @@ class RoomFindingStore(private val db: SecurityDatabase) : FindingStore {
     }
 }
 
-class RoomSnapshotStore(private val db: SecurityDatabase, private val trustedStores: () -> Set<String> = { emptySet() }) : SnapshotStore {
+class RoomSnapshotStore(private val db: SecurityDatabase) : SnapshotStore {
     private val dao = db.apps()
     private val state = db.deviceState()
 
     override suspend fun knownPackagesOrNull(): Set<String>? =
-        if (state.get(KEY_FIRST_SCAN) == null) null else dao.all().map { it.pkg }.toSet()
+        if (state.get(KEY_FIRST_SCAN) == null) null else dao.packages().toSet()
 
     override suspend fun all(): List<AppSnapshot> = dao.all().map { it.toModel() }
 
     fun observe(): Flow<List<AppSnapshot>> = dao.observe().map { list -> list.map { it.toModel() } }
+
+    override suspend fun flags(): Map<String, PermFlags> = dao.flags().associate { it.pkg to PermFlags(it.flags) }
 
     override suspend fun trusted(): Set<String> = dao.trusted().toSet()
 
     suspend fun setUserTrusted(pkg: String, trusted: Boolean) = dao.setTrusted(pkg, trusted)
 
     override suspend fun replaceAll(apps: List<AppSnapshot>) = db.withTransaction {
-        val trusted = dao.trusted().toSet()
-        dao.clear()
-        dao.upsert(apps.map { it.toEntity(isTrusted(it), it.packageName in trusted || it.userTrusted) })
+        val old = dao.all().associateBy { it.pkg }
+        saveChanged(apps, old)
+        deleteInChunks(old.keys - apps.map { it.packageName }.toSet())
         state.put(DeviceStateEntity(KEY_FIRST_SCAN, "1", System.currentTimeMillis()))
     }
 
-    override suspend fun upsert(apps: List<AppSnapshot>) {
-        val trusted = dao.trusted().toSet()
-        dao.upsert(apps.map { it.toEntity(isTrusted(it), it.packageName in trusted || it.userTrusted) })
+    override suspend fun upsert(apps: List<AppSnapshot>) = db.withTransaction { saveChanged(apps, dao.all().associateBy { it.pkg }) }
+
+    override suspend fun remove(packages: Collection<String>) = db.withTransaction { deleteInChunks(packages) }
+
+    /**
+     * Writes only rows that differ, so an unchanged phone causes no writes and no screen refresh.
+     * For an app already stored, the row's own "I trust this app" wins: the user may have changed
+     * it while the scan was running.
+     */
+    private suspend fun saveChanged(apps: List<AppSnapshot>, old: Map<String, AppSnapshotEntity>) {
+        val changed = apps.map { it.toEntity(old[it.packageName]?.userTrusted ?: it.userTrusted) }.filter { old[it.pkg] != it }
+        if (changed.isNotEmpty()) dao.upsert(changed)
     }
 
-    override suspend fun remove(packages: Collection<String>) = dao.delete(packages.toList())
+    /** SQLite limits how many values one statement can take. */
+    private suspend fun deleteInChunks(packages: Collection<String>) = packages.chunked(MAX_SQL_VALUES).forEach { dao.delete(it) }
 
-    private fun isTrusted(a: AppSnapshot) = listOfNotNull(a.installer, a.initiatingInstaller).any { it in trustedStores() }
-
-    companion object { const val KEY_FIRST_SCAN = "first_full_scan_done" }
+    companion object {
+        const val KEY_FIRST_SCAN = "first_full_scan_done"
+        private const val MAX_SQL_VALUES = 500
+    }
 }
 
 class RoomSimStore(private val db: SecurityDatabase, private val now: () -> Instant) : SimStore {
@@ -138,6 +153,18 @@ class IntegrityStore(private val db: SecurityDatabase) {
 
     fun observe(): Flow<IntegrityRecord?> = db.integrity().observeLatest().map { e -> e?.let { IntegrityRecord(Instant.ofEpochMilli(it.checkedAt), it.playProtect, it.appRecognition) } }
 
-    suspend fun save(at: Instant, playProtect: String?, appRecognition: String?) =
+    /** A row dated in the future (the clock was wrong) would stay "latest" and hide this one: it goes first. */
+    suspend fun save(at: Instant, playProtect: String?, appRecognition: String?) = db.withTransaction {
+        db.integrity().deleteAfter(at.toEpochMilli())
         db.integrity().insert(IntegrityResultEntity(checkedAt = at.toEpochMilli(), playProtect = playProtect, appRecognition = appRecognition))
+    }
+}
+
+/** Deletes rows past their use; see [Housekeeping] for how long each is kept. */
+class RoomHousekeeping(private val db: SecurityDatabase) : Housekeeping {
+    override suspend fun prune(now: Instant) = db.withTransaction {
+        db.findings().deleteFixed(now.minus(Housekeeping.KEEP_FIXED).toEpochMilli())
+        db.alertLog().deleteOutside(now.minus(Housekeeping.KEEP_ALERT_LOG).toEpochMilli(), now.plus(Housekeeping.FUTURE_SLACK).toEpochMilli())
+        db.integrity().deleteOld(now.minus(Housekeeping.KEEP_INTEGRITY).toEpochMilli())
+    }
 }

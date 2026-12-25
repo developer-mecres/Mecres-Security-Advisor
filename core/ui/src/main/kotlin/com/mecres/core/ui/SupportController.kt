@@ -15,6 +15,7 @@ import java.util.UUID
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -58,6 +59,11 @@ class SupportController(
     private var request: Pair<String, String>? = null
     private var refreshing = false
 
+    /** Parent of the requests in flight; [clear] cancels it so none can bring cleared data back. */
+    private var session = newSession()
+
+    private fun newSession() = SupervisorJob(scope.coroutineContext[Job])
+
     val openTicket: StoredTicket? get() = data.tickets.firstOrNull { it.id == openId }
 
     /** Seconds until Send is allowed again. */
@@ -85,7 +91,7 @@ class SupportController(
         val id = request?.takeIf { it.first == key }?.second ?: newId()
         request = key to id
         sending = true
-        scope.launch {
+        scope.launch(session) {
             val reply = withContext(io) { http.post("/v1/support", SupportRelay.createBody(app, full, address, version, id, os)) }
             sending = false
             val ticket = reply?.takeIf { it.status == 200 || it.status == 201 }?.let { SupportJson.created(it.body) }
@@ -109,7 +115,7 @@ class SupportController(
         val ask = data.refreshSet(Instant.now())
         if (refreshing || ask.isEmpty()) return
         refreshing = true
-        scope.launch {
+        scope.launch(session) {
             val reply = withContext(io) { http.post("/v1/tickets", SupportRelay.listBody(ask)) }
             refreshing = false
             val updates = reply?.takeIf { it.status == 200 }?.let { SupportJson.updates(it.body) }
@@ -124,7 +130,7 @@ class SupportController(
         messagesFailed = false
         val ticket = openTicket ?: return
         save(data.markSeen(id))
-        scope.launch {
+        scope.launch(session) {
             val reply = withContext(io) { http.post("/v1/tickets/messages", SupportRelay.messagesBody(ticket.id, ticket.token)) }
             if (openId != id) return@launch
             messages = reply?.takeIf { it.status == 200 }?.let { SupportJson.messages(it.body) }
@@ -134,6 +140,10 @@ class SupportController(
 
     /** Removes the email and every ticket from this device. */
     fun clear() {
+        session.cancel()
+        session = newSession()
+        sending = false
+        refreshing = false
         data = SupportData()
         blob.clear()
         email = ""

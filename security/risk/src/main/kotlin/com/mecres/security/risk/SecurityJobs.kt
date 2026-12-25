@@ -4,6 +4,7 @@ import com.mecres.security.model.Finding
 import com.mecres.security.model.FindingState
 import com.mecres.security.model.FindingType
 import com.mecres.security.model.Severity
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.ZonedDateTime
@@ -31,21 +32,37 @@ class SecurityJobs(
     private val remind: (Finding) -> Unit,
     private val prefs: suspend () -> AlertPrefs,
     private val clock: () -> ZonedDateTime,
+    /** Apps whose accessibility or notification access changed (see [AccessWatch]). */
+    private val accessChanged: suspend () -> Set<String> = { emptySet() },
+    private val failures: FailureReporter = FailureReporter.None,
+    private val housekeeping: Housekeeping = Housekeeping.None,
 ) {
     /** The watch state (sequence, boot count, last full scan) is read and written by several jobs. */
     private val lock = Mutex()
 
-    suspend fun changeWatch() = lock.withLock {
+    /** Every 15 minutes: rescans apps that were installed, updated or removed, or whose access changed. */
+    suspend fun changeWatch(): Unit = lock.withLock {
         val state = watch.load()
         val now = clock().toInstant()
-        when (val a = ChangeWatchPolicy.decide(state, bootCount(), changedSince(state.lastSequence), now)) {
-            WatchAction.FullScan -> { fullScanLocked(); Unit }
-            WatchAction.Nothing -> Unit
-            is WatchAction.Partial -> {
-                scans.partialScan(a.packages)
-                watch.save(state.copy(lastSequence = a.newSequence))
-            }
+        val action = ChangeWatchPolicy.decide(state, bootCount(), changedSince(state.lastSequence), now)
+        if (action == WatchAction.FullScan) {
+            fullScanLocked()
+            return@withLock
         }
+        val changed = action as? WatchAction.Partial
+        val packages = (changed?.packages.orEmpty() + orReport("access-watch", emptySet()) { accessChanged() }).distinct()
+        if (packages.isNotEmpty()) scans.partialScan(packages)
+        if (changed != null) watch.save(state.copy(lastSequence = changed.newSequence))
+    }
+
+    /** For side steps: a failure is reported and the main job carries on with [fallback]. */
+    private suspend fun <T> orReport(step: String, fallback: T, block: suspend () -> T): T = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        failures.reportSafely(step, e)
+        fallback
     }
 
     suspend fun fullScan(): ScanResult = lock.withLock { fullScanLocked() }
@@ -54,6 +71,8 @@ class SecurityJobs(
         val seq = currentSequence()
         val r = scans.fullScan()
         watch.save(watch.load().copy(lastSequence = seq, bootCount = bootCount(), lastFullScan = clock().toInstant()))
+        // The scan is done and saved; failing to tidy up must not make it run again.
+        orReport("housekeeping", Unit) { housekeeping.prune(clock().toInstant()) }
         return r
     }
 

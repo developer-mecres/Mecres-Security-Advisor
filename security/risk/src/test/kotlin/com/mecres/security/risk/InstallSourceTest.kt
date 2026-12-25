@@ -11,6 +11,14 @@ class InstallSourceTest {
         assertThat(InstallSource.isSideloaded(app("a", installer = "com.sec.android.app.samsungapps"), trusted)).isFalse()
     }
 
+    @Test fun `a store name that Android doesn't vouch for is not trusted`() {
+        val a = app("a", installer = "com.sec.android.app.samsungapps").copy(sourceVerified = false)
+        assertThat(InstallSource.describe(a, trusted)).isEqualTo(SourceKind.OUTSIDE_STORE)
+        val moved = app("b", installer = null, initiating = "com.miui.huanji").copy(sourceVerified = false)
+        assertThat(InstallSource.describe(moved, trusted)).isEqualTo(SourceKind.OUTSIDE_STORE)
+        assertThat(InstallSource.describe(app("c", system = true).copy(sourceVerified = false), trusted)).isEqualTo(SourceKind.PREINSTALLED)
+    }
+
     @Test fun `browser download through the package installer is sideloaded`() {
         val a = app("com.quickloan.pro", installer = "com.google.android.packageinstaller", initiating = "com.android.chrome")
         assertThat(InstallSource.isSideloaded(a, trusted)).isTrue()

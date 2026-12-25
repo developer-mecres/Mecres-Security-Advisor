@@ -35,6 +35,12 @@ STRINGS = {
     "fb_top_design": 'Design or ease of use',
     "fb_top_general": 'General comment',
     "fb_top_other": 'Other',
+    "toast_save_failed": "Couldn't save your choice. Please try again.",
+    "detail_stop_trusting": 'Stop trusting this app',
+    "detail_transferred": 'Copied from your old phone',
+    "detail_package": 'Package: %1$s',
+    "detail_installed_by": 'Installed by: %1$s',
+    "perm_unknown_d": 'Can install other apps on your phone',
 }
 PLURALS = {
 }

@@ -7,6 +7,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -23,6 +28,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -41,61 +48,112 @@ import com.mecres.core.designsystem.MecresTheme
 import com.mecres.core.ui.LocalScreenName
 import com.mecres.core.ui.MecresCard
 import com.mecres.core.ui.PrimaryButton
+import com.mecres.core.ui.QuietButton
 import com.mecres.core.ui.SecondaryButton
 import com.mecres.core.ui.SelfHealingText
 import com.mecres.security.alerts.FindingTexts
 import com.mecres.security.resources.R
 
-/** Home tab: score ring, status, three tiles, next fix, Get safety help (prototype "home"). */
+/**
+ * Home tab: score ring, status, three tiles, every fix, Get safety help. The next fix is pinned
+ * under the scrolling part, so it and its button are visible without scrolling.
+ */
 @Composable
-fun HomeScreen(state: HomeState, onFix: (FixItem) -> Unit, onApps: () -> Unit, onCheckNow: () -> Unit, onSafetyHelp: () -> Unit) {
-    val c = MecresTheme.colors
+fun HomeScreen(
+    state: HomeState,
+    onFix: (FixItem) -> Unit,
+    onApps: () -> Unit,
+    onCheckNow: () -> Unit,
+    onSafetyHelp: () -> Unit,
+    onNotNow: (FixItem) -> Unit = {},
+) {
     val context = LocalContext.current
-    val texts = androidx.compose.runtime.remember { FindingTexts(context) }
-    androidx.compose.runtime.CompositionLocalProvider(LocalScreenName provides "home") {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad),
-            verticalArrangement = Arrangement.spacedBy(MecresTheme.sizes.gap),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            ScoreRing(state.score, state.ringProgress)
-            Text(
-                if (state.fixes.isEmpty()) stringResource(R.string.home_status_good)
-                else pluralStringResource(R.plurals.home_status_fixes, state.fixes.size, state.fixes.size),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Tile(state.appsChecked.toString(), stringResource(R.string.home_apps_checked), onApps, Modifier.weight(1f))
-                Tile(state.needALook.toString(), stringResource(R.string.home_need_look), onApps, Modifier.weight(1f))
-                Tile(state.lastCheck.ifEmpty { "–" }, stringResource(R.string.home_last_check), onCheckNow, Modifier.weight(1f))
-            }
-            val next = state.fixes.firstOrNull()
-            if (next != null) {
-                MecresCard {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Filled.Warning, null, tint = c.amber)
-                        Text(stringResource(R.string.home_next_fix, state.fixes.size), style = MaterialTheme.typography.labelLarge, color = c.label)
+    val texts = remember(context) { FindingTexts(context) }
+    CompositionLocalProvider(LocalScreenName provides "home") {
+        Column(Modifier.fillMaxSize()) {
+            LazyColumn(
+                Modifier.fillMaxWidth().weight(1f),
+                contentPadding = PaddingValues(MecresTheme.sizes.pad),
+                verticalArrangement = Arrangement.spacedBy(MecresTheme.sizes.gap),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                item(key = "ring") { ScoreRing(state.score, state.ringProgress) }
+                item(key = "status") {
+                    Text(
+                        if (state.fixes.isEmpty()) stringResource(R.string.home_status_good)
+                        else pluralStringResource(R.plurals.home_status_fixes, state.fixes.size, state.fixes.size),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+                item(key = "tiles") { Tiles(state, onApps, onCheckNow) }
+                if (state.fixes.isEmpty()) {
+                    item(key = "nice") {
+                        MecresCard {
+                            Text(stringResource(R.string.home_nice), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.home_nice_body), color = MecresTheme.colors.sub)
+                        }
                     }
-                    Text(fixText(next, texts), style = MaterialTheme.typography.titleMedium)
-                    PrimaryButton(stringResource(R.string.home_fix_now), { onFix(next) })
                 }
-            } else {
-                MecresCard {
-                    Text(stringResource(R.string.home_nice), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.home_nice_body), color = c.sub)
+                items(state.fixes.drop(1), key = { it.key }) { item ->
+                    MecresCard {
+                        Text(fixText(item, texts), style = MaterialTheme.typography.titleSmall)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SecondaryButton(stringResource(R.string.home_fix_now), { onFix(item) })
+                            QuietButton(stringResource(R.string.common_not_now), { onNotNow(item) })
+                        }
+                    }
+                }
+                item(key = "help") {
+                    SecondaryButton(
+                        stringResource(R.string.get_help), onSafetyHelp,
+                        Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Filled.HelpOutline,
+                    )
                 }
             }
-            SecondaryButton(
-                stringResource(R.string.get_help), onSafetyHelp,
-                Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Filled.HelpOutline,
-            )
+            state.fixes.firstOrNull()?.let { next -> NextFix(next, state.fixes.size, texts, onFix, onNotNow) }
+        }
+    }
+}
+
+@Composable
+private fun Tiles(state: HomeState, onApps: () -> Unit, onCheckNow: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Tile(state.appsChecked.toString(), stringResource(R.string.home_apps_checked), onApps, Modifier.weight(1f))
+        Tile(state.needALook.toString(), stringResource(R.string.home_need_look), onApps, Modifier.weight(1f))
+        Tile(state.lastCheck.ifEmpty { "–" }, stringResource(R.string.home_last_check), onCheckNow, Modifier.weight(1f))
+    }
+}
+
+/** The pinned card. Its text scrolls if it must; the buttons always show. */
+@Composable
+private fun NextFix(next: FixItem, count: Int, texts: FindingTexts, onFix: (FixItem) -> Unit, onNotNow: (FixItem) -> Unit) {
+    val c = MecresTheme.colors
+    Surface(
+        Modifier.fillMaxWidth().padding(horizontal = MecresTheme.sizes.pad, vertical = 8.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = c.card,
+        contentColor = c.text,
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Filled.Warning, null, tint = c.amber)
+                    Text(stringResource(R.string.home_next_fix, count), style = MaterialTheme.typography.labelLarge, color = c.label)
+                }
+                Text(fixText(next, texts), style = MaterialTheme.typography.titleMedium)
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton(stringResource(R.string.home_fix_now), { onFix(next) })
+                QuietButton(stringResource(R.string.common_not_now), { onNotNow(next) })
+            }
         }
     }
 }
 
 @Composable
 internal fun fixText(item: FixItem, texts: FindingTexts): String = when (item) {
-    is FixItem.FromFinding -> texts.fixLine(item.finding)
+    // Remembered: the line looks the app's label up in PackageManager.
+    is FixItem.FromFinding -> remember(item.finding.type, item.finding.subject) { texts.fixLine(item.finding) }
     FixItem.FindMyDevice -> stringResource(R.string.fix_fmd)
     FixItem.PasswordManager -> stringResource(R.string.fix_pm)
 }
@@ -134,7 +192,11 @@ private fun Tile(value: String, label: String, onClick: () -> Unit, modifier: Mo
             // Shrinks rather than clips: "12:55 AM" in a third of a narrow screen at large text.
             val big = MaterialTheme.typography.titleLarge
             Text(value, style = big, maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = big.fontSize))
-            Text(label, style = MaterialTheme.typography.bodySmall, color = MecresTheme.colors.sub, maxLines = 2)
+            val small = MaterialTheme.typography.bodySmall
+            Text(
+                label, style = small, color = MecresTheme.colors.sub, maxLines = 2,
+                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = small.fontSize),
+            )
         }
     }
 }

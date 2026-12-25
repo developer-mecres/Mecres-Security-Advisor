@@ -17,4 +17,9 @@ data class AppSnapshot(
     val lastUpdate: Instant,
     val flags: PermFlags,
     val userTrusted: Boolean = false,
+    /**
+     * False when an app named as the installer is not one Android vouches for (part of the system,
+     * or from the Play Store). Any app can take a store's package name, so the name alone proves nothing.
+     */
+    val sourceVerified: Boolean = true,
 )

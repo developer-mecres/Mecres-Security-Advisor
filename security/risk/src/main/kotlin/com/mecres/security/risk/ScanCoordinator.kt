@@ -1,8 +1,10 @@
 package com.mecres.security.risk
 
+import com.mecres.security.model.AppSnapshot
 import com.mecres.security.model.Finding
 import com.mecres.security.model.SecurityConfig
 import com.mecres.security.model.FindingState
+import com.mecres.security.model.PermFlags
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -37,6 +39,7 @@ class ScanCoordinator(
     private val clock: () -> ZonedDateTime,
     private val outbox: AlertOutbox = InMemoryAlertOutbox(),
     private val guard: OperationGuard = OperationGuard(),
+    private val failures: FailureReporter = FailureReporter.None,
 ) : Scans {
     /** Workers, the live install receiver, app open and Check now can all start scans: one at a time. */
     private val lock = Mutex()
@@ -48,7 +51,7 @@ class ScanCoordinator(
         val installed = withTrust(guard.run("read-apps", FULL_READ) { apps.all() })
         if (installed.isEmpty() && !known.isNullOrEmpty()) throw AppListUnavailable()
         val sim = readSim()
-        val candidates = engine.evaluate(input(installed, known, sim.changed))
+        val candidates = engine.evaluate(input(installed, known, sim.changed, if (known == null) emptyMap() else snapshots.flags()))
         val result = apply(candidates, ReconcileScope.Full, firstScan = known == null)
         snapshots.replaceAll(installed)
         sim.commit()
@@ -66,7 +69,7 @@ class ScanCoordinator(
         val known = snapshots.knownPackagesOrNull() ?: emptySet()
         val present = withTrust(guard.run("read-some-apps", PART_READ) { apps.only(packages) })
         val scope = ReconcileScope.Packages(packages.toSet())
-        val candidates = engine.evaluate(input(present, known, simChanged = false))
+        val candidates = engine.evaluate(input(present, known, simChanged = false, previous = snapshots.flags()))
             .filter { it.type.isAppFinding && it.subject in scope.packages }
         val result = apply(candidates, scope, firstScan = false)
         snapshots.upsert(present)
@@ -74,26 +77,28 @@ class ScanCoordinator(
         return result.copy(appCount = present.size)
     }
 
-    /** Device settings, SIM and Play Protect, without re-reading apps (every 6 h / 1 h). */
+    /** Device settings, SIM and Play Protect, without re-reading apps (hourly). */
     override suspend fun deviceCheck(): ScanResult = lock.withLock {
         val known = snapshots.knownPackagesOrNull()
         if (known == null) {
             fullLocked()
         } else {
             deliverPending()
-            val stored = snapshots.all()
             val sim = readSim()
-            val candidates = engine.evaluate(input(stored, known, sim.changed)).filter { !it.type.isAppFinding }
+            // Only the package names are needed (is an antivirus app installed), not every app's row.
+            val candidates = engine.evaluate(input(emptyList(), known, sim.changed)).filter { !it.type.isAppFinding }
             apply(candidates, ReconcileScope.Device, firstScan = false).also { sim.commit() }
         }
     }
 
-    private suspend fun withTrust(list: List<com.mecres.security.model.AppSnapshot>): List<com.mecres.security.model.AppSnapshot> {
+    private suspend fun withTrust(list: List<AppSnapshot>): List<AppSnapshot> {
         val trusted = snapshots.trusted()
         return list.map { if (it.packageName in trusted) it.copy(userTrusted = true) else it }
     }
 
-    private suspend fun input(list: List<com.mecres.security.model.AppSnapshot>, known: Set<String>?, simChanged: Boolean) = ScanInput(
+    private suspend fun input(
+        list: List<AppSnapshot>, known: Set<String>?, simChanged: Boolean, previous: Map<String, PermFlags> = emptyMap(),
+    ) = ScanInput(
         apps = list,
         knownPackages = known,
         device = guard.run("read-device", SHORT_READ) { device.read() },
@@ -102,6 +107,8 @@ class ScanCoordinator(
         playProtect = playProtect.current(),
         today = clock().toLocalDate(),
         defaultSmsPackage = defaultSms(),
+        previousFlags = previous,
+        now = clock().toInstant(),
     )
 
     /**
@@ -128,7 +135,7 @@ class ScanCoordinator(
         val r = reconciler.reconcile(findings.all(), candidates, now, scope)
         // Noted before saving: once a finding is saved as open it is never "new" again.
         outbox.add(r.newlyOpened.map { PendingAlert(it.type, it.subject, firstScan) })
-        val saved = findings.saveAll(r.findings).associateBy { it.type to it.subject }
+        val saved = (if (r.changed.isEmpty()) emptyList() else findings.saveAll(r.changed)).associateBy { it.type to it.subject }
         val opened = r.newlyOpened.mapNotNull { saved[it.type to it.subject] }
         val fixed = r.newlyFixed.mapNotNull { saved[it.type to it.subject] }
         deliverPending()
@@ -155,7 +162,8 @@ class ScanCoordinator(
         true
     } catch (e: CancellationException) {
         throw e
-    } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        failures.reportSafely("alert", e)
         false
     }
 

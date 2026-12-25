@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +36,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mecres.core.designsystem.MecresTheme
 import com.mecres.core.ui.MecresCard
+import com.mecres.core.ui.PinnedActionColumn
 import com.mecres.core.ui.PrimaryButton
 import com.mecres.core.ui.QuietButton
 import com.mecres.core.ui.SecondaryButton
@@ -47,12 +50,17 @@ import com.mecres.security.model.PlayProtect
 import com.mecres.security.resources.R
 import com.mecres.security.risk.PlayProtectVerdicts
 import com.mecres.security.risk.SecurityConfigProvider
+import com.mecres.security.shield.CallScreeningPolicy
 import com.mecres.security.shield.ScamChecker
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -61,18 +69,27 @@ import javax.inject.Inject
 class ScamShieldViewModel @Inject constructor(
     private val checker: ScamChecker,
     private val settings: SettingsRepository,
+    private val config: SecurityConfigProvider,
 ) : ViewModel() {
     val result = MutableStateFlow<ScamUi?>(null)
-    val warnCalls: StateFlow<Boolean> = settings.settings.let { f ->
-        kotlinx.coroutines.flow.flow { f.collect { emit(it.warnScamCalls) } }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+    val warnCalls: StateFlow<Boolean> = settings.settings.map { it.warnScamCalls }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    /** The call warning is offered only once there are numbers to check calls against. */
+    val hasNumberData: StateFlow<Boolean> = settings.settings.map { s ->
+        CallScreeningPolicy(s.countries.toSet(), s.callBlocklist.toSet(), config.current().scamNumberPatterns, s.silenceScamCalls).hasNumberData
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    private var running: Job? = null
+
+    /** Only the latest request counts, so repeated taps do not queue up. */
     fun check(text: String) {
         if (text.isBlank()) return
-        viewModelScope.launch { result.value = ScamShieldPresenter.present(checker.check(text), text.length) }
+        running?.cancel()
+        running = viewModelScope.launch { result.value = ScamShieldPresenter.present(checker.check(text), text.length) }
     }
 
-    fun clear() { result.value = null }
+    fun clear() { running?.cancel(); result.value = null }
     fun setWarnCalls(on: Boolean) { viewModelScope.launch { settings.update { it.copy(warnScamCalls = on) } } }
 }
 
@@ -85,30 +102,36 @@ fun ScamShieldScreen(vm: ScamShieldViewModel, ui: ScamUi?, warnCalls: Boolean, s
     val context = LocalContext.current
     val c = MecresTheme.colors
     var text by rememberSaveable(sharedText) { mutableStateOf(sharedText.orEmpty()) }
+    val hasNumbers by vm.hasNumberData.collectAsState()
     var roleHeld by rememberSaveable { mutableStateOf(hasScreeningRole(context)) }
     val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         roleHeld = hasScreeningRole(context)
         vm.setWarnCalls(roleHeld)
     }
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        com.mecres.core.ui.SectionLabel(stringResource(R.string.scam_calls))
-        MecresCard {
-            SwitchRow(stringResource(R.string.scam_calls_warn), stringResource(R.string.scam_calls_note), warnCalls && roleHeld, onChange = { on ->
-                if (on && !roleHeld) {
-                    val rm = context.getSystemService(RoleManager::class.java)
-                    if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
-                } else vm.setWarnCalls(on)
-            })
-            if (warnCalls && !roleHeld) Text(stringResource(R.string.scam_calls_role_needed), color = c.sub, style = MaterialTheme.typography.bodySmall)
+    // Check stays on screen however long the pasted text or the result is.
+    val actions: @Composable ColumnScope.() -> Unit = {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrimaryButton(stringResource(R.string.scam_check), { vm.check(text) }, Modifier.weight(1f), enabled = text.isNotBlank())
+            if (text.isNotEmpty() || ui != null) QuietButton(stringResource(R.string.scam_clear), { text = ""; vm.clear() })
+        }
+    }
+    PinnedActionColumn(MecresTheme.sizes.pad, 12.dp, actions) {
+        if (hasNumbers) {
+            com.mecres.core.ui.SectionLabel(stringResource(R.string.scam_calls))
+            MecresCard {
+                SwitchRow(stringResource(R.string.scam_calls_warn), stringResource(R.string.scam_calls_note), warnCalls && roleHeld, onChange = { on ->
+                    if (on && !roleHeld) {
+                        val rm = context.getSystemService(RoleManager::class.java)
+                        if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
+                    } else vm.setWarnCalls(on)
+                })
+                if (warnCalls && !roleHeld) Text(stringResource(R.string.scam_calls_role_needed), color = c.sub, style = MaterialTheme.typography.bodySmall)
+            }
         }
         com.mecres.core.ui.SectionLabel(stringResource(R.string.scam_check_title))
         MecresCard {
             Text(stringResource(R.string.scam_check_body), color = c.sub)
-            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp), placeholder = { Text(stringResource(R.string.scam_paste_hint)) })
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrimaryButton(stringResource(R.string.scam_check), { vm.check(text) }, enabled = text.isNotBlank())
-                if (text.isNotEmpty() || ui != null) QuietButton(stringResource(R.string.scam_clear), { text = ""; vm.clear() })
-            }
+            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 220.dp), placeholder = { Text(stringResource(R.string.scam_paste_hint)) })
             Text(stringResource(R.string.scam_on_phone), color = c.sub, style = MaterialTheme.typography.bodySmall)
         }
         if (ui != null) ScamResultCard(ui)
