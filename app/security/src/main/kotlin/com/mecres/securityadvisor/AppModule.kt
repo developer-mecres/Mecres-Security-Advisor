@@ -9,6 +9,7 @@ import com.mecres.core.common.AppScope
 import com.mecres.core.network.NetworkClients
 import com.mecres.core.network.WorkerApi
 import com.mecres.core.network.WorkerApiFactory
+import com.mecres.core.telemetry.ErrorReports
 import com.mecres.core.telemetry.TelemetryGate
 import com.mecres.security.alerts.AndroidAlertPresenter
 import com.mecres.security.alerts.FindingTexts
@@ -69,7 +70,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object AppModule {
     /** Failures in app-wide work are handled, never a crash (offline review, see AppScope). */
-    @Provides @Singleton fun appScope(): CoroutineScope = AppScope.create(Dispatchers.Default)
+    @Provides @Singleton fun appScope(): CoroutineScope = AppScope.create(Dispatchers.Default) { ErrorReports.report(it, "app-scope") }
 
     @Provides @Named("versionName") fun versionName(): String = BuildConfig.VERSION_NAME
 

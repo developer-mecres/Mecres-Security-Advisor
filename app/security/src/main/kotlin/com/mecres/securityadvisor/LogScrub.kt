@@ -2,6 +2,7 @@ package com.mecres.securityadvisor
 
 import com.mecres.core.telemetry.PiiScrubber
 import io.sentry.SentryLogEvent
+import io.sentry.SentryLogEventAttributeValue
 
 /** Last step before a Sentry log leaves the device: scrub the text, keep only allow-listed attributes. */
 object LogScrub {
@@ -11,9 +12,11 @@ object LogScrub {
         "sentry.trace.parent_span_id", "sentry.message.template", "os.name", "os.version",
     )
 
-    fun clean(log: SentryLogEvent): SentryLogEvent {
+    fun clean(log: SentryLogEvent, internal: Boolean = false): SentryLogEvent {
         log.body = scrubber.scrub(log.body)
-        log.attributes = log.attributes?.filterKeys { it in allowedAttributes }?.toMutableMap()
+        val attributes = log.attributes?.filterKeys { it in allowedAttributes }.orEmpty().toMutableMap()
+        attributes["sentry.environment"] = SentryLogEventAttributeValue("string", TelemetryMarks.environment(internal))
+        log.attributes = attributes
         return log
     }
 }
