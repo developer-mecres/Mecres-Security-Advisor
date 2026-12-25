@@ -1,6 +1,8 @@
 package com.mecres.securityadvisor
 
 import android.widget.Toast
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -237,7 +239,8 @@ private fun TopBar(
     val home: com.mecres.security.feature.home.HomeViewModel = activityViewModel()
     var menu by remember { mutableStateOf(false) }
     TopAppBar(
-        title = { Text(title, maxLines = 1) },
+        // Shrinks at large text sizes instead of dropping the end of the name.
+        title = { Text(title, maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 22.sp)) },
         navigationIcon = {
             if (topLevel && showMenuButton) IconButton(onMenu) { Icon(Icons.Filled.Menu, stringResource(R.string.sa_open_menu)) }
             else if (!topLevel) IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) }

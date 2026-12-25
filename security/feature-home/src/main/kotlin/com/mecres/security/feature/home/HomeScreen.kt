@@ -192,7 +192,11 @@ private fun Tile(value: String, label: String, onClick: () -> Unit, modifier: Mo
             // Shrinks rather than clips: "12:55 AM" in a third of a narrow screen at large text.
             val big = MaterialTheme.typography.titleLarge
             Text(value, style = big, maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = big.fontSize))
-            Text(label, style = MaterialTheme.typography.bodySmall, color = MecresTheme.colors.sub, maxLines = 2)
+            val small = MaterialTheme.typography.bodySmall
+            Text(
+                label, style = small, color = MecresTheme.colors.sub, maxLines = 2,
+                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = small.fontSize),
+            )
         }
     }
 }
