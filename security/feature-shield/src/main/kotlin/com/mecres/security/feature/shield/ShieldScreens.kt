@@ -49,6 +49,7 @@ import com.mecres.security.risk.PlayProtectVerdicts
 import com.mecres.security.risk.SecurityConfigProvider
 import com.mecres.security.shield.ScamChecker
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -67,12 +68,16 @@ class ScamShieldViewModel @Inject constructor(
         kotlinx.coroutines.flow.flow { f.collect { emit(it.warnScamCalls) } }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    private var running: Job? = null
+
+    /** Only the latest request counts, so repeated taps do not queue up. */
     fun check(text: String) {
         if (text.isBlank()) return
-        viewModelScope.launch { result.value = ScamShieldPresenter.present(checker.check(text), text.length) }
+        running?.cancel()
+        running = viewModelScope.launch { result.value = ScamShieldPresenter.present(checker.check(text), text.length) }
     }
 
-    fun clear() { result.value = null }
+    fun clear() { running?.cancel(); result.value = null }
     fun setWarnCalls(on: Boolean) { viewModelScope.launch { settings.update { it.copy(warnScamCalls = on) } } }
 }
 
