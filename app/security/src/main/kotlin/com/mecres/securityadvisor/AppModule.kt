@@ -34,10 +34,12 @@ import com.mecres.security.integrity.RoomIntegrityResults
 import com.mecres.security.model.SecurityConfig
 import com.mecres.security.model.SecurityEvents
 import com.mecres.security.passwords.PasswordManagerDetector
+import com.mecres.security.risk.AccessWatch
 import com.mecres.security.risk.AlertPipeline
 import com.mecres.security.risk.AlertRanker
 import com.mecres.security.risk.AppOpenRoutine
 import com.mecres.security.risk.CheckNow
+import com.mecres.security.risk.FailureReporter
 import com.mecres.security.risk.FindingReconciler
 import com.mecres.security.risk.RiskEngine
 import com.mecres.security.risk.ScanCoordinator
@@ -70,6 +72,16 @@ import javax.inject.Singleton
 object AppModule {
     /** Failures in app-wide work are handled, never a crash (offline review, see AppScope). */
     @Provides @Singleton fun appScope(): CoroutineScope = AppScope.create(Dispatchers.Default)
+
+    /** Caught failures go here. No-op until crash reporting is wired in. */
+    @Provides @Singleton fun failureReporter(): FailureReporter = FailureReporter.None
+
+    /** One guard for every Android read, so stuck calls are counted in one place. Logs the step name only, never an app name. */
+    @Provides @Singleton fun operationGuard(): OperationGuard = OperationGuard(onHang = { Log.w("MecresGuard", "stuck: $it") })
+
+    @Provides @Singleton fun appSource(@ApplicationContext context: Context) = AndroidAppSource(context)
+
+    @Provides @Singleton fun accessWatch(apps: AndroidAppSource, snapshots: RoomSnapshotStore, guard: OperationGuard) = AccessWatch(apps, snapshots, guard)
 
     @Provides @Named("versionName") fun versionName(): String = BuildConfig.VERSION_NAME
 
@@ -149,9 +161,9 @@ object AppModule {
     fun coordinator(
         @ApplicationContext context: Context, device: AndroidDeviceSource, findings: RoomFindingStore, snapshots: RoomSnapshotStore,
         sims: RoomSimStore, playProtect: PlayProtectRepository, config: SecurityConfigProvider, pipeline: AlertPipeline,
-        outbox: SettingsAlertOutbox,
+        outbox: SettingsAlertOutbox, apps: AndroidAppSource, guard: OperationGuard,
     ) = ScanCoordinator(
-        apps = AndroidAppSource(context),
+        apps = apps,
         device = device,
         sims = AndroidSimSource(context),
         findings = findings,
@@ -165,14 +177,13 @@ object AppModule {
         onChange = pipeline,
         clock = { ZonedDateTime.now() },
         outbox = outbox,
-        // The step name only: never an app name.
-        guard = OperationGuard(onHang = { Log.w("MecresGuard", "stuck: $it") }),
+        guard = guard,
     )
 
     @Provides @Singleton
     fun jobs(
         coordinator: ScanCoordinator, settings: SettingsRepository, changes: PackageChanges, findings: RoomFindingStore,
-        alerts: AndroidAlertPresenter,
+        alerts: AndroidAlertPresenter, access: AccessWatch, failures: FailureReporter,
     ) = SecurityJobs(
         scans = coordinator,
         watch = SettingsWatchStore(settings),
@@ -183,6 +194,8 @@ object AppModule {
         remind = { alerts.sideloadReminder(it) },
         prefs = { settings.current().alertPrefs() },
         clock = { ZonedDateTime.now() },
+        accessChanged = { access.changedPackages() },
+        failures = failures,
     )
 
     @Provides @Singleton

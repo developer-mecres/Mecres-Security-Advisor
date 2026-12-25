@@ -71,6 +71,16 @@ class ScanCoordinatorTest {
         assertThat(f.alerted.single().subject).isEqualTo("com.quickloan.pro")
     }
 
+    @Test fun `accessibility switched on later for a sideloaded app alerts once as P1`() = runTest {
+        val f = Fakes()
+        f.apps += app("com.quickloan.pro", installer = null)
+        coordinator(f).fullScan()
+        f.apps[0] = f.apps[0].copy(flags = com.mecres.security.model.PermFlags.of(com.mecres.security.model.PermFlag.A11Y))
+        coordinator(f).partialScan(listOf("com.quickloan.pro"))
+        coordinator(f).partialScan(listOf("com.quickloan.pro"))
+        assertThat(f.alerted.map { it.type to it.severity }).containsExactly(FindingType.ACCESSIBILITY to Severity.P1)
+    }
+
     @Test fun `removing the app fixes its finding`() = runTest {
         val f = Fakes()
         coordinator(f).fullScan()

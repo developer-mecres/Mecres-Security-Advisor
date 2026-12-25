@@ -1,8 +1,10 @@
 package com.mecres.security.risk
 
+import com.mecres.security.model.AppSnapshot
 import com.mecres.security.model.Finding
 import com.mecres.security.model.SecurityConfig
 import com.mecres.security.model.FindingState
+import com.mecres.security.model.PermFlags
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -48,7 +50,7 @@ class ScanCoordinator(
         val installed = withTrust(guard.run("read-apps", FULL_READ) { apps.all() })
         if (installed.isEmpty() && !known.isNullOrEmpty()) throw AppListUnavailable()
         val sim = readSim()
-        val candidates = engine.evaluate(input(installed, known, sim.changed))
+        val candidates = engine.evaluate(input(installed, known, sim.changed, if (known == null) emptyMap() else snapshots.flags()))
         val result = apply(candidates, ReconcileScope.Full, firstScan = known == null)
         snapshots.replaceAll(installed)
         sim.commit()
@@ -66,7 +68,7 @@ class ScanCoordinator(
         val known = snapshots.knownPackagesOrNull() ?: emptySet()
         val present = withTrust(guard.run("read-some-apps", PART_READ) { apps.only(packages) })
         val scope = ReconcileScope.Packages(packages.toSet())
-        val candidates = engine.evaluate(input(present, known, simChanged = false))
+        val candidates = engine.evaluate(input(present, known, simChanged = false, previous = snapshots.flags()))
             .filter { it.type.isAppFinding && it.subject in scope.packages }
         val result = apply(candidates, scope, firstScan = false)
         snapshots.upsert(present)
@@ -88,12 +90,14 @@ class ScanCoordinator(
         }
     }
 
-    private suspend fun withTrust(list: List<com.mecres.security.model.AppSnapshot>): List<com.mecres.security.model.AppSnapshot> {
+    private suspend fun withTrust(list: List<AppSnapshot>): List<AppSnapshot> {
         val trusted = snapshots.trusted()
         return list.map { if (it.packageName in trusted) it.copy(userTrusted = true) else it }
     }
 
-    private suspend fun input(list: List<com.mecres.security.model.AppSnapshot>, known: Set<String>?, simChanged: Boolean) = ScanInput(
+    private suspend fun input(
+        list: List<AppSnapshot>, known: Set<String>?, simChanged: Boolean, previous: Map<String, PermFlags> = emptyMap(),
+    ) = ScanInput(
         apps = list,
         knownPackages = known,
         device = guard.run("read-device", SHORT_READ) { device.read() },
@@ -102,6 +106,8 @@ class ScanCoordinator(
         playProtect = playProtect.current(),
         today = clock().toLocalDate(),
         defaultSmsPackage = defaultSms(),
+        previousFlags = previous,
+        now = clock().toInstant(),
     )
 
     /**

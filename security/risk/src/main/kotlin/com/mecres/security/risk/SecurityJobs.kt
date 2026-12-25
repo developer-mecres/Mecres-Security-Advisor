@@ -4,6 +4,7 @@ import com.mecres.security.model.Finding
 import com.mecres.security.model.FindingState
 import com.mecres.security.model.FindingType
 import com.mecres.security.model.Severity
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.ZonedDateTime
@@ -31,21 +32,36 @@ class SecurityJobs(
     private val remind: (Finding) -> Unit,
     private val prefs: suspend () -> AlertPrefs,
     private val clock: () -> ZonedDateTime,
+    /** Apps whose accessibility or notification access changed (see [AccessWatch]). */
+    private val accessChanged: suspend () -> Set<String> = { emptySet() },
+    private val failures: FailureReporter = FailureReporter.None,
 ) {
     /** The watch state (sequence, boot count, last full scan) is read and written by several jobs. */
     private val lock = Mutex()
 
-    suspend fun changeWatch() = lock.withLock {
+    /** Every 15 minutes: rescans apps that were installed, updated or removed, or whose access changed. */
+    suspend fun changeWatch(): Unit = lock.withLock {
         val state = watch.load()
         val now = clock().toInstant()
-        when (val a = ChangeWatchPolicy.decide(state, bootCount(), changedSince(state.lastSequence), now)) {
-            WatchAction.FullScan -> { fullScanLocked(); Unit }
-            WatchAction.Nothing -> Unit
-            is WatchAction.Partial -> {
-                scans.partialScan(a.packages)
-                watch.save(state.copy(lastSequence = a.newSequence))
-            }
+        val action = ChangeWatchPolicy.decide(state, bootCount(), changedSince(state.lastSequence), now)
+        if (action == WatchAction.FullScan) {
+            fullScanLocked()
+            return@withLock
         }
+        val changed = action as? WatchAction.Partial
+        val packages = (changed?.packages.orEmpty() + accessChangedOrNone()).distinct()
+        if (packages.isNotEmpty()) scans.partialScan(packages)
+        if (changed != null) watch.save(state.copy(lastSequence = changed.newSequence))
+    }
+
+    /** A failed access read must not hold back the scan of newly installed apps. */
+    private suspend fun accessChangedOrNone(): Set<String> = try {
+        accessChanged()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        failures.reportSafely("access-watch", e)
+        emptySet()
     }
 
     suspend fun fullScan(): ScanResult = lock.withLock { fullScanLocked() }

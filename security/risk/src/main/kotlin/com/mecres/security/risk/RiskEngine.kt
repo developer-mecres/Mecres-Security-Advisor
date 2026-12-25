@@ -4,10 +4,13 @@ import com.mecres.security.model.AppSnapshot
 import com.mecres.security.model.DeviceState
 import com.mecres.security.model.FindingType
 import com.mecres.security.model.PermFlag
+import com.mecres.security.model.PermFlags
 import com.mecres.security.model.PlayProtect
 import com.mecres.security.model.SecurityConfig
 import com.mecres.security.model.Severity
 import com.mecres.security.model.WifiSecurity
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -40,6 +43,10 @@ data class ScanInput(
     val playProtect: PlayProtect,
     val today: LocalDate,
     val defaultSmsPackage: String? = null,
+    /** Access each known app held at the last scan. An app missing here has no "before" to compare. */
+    val previousFlags: Map<String, PermFlags> = emptyMap(),
+    /** For "installed recently"; null means no app counts as recent. */
+    val now: Instant? = null,
 )
 
 object PatchAge {
@@ -79,8 +86,10 @@ class RiskEngine(private val ownPackage: String) {
             }
         }
         if (!preinstalled) {
-            if (PermFlag.A11Y in app.flags) out += Candidate(FindingType.ACCESSIBILITY, pkg, accessSeverity)
-            if (PermFlag.NOTIF in app.flags) out += Candidate(FindingType.NOTIFICATION_ACCESS, pkg, accessSeverity)
+            val risky = source == SourceKind.OUTSIDE_STORE || isRecent(app, input.now)
+            fun severity(flag: PermFlag) = if (risky && newlyGranted(app, flag, input)) Severity.P1 else accessSeverity
+            if (PermFlag.A11Y in app.flags) out += Candidate(FindingType.ACCESSIBILITY, pkg, severity(PermFlag.A11Y))
+            if (PermFlag.NOTIF in app.flags) out += Candidate(FindingType.NOTIFICATION_ACCESS, pkg, severity(PermFlag.NOTIF))
             if (PermFlag.SMS in app.flags && pkg != input.defaultSmsPackage) {
                 out += Candidate(FindingType.SMS_READ, pkg, accessSeverity)
             }
@@ -91,6 +100,16 @@ class RiskEngine(private val ownPackage: String) {
         }
         return out
     }
+
+    /** Switched on since the last scan, for an app that was already here and that the user doesn't vouch for. */
+    private fun newlyGranted(app: AppSnapshot, flag: PermFlag, input: ScanInput): Boolean {
+        val before = input.previousFlags[app.packageName] ?: return false
+        return !app.userTrusted && flag in app.flags && flag !in before
+    }
+
+    /** An install time in the future (the clock was changed) counts as recent. */
+    private fun isRecent(app: AppSnapshot, now: Instant?): Boolean =
+        now != null && Duration.between(app.firstInstall, now) <= RECENT_INSTALL
 
     private fun deviceCandidates(input: ScanInput): List<Candidate> {
         val d = input.device
@@ -109,4 +128,6 @@ class RiskEngine(private val ownPackage: String) {
         }
         return out
     }
+
+    private companion object { val RECENT_INSTALL: Duration = Duration.ofDays(3) }
 }

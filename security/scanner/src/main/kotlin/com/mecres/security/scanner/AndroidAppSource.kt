@@ -16,6 +16,8 @@ import com.mecres.security.risk.AppSource
 import com.mecres.security.risk.InstallSource
 import com.mecres.security.risk.NotificationListeners
 import com.mecres.security.risk.PermissionMapper
+import com.mecres.security.risk.SpecialAccess
+import com.mecres.security.risk.SpecialAccessSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -25,7 +27,7 @@ import java.time.Instant
  * Reads installed apps (section 4). Package metadata only: never opens other apps' files.
  * What Android doesn't expose is simply not seen ("We check what Android lets us see").
  */
-class AndroidAppSource(private val context: Context) : AppSource {
+class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessSource {
     private val pm: PackageManager = context.packageManager
 
     private companion object { const val MAX_LABEL = 100 }
@@ -40,11 +42,16 @@ class AndroidAppSource(private val context: Context) : AppSource {
         packages.mapNotNull { pkg -> runCatching { packageInfo(pkg) }.getOrNull()?.toSnapshot(ctx) }
     }
 
+    /** The same two reads a scan uses, so the access watch and the scan always agree. */
+    override suspend fun specialAccess(): SpecialAccess = withContext(Dispatchers.IO) {
+        SpecialAccess(enabledAccessibilityPackages(), notificationListenerPackages())
+    }
+
     fun defaultSmsPackage(): String? = runCatching { Telephony.Sms.getDefaultSmsPackage(context) }.getOrNull()
 
     private inner class ScanContext {
         val a11y: Set<String> = enabledAccessibilityPackages()
-        val listeners: Set<String> = NotificationListeners.parse(Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners"))
+        val listeners: Set<String> = notificationListenerPackages()
     }
 
     @SuppressLint("QueryPermissionsNeeded")
@@ -91,6 +98,9 @@ class AndroidAppSource(private val context: Context) : AppSource {
             @Suppress("DEPRECATION") pm.getInstallerPackageName(pkg) to null
         }
     }.getOrDefault(null to null)
+
+    private fun notificationListenerPackages(): Set<String> =
+        NotificationListeners.parse(Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners"))
 
     private fun enabledAccessibilityPackages(): Set<String> {
         val am = context.getSystemService(AccessibilityManager::class.java) ?: return emptySet()

@@ -74,11 +74,13 @@ class RoomSnapshotStore(private val db: SecurityDatabase, private val trustedSto
     private val state = db.deviceState()
 
     override suspend fun knownPackagesOrNull(): Set<String>? =
-        if (state.get(KEY_FIRST_SCAN) == null) null else dao.all().map { it.pkg }.toSet()
+        if (state.get(KEY_FIRST_SCAN) == null) null else dao.packages().toSet()
 
     override suspend fun all(): List<AppSnapshot> = dao.all().map { it.toModel() }
 
     fun observe(): Flow<List<AppSnapshot>> = dao.observe().map { list -> list.map { it.toModel() } }
+
+    override suspend fun flags(): Map<String, PermFlags> = dao.flags().associate { it.pkg to PermFlags(it.flags) }
 
     override suspend fun trusted(): Set<String> = dao.trusted().toSet()
 

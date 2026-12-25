@@ -1,5 +1,6 @@
 package com.mecres.security.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -8,6 +9,9 @@ import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
+/** One app's access bits, without loading the whole row. */
+data class PackageFlags(@ColumnInfo(name = "package") val pkg: String, @ColumnInfo(name = "perm_flags") val flags: Int)
+
 @Dao
 interface AppSnapshotDao {
     @Query("SELECT * FROM app_snapshot ORDER BY label COLLATE NOCASE")
@@ -15,6 +19,12 @@ interface AppSnapshotDao {
 
     @Query("SELECT * FROM app_snapshot ORDER BY label COLLATE NOCASE")
     fun observe(): Flow<List<AppSnapshotEntity>>
+
+    @Query("SELECT package FROM app_snapshot")
+    suspend fun packages(): List<String>
+
+    @Query("SELECT package, perm_flags FROM app_snapshot")
+    suspend fun flags(): List<PackageFlags>
 
     @Query("SELECT package FROM app_snapshot WHERE user_trusted = 1")
     suspend fun trusted(): List<String>
