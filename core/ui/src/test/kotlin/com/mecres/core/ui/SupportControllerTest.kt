@@ -6,6 +6,7 @@ import com.mecres.core.telemetry.RelayHttp
 import com.mecres.core.telemetry.SupportRelay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -86,6 +87,20 @@ class SupportControllerTest {
         sent.clear()
         c.refresh()
         assertThat(sent).isEmpty()
+    }
+
+    @Test fun clearingDropsASendStillInFlight() {
+        val io = StandardTestDispatcher()
+        val c = SupportController(
+            "sms", "1", blob, RelayHttp { path, body -> sent += path to body; reply },
+            CoroutineScope(Dispatchers.Unconfined), io, { time }, { "id" },
+        ).fill()
+        c.send()
+        c.clear()
+        io.scheduler.advanceUntilIdle()
+        assertThat(blob.text).isNull()
+        assertThat(c.data.tickets).isEmpty()
+        assertThat(c.sending).isFalse()
     }
 
     @Test fun corruptOrForeignDataStartsEmpty() {
