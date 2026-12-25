@@ -29,7 +29,7 @@ class JobWorkerReportTest {
     }
     private val failing = object : BackgroundJobs {
         override suspend fun changeWatch() = Unit
-        override suspend fun fullScan() = error("read failed")
+        override suspend fun fullScan(): Unit = error("read failed")
         override suspend fun deviceCheck() = Unit
         override suspend fun sideloadReminder() = Unit
         override suspend fun integrityCheck() = Unit
