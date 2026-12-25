@@ -35,4 +35,9 @@
     <string name="fb_top_general">General comment</string>
     <string name="fb_top_other">Other</string>
     <string name="toast_save_failed">Couldn\'t save your choice. Please try again.</string>
+    <string name="detail_stop_trusting">Stop trusting this app</string>
+    <string name="detail_transferred">Copied from your old phone</string>
+    <string name="detail_package">Package: %1$s</string>
+    <string name="detail_installed_by">Installed by: %1$s</string>
+    <string name="perm_unknown_d">Can install other apps on your phone</string>
 </resources>

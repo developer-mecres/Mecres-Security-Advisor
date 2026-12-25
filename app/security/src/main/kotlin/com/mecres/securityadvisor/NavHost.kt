@@ -25,6 +25,7 @@ import com.mecres.security.feature.apps.AppDetailScreen
 import com.mecres.security.feature.apps.AppsScreen
 import com.mecres.security.feature.apps.AppsViewModel
 import com.mecres.security.feature.apps.SensorsScreen
+import com.mecres.security.feature.apps.TrustResult
 import com.mecres.security.feature.home.DeviceChecksScreen
 import com.mecres.security.feature.home.FixItem
 import com.mecres.security.feature.home.HomeScreen
@@ -144,7 +145,18 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
         composable(Routes.APP_DETAIL, arguments = listOf(navArgument("pkg") { type = NavType.StringType })) { e ->
             val vm: AppsViewModel = hiltViewModel()
             val data by vm.data.collectAsStateWithLifecycle()
-            AppDetailScreen(e.arguments?.getString("pkg").orEmpty(), data, vm.trustedStores()) { vm.trust(it) }
+            LaunchedEffect(vm) {
+                vm.trustFailed.collect {
+                    val text = if (it == TrustResult.NOT_SAVED) R.string.toast_save_failed else R.string.toast_check_failed
+                    Toast.makeText(ctx, res.getString(text), Toast.LENGTH_SHORT).show()
+                }
+            }
+            AppDetailScreen(
+                e.arguments?.getString("pkg").orEmpty(), data, vm.trustedStores(),
+                onTrust = { vm.trust(it) },
+                onUntrust = { vm.untrust(it) },
+                onGone = { nav.popBackStack() },
+            )
         }
         composable(Routes.SENSORS) {
             val vm: AppsViewModel = hiltViewModel()
