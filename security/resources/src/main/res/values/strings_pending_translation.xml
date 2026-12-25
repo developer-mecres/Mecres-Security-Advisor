@@ -34,4 +34,5 @@
     <string name="fb_top_design">Design or ease of use</string>
     <string name="fb_top_general">General comment</string>
     <string name="fb_top_other">Other</string>
+    <string name="toast_save_failed">Couldn\'t save your choice. Please try again.</string>
 </resources>

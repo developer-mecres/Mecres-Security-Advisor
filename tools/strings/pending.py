@@ -35,6 +35,7 @@ STRINGS = {
     "fb_top_design": 'Design or ease of use',
     "fb_top_general": 'General comment',
     "fb_top_other": 'Other',
+    "toast_save_failed": "Couldn't save your choice. Please try again.",
 }
 PLURALS = {
 }

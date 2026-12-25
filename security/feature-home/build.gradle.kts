@@ -6,5 +6,6 @@ dependencies {
     implementation(project(":security:device"))
     implementation(project(":security:identity"))
     implementation(project(":security:passwords"))
+    implementation(libs.sentry.android)
     testImplementation(libs.androidx.room.testing)
 }

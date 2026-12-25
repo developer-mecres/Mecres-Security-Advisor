@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -89,6 +90,13 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
             LaunchedEffect(Unit) {
                 vm.checkFailed.collect { Toast.makeText(ctx, res.getString(R.string.toast_check_failed), Toast.LENGTH_SHORT).show() }
             }
+            LaunchedEffect(Unit) {
+                vm.saveFailed.collect { Toast.makeText(ctx, res.getString(R.string.toast_save_failed), Toast.LENGTH_SHORT).show() }
+            }
+            LifecycleResumeEffect(vm) {
+                vm.refresh()
+                onPauseOrDispose {}
+            }
             val home: @Composable () -> Unit = {
                 state?.let { s ->
                     HomeScreen(
@@ -112,6 +120,7 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
                         onApps = { nav.goTop(Routes.APPS) },
                         onCheckNow = { vm.checkNow() },
                         onSafetyHelp = { nav.navigate(Routes.HELP) },
+                        onNotNow = { vm.notNow(it) },
                     )
                 }
             }

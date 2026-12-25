@@ -58,4 +58,34 @@ class HomePresenterTest {
         assertThat(build(emptyList()).ringProgress).isEqualTo(1f)
         assertThat(build(listOf(f(FindingType.SIDELOADED, "q", Severity.P1))).ringProgress).isWithin(0.001f).of(0.7f)
     }
+
+    @Test fun `trusted and transferred apps are not fixes and need no look`() {
+        val findings = listOf(f(FindingType.SIDELOADED, "moved", Severity.P3), f(FindingType.SIDELOADED, "mine", Severity.P1))
+        val s = HomePresenter.build(findings, appCount = 2, ticked = 0, total = 8, findMyDeviceDone = true, passwordManagerFound = true, lastCheck = "", trusted = setOf("mine"))
+        assertThat(s.fixes).isEmpty()
+        assertThat(s.needALook).isEqualTo(0)
+    }
+
+    @Test fun `every fix is listed and a snoozed one is left out`() {
+        val findings = listOf(f(FindingType.SIDELOADED, "q", Severity.P1), f(FindingType.USB_DEBUGGING, "device:usb_debugging", Severity.P2))
+        val s = HomePresenter.build(findings, appCount = 1, ticked = 0, total = 8, findMyDeviceDone = false, passwordManagerFound = false, lastCheck = "", snoozed = setOf("fmd"))
+        assertThat(s.fixes.map { it.key }).containsExactly("finding:SIDELOADED:q", "finding:USB_DEBUGGING:device:usb_debugging", "pm").inOrder()
+    }
+
+    @Test fun `a dismissed finding lets the next one show`() {
+        val s = build(listOf(f(FindingType.SIDELOADED, "q", Severity.P1, FindingState.DISMISSED), f(FindingType.USB_DEBUGGING, "device:usb_debugging", Severity.P2)))
+        assertThat((s.fixes.single() as FixItem.FromFinding).finding.type).isEqualTo(FindingType.USB_DEBUGGING)
+    }
+
+    @Test fun `snooze lasts a week and survives no clock jump back`() {
+        val day = 24L * 60 * 60 * 1000
+        val until = mapOf("running" to 3 * day, "over" to day, "clock-moved-back" to 30 * day)
+        assertThat(FixSnooze.active(until, 2 * day)).containsExactly("running")
+    }
+
+    @Test fun `reported errors carry no message from the original`() {
+        val sent = HandledErrors.sanitized("not-now", IllegalArgumentException("com.secret.app"))
+        assertThat(sent.message).isEqualTo("not-now failed: java.lang.IllegalArgumentException")
+        assertThat(sent.cause).isNull()
+    }
 }
