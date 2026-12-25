@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Help
@@ -200,7 +202,8 @@ private fun NavHostController.handleStart(t: StartTarget) {
 @Composable
 private fun DrawerItems(current: String?, onGo: (String) -> Unit) {
     val c = MecresTheme.colors
-    Column(Modifier.padding(12.dp)) {
+    // Scrolls: in landscape or with large text the lower items would otherwise be unreachable.
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp)) {
         Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 16.dp)) {
             androidx.compose.foundation.Image(painterResource(if (c.isDark) R.drawable.ic_mecres_symbol_dark else R.drawable.ic_mecres_symbol_light), null, Modifier.size(48.dp))
             Column(Modifier.padding(start = 12.dp)) {
