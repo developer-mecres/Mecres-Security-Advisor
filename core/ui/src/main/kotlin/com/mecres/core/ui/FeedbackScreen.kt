@@ -14,10 +14,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -157,9 +154,26 @@ fun FeedbackForm(
         }
     }
 
-    Column(
-        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    val submit: () -> Unit = {
+        val bodies = FeedbackSurvey.submit(product, mood, category, scrub(text.trim()), version, os, id)
+        if (bodies.isNotEmpty()) {
+            sending = true
+            scope.launch {
+                val results = withContext(io) { bodies.map(post) }
+                val ok = results.all { it }
+                // The rating, when there is one, is the second body.
+                if (results.getOrNull(1) == true) rated = true
+                if (ok) mood = -1
+                sending = false
+                onResult(ok)
+            }
+        }
+    }
+
+    PinnedActionColumn(
+        16.dp, 12.dp,
+        actions = { button(texts.send, !sending && Mood.canSend(text), submit, Modifier.fillMaxWidth().testTag("feedback_send")) },
+        modifier = modifier,
     ) {
         ProductHeader(texts.productName)
         Text(texts.howLike, style = MaterialTheme.typography.titleSmall)
@@ -167,24 +181,9 @@ fun FeedbackForm(
         Text(texts.categoryLabel, style = MaterialTheme.typography.titleSmall)
         PrimaryChips(texts.categories, category, { category = if (category == it) -1 else it }, "category")
         OutlinedTextField(
-            text, { text = it.take(FeedbackSurvey.MAX_MESSAGE) }, Modifier.fillMaxWidth().heightIn(min = 120.dp).testTag("feedback_text"),
+            text, { text = it.take(FeedbackSurvey.MAX_MESSAGE) }, Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 240.dp).testTag("feedback_text"),
             placeholder = { Text(texts.messageHint) }, label = { Text(texts.messageLabel) },
         )
         texts.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        button(texts.send, !sending && Mood.canSend(text), {
-            val bodies = FeedbackSurvey.submit(product, mood, category, scrub(text.trim()), version, os, id)
-            if (bodies.isNotEmpty()) {
-                sending = true
-                scope.launch {
-                    val results = withContext(io) { bodies.map(post) }
-                    val ok = results.all { it }
-                    // The rating, when there is one, is the second body.
-                    if (results.getOrNull(1) == true) rated = true
-                    if (ok) mood = -1
-                    sending = false
-                    onResult(ok)
-                }
-            }
-        }, Modifier.fillMaxWidth().testTag("feedback_send"))
     }
 }

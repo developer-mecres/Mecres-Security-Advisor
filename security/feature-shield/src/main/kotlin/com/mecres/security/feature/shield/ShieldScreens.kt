@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -34,6 +35,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mecres.core.designsystem.MecresTheme
 import com.mecres.core.ui.MecresCard
+import com.mecres.core.ui.PinnedActionColumn
 import com.mecres.core.ui.PrimaryButton
 import com.mecres.core.ui.QuietButton
 import com.mecres.core.ui.SecondaryButton
@@ -95,7 +97,14 @@ fun ScamShieldScreen(vm: ScamShieldViewModel, ui: ScamUi?, warnCalls: Boolean, s
         roleHeld = hasScreeningRole(context)
         vm.setWarnCalls(roleHeld)
     }
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Check stays on screen however long the pasted text or the result is.
+    val actions: @Composable ColumnScope.() -> Unit = {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrimaryButton(stringResource(R.string.scam_check), { vm.check(text) }, Modifier.weight(1f), enabled = text.isNotBlank())
+            if (text.isNotEmpty() || ui != null) QuietButton(stringResource(R.string.scam_clear), { text = ""; vm.clear() })
+        }
+    }
+    PinnedActionColumn(MecresTheme.sizes.pad, 12.dp, actions) {
         com.mecres.core.ui.SectionLabel(stringResource(R.string.scam_calls))
         MecresCard {
             SwitchRow(stringResource(R.string.scam_calls_warn), stringResource(R.string.scam_calls_note), warnCalls && roleHeld, onChange = { on ->
@@ -109,11 +118,7 @@ fun ScamShieldScreen(vm: ScamShieldViewModel, ui: ScamUi?, warnCalls: Boolean, s
         com.mecres.core.ui.SectionLabel(stringResource(R.string.scam_check_title))
         MecresCard {
             Text(stringResource(R.string.scam_check_body), color = c.sub)
-            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp), placeholder = { Text(stringResource(R.string.scam_paste_hint)) })
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrimaryButton(stringResource(R.string.scam_check), { vm.check(text) }, enabled = text.isNotBlank())
-                if (text.isNotEmpty() || ui != null) QuietButton(stringResource(R.string.scam_clear), { text = ""; vm.clear() })
-            }
+            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 220.dp), placeholder = { Text(stringResource(R.string.scam_paste_hint)) })
             Text(stringResource(R.string.scam_on_phone), color = c.sub, style = MaterialTheme.typography.bodySmall)
         }
         if (ui != null) ScamResultCard(ui)
