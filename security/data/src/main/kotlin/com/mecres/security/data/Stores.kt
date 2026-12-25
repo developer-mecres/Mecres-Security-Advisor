@@ -32,11 +32,12 @@ internal fun Finding.toEntity(id: Long) = FindingEntity(
 
 internal fun AppSnapshotEntity.toModel() = AppSnapshot(
     pkg, label, versionCode, installer, initiatingInstaller, isSystem, isUpdatedSystem,
-    Instant.ofEpochMilli(firstInstall), Instant.ofEpochMilli(lastUpdate), PermFlags(permFlags), userTrusted,
+    Instant.ofEpochMilli(firstInstall), Instant.ofEpochMilli(lastUpdate), PermFlags(permFlags), userTrusted, isTrustedSource,
 )
 
-internal fun AppSnapshot.toEntity(trustedSource: Boolean, userTrusted: Boolean) = AppSnapshotEntity(
-    packageName, label, versionCode, installer, initiatingInstaller, isSystem, isUpdatedSystem, trustedSource,
+/** is_trusted_source holds [AppSnapshot.sourceVerified]. */
+internal fun AppSnapshot.toEntity(userTrusted: Boolean) = AppSnapshotEntity(
+    packageName, label, versionCode, installer, initiatingInstaller, isSystem, isUpdatedSystem, sourceVerified,
     firstInstall.toEpochMilli(), lastUpdate.toEpochMilli(), flags.bits, userTrusted,
 )
 
@@ -69,7 +70,7 @@ class RoomFindingStore(private val db: SecurityDatabase) : FindingStore {
     }
 }
 
-class RoomSnapshotStore(private val db: SecurityDatabase, private val trustedStores: () -> Set<String> = { emptySet() }) : SnapshotStore {
+class RoomSnapshotStore(private val db: SecurityDatabase) : SnapshotStore {
     private val dao = db.apps()
     private val state = db.deviceState()
 
@@ -89,18 +90,16 @@ class RoomSnapshotStore(private val db: SecurityDatabase, private val trustedSto
     override suspend fun replaceAll(apps: List<AppSnapshot>) = db.withTransaction {
         val trusted = dao.trusted().toSet()
         dao.clear()
-        dao.upsert(apps.map { it.toEntity(isTrusted(it), it.packageName in trusted || it.userTrusted) })
+        dao.upsert(apps.map { it.toEntity(it.packageName in trusted || it.userTrusted) })
         state.put(DeviceStateEntity(KEY_FIRST_SCAN, "1", System.currentTimeMillis()))
     }
 
     override suspend fun upsert(apps: List<AppSnapshot>) {
         val trusted = dao.trusted().toSet()
-        dao.upsert(apps.map { it.toEntity(isTrusted(it), it.packageName in trusted || it.userTrusted) })
+        dao.upsert(apps.map { it.toEntity(it.packageName in trusted || it.userTrusted) })
     }
 
     override suspend fun remove(packages: Collection<String>) = dao.delete(packages.toList())
-
-    private fun isTrusted(a: AppSnapshot) = listOfNotNull(a.installer, a.initiatingInstaller).any { it in trustedStores() }
 
     companion object { const val KEY_FIRST_SCAN = "first_full_scan_done" }
 }

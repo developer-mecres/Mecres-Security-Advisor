@@ -69,6 +69,13 @@ class StoresTest {
         assertThat(store.all().single().flags.toSet()).containsExactly(PermFlag.SMS)
     }
 
+    @Test fun `whether the source was verified is kept`() = runTest {
+        val store = RoomSnapshotStore(db)
+        store.replaceAll(listOf(app("a"), app("b").copy(sourceVerified = false)))
+        assertThat(store.all().associate { it.packageName to it.sourceVerified }).containsExactly("a", true, "b", false)
+        assertThat(store.flags()).containsExactly("a", PermFlags.of(PermFlag.SMS), "b", PermFlags.of(PermFlag.SMS))
+    }
+
     @Test fun `upsert and remove`() = runTest {
         val store = RoomSnapshotStore(db)
         store.replaceAll(listOf(app("a")))

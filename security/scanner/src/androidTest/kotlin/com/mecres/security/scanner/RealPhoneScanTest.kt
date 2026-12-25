@@ -36,7 +36,7 @@ class RealPhoneScanTest {
     }
 
     @Test fun apps_from_a_store_are_never_reported_as_outside_a_store() {
-        val wrong = apps().filter { (it.installer in stores) && kind(it) == SourceKind.OUTSIDE_STORE }
+        val wrong = apps().filter { it.sourceVerified && (it.installer in stores) && kind(it) == SourceKind.OUTSIDE_STORE }
         assertThat(wrong).isEmpty()
     }
 

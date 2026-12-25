@@ -46,7 +46,7 @@ object NotificationListeners {
 
 enum class SourceKind { PLAY_STORE, OTHER_TRUSTED_STORE, PREINSTALLED, TRANSFERRED, OUTSIDE_STORE }
 
-/** Install source (section 4): trusted stores come from remote config. */
+/** Install source (section 4): trusted stores come from remote config, and count only when [AppSnapshot.sourceVerified]. */
 object InstallSource {
     const val PLAY = "com.android.vending"
 
@@ -70,6 +70,7 @@ object InstallSource {
         val sources = listOfNotNull(app.installer, app.initiatingInstaller)
         return when {
             app.isSystem || app.isUpdatedSystem -> SourceKind.PREINSTALLED
+            !app.sourceVerified -> SourceKind.OUTSIDE_STORE
             PLAY in sources -> SourceKind.PLAY_STORE
             sources.any { it in trustedStores } -> SourceKind.OTHER_TRUSTED_STORE
             app.installer == null && app.initiatingInstaller in transferTools -> SourceKind.TRANSFERRED

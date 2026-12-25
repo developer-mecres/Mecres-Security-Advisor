@@ -12,6 +12,7 @@ import android.provider.Telephony
 import android.view.accessibility.AccessibilityManager
 import android.accessibilityservice.AccessibilityServiceInfo
 import com.mecres.security.model.AppSnapshot
+import com.mecres.security.risk.AppLabels
 import com.mecres.security.risk.AppSource
 import com.mecres.security.risk.InstallSource
 import com.mecres.security.risk.NotificationListeners
@@ -29,8 +30,6 @@ import java.time.Instant
  */
 class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessSource {
     private val pm: PackageManager = context.packageManager
-
-    private companion object { const val MAX_LABEL = 100 }
 
     override suspend fun all(): List<AppSnapshot> = withContext(Dispatchers.IO) {
         val ctx = ScanContext()
@@ -52,6 +51,10 @@ class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessS
     private inner class ScanContext {
         val a11y: Set<String> = enabledAccessibilityPackages()
         val listeners: Set<String> = notificationListenerPackages()
+        private val verified = HashMap<String, Boolean>()
+
+        /** A handful of installers cover every app, so each is looked up once per scan. */
+        fun isVerifiedInstaller(pkg: String): Boolean = verified.getOrPut(pkg) { verifyInstaller(pkg) }
     }
 
     @SuppressLint("QueryPermissionsNeeded")
@@ -72,12 +75,11 @@ class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessS
         val (installer, initiating) = installSource(packageName)
         return AppSnapshot(
             packageName = packageName,
-            // Capped: an app chooses its own name, and a huge one could break every database read.
-            label = ai?.loadLabel(pm)?.toString()?.take(MAX_LABEL) ?: packageName,
+            label = AppLabels.clean(ai?.loadLabel(pm), packageName),
             versionCode = if (Build.VERSION.SDK_INT >= 28) longVersionCode else @Suppress("DEPRECATION") versionCode.toLong(),
             installer = installer,
             initiatingInstaller = initiating,
-            isSystem = ai != null && (ai.flags and ApplicationInfo.FLAG_SYSTEM != 0 || InstallSource.isPreloadedPath(ai.sourceDir)),
+            isSystem = ai != null && isPreinstalled(ai),
             isUpdatedSystem = ai != null && ai.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP != 0,
             firstInstall = Instant.ofEpochMilli(firstInstallTime),
             lastUpdate = Instant.ofEpochMilli(lastUpdateTime),
@@ -87,7 +89,32 @@ class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessS
                 notificationListener = packageName in ctx.listeners,
                 canInstallUnknown = requestsInstall && ai != null && canInstallUnknown(ai),
             ),
+            sourceVerified = listOfNotNull(installer, initiating).all(ctx::isVerifiedInstaller),
         )
+    }
+
+    private fun isPreinstalled(ai: ApplicationInfo): Boolean =
+        ai.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0 || InstallSource.isPreloadedPath(ai.sourceDir)
+
+    /**
+     * Whether an installer is really what its name says: it came with the phone, or the phone's own
+     * Play Store installed it (some makers' "copy my phone" tools do). Its package name proves
+     * nothing, because an installed app can use the name of a store this phone doesn't have.
+     */
+    private fun verifyInstaller(pkg: String): Boolean {
+        val ai = applicationInfo(pkg) ?: return false
+        if (isPreinstalled(ai)) return true
+        val (installer, initiating) = installSource(pkg)
+        val fromPlay = installer == InstallSource.PLAY && (initiating == null || initiating == InstallSource.PLAY)
+        return fromPlay && applicationInfo(InstallSource.PLAY)?.let(::isPreinstalled) == true
+    }
+
+    /** Also finds a system app the user removed for themselves; the apps it installed are still genuine. */
+    private fun applicationInfo(pkg: String): ApplicationInfo? = try {
+        if (Build.VERSION.SDK_INT >= 33) pm.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(PackageManager.MATCH_UNINSTALLED_PACKAGES.toLong()))
+        else @Suppress("DEPRECATION") pm.getApplicationInfo(pkg, PackageManager.MATCH_UNINSTALLED_PACKAGES)
+    } catch (_: PackageManager.NameNotFoundException) {
+        null
     }
 
     private fun installSource(pkg: String): Pair<String?, String?> = runCatching {
