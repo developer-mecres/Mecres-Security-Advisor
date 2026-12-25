@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Reads installed apps (section 4). Package metadata only: never opens other apps' files.
@@ -31,9 +32,12 @@ import java.time.Instant
 class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessSource {
     private val pm: PackageManager = context.packageManager
 
+    /** Opening another app's resources for its name is the slowest part of a scan. */
+    private val labels = LabelCache()
+
     override suspend fun all(): List<AppSnapshot> = withContext(Dispatchers.IO) {
         val ctx = ScanContext()
-        installed().map { ensureActive(); it.toSnapshot(ctx) }
+        installed().map { ensureActive(); it.toSnapshot(ctx) }.also { apps -> labels.keepOnly(apps.mapTo(HashSet()) { it.packageName }) }
     }
 
     override suspend fun only(packages: Collection<String>): List<AppSnapshot> = withContext(Dispatchers.IO) {
@@ -49,6 +53,7 @@ class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessS
     fun defaultSmsPackage(): String? = runCatching { Telephony.Sms.getDefaultSmsPackage(context) }.getOrNull()
 
     private inner class ScanContext {
+        val language: String = context.resources.configuration.locales.toLanguageTags()
         val a11y: Set<String> = enabledAccessibilityPackages()
         val listeners: Set<String> = notificationListenerPackages()
         private val verified = HashMap<String, Boolean>()
@@ -75,7 +80,7 @@ class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessS
         val (installer, initiating) = installSource(packageName)
         return AppSnapshot(
             packageName = packageName,
-            label = AppLabels.clean(ai?.loadLabel(pm), packageName),
+            label = labels.get(packageName, lastUpdateTime, ctx.language) { AppLabels.clean(ai?.loadLabel(pm), packageName) },
             versionCode = if (Build.VERSION.SDK_INT >= 28) longVersionCode else @Suppress("DEPRECATION") versionCode.toLong(),
             installer = installer,
             initiatingInstaller = initiating,
@@ -144,4 +149,22 @@ class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessS
         val ops = context.getSystemService(AppOpsManager::class.java) ?: return false
         ops.unsafeCheckOpNoThrow("android:request_install_packages", ai.uid, ai.packageName) == AppOpsManager.MODE_ALLOWED
     }.getOrDefault(false)
+}
+
+/**
+ * App names read earlier in this process, reused while the app isn't updated and the phone's
+ * language stays the same. In memory only, one entry per installed app. Safe from any thread.
+ */
+internal class LabelCache {
+    private data class Entry(val lastUpdate: Long, val language: String, val label: String)
+
+    private val entries = ConcurrentHashMap<String, Entry>()
+
+    fun get(pkg: String, lastUpdate: Long, language: String, load: () -> String): String {
+        entries[pkg]?.takeIf { it.lastUpdate == lastUpdate && it.language == language }?.let { return it.label }
+        return load().also { entries[pkg] = Entry(lastUpdate, language, it) }
+    }
+
+    /** After a full read: forget apps that are gone. */
+    fun keepOnly(packages: Set<String>) { entries.keys.retainAll(packages) }
 }

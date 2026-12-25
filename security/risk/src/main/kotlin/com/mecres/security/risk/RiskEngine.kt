@@ -122,7 +122,9 @@ class RiskEngine(private val ownPackage: String) {
         }
         if (input.simChanged) out += Candidate(FindingType.SIM_CHANGED, DeviceSubject.SIM, Severity.P1)
         if (d.wifi == WifiSecurity.OPEN) out += Candidate(FindingType.OPEN_WIFI, DeviceSubject.WIFI, Severity.P2)
-        val hasAntivirus = input.apps.any { it.packageName in input.config.antivirusPackages }
+        // A device check passes no apps, only the known package names.
+        val hasAntivirus = input.apps.any { it.packageName in input.config.antivirusPackages } ||
+            (input.apps.isEmpty() && input.knownPackages.orEmpty().any { it in input.config.antivirusPackages })
         if (!hasAntivirus && input.playProtect == PlayProtect.OFF) {
             out += Candidate(FindingType.NO_ANTIVIRUS, DeviceSubject.ANTIVIRUS, Severity.P2)
         }

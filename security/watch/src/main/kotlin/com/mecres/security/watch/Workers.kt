@@ -33,12 +33,8 @@ abstract class JobWorker(context: Context, params: WorkerParameters, private val
     override suspend fun run(jobs: BackgroundJobs) = jobs.fullScan()
 }
 
+/** Device settings, SIM and the last Play Protect verdict, hourly (section 13). */
 @HiltWorker class DeviceCheckWorker @AssistedInject constructor(@Assisted c: Context, @Assisted p: WorkerParameters, jobs: BackgroundJobs) : JobWorker(c, p, jobs) {
-    override suspend fun run(jobs: BackgroundJobs) = jobs.deviceCheck()
-}
-
-/** SIM is part of the device check; this runs it hourly (section 13). */
-@HiltWorker class SimCheckWorker @AssistedInject constructor(@Assisted c: Context, @Assisted p: WorkerParameters, jobs: BackgroundJobs) : JobWorker(c, p, jobs) {
     override suspend fun run(jobs: BackgroundJobs) = jobs.deviceCheck()
 }
 
@@ -64,7 +60,6 @@ object JobWorkers {
         ChangeWatchWorker::class.java.name -> ChangeWatchWorker(c, p, jobs)
         DailyScanWorker::class.java.name -> DailyScanWorker(c, p, jobs)
         DeviceCheckWorker::class.java.name -> DeviceCheckWorker(c, p, jobs)
-        SimCheckWorker::class.java.name -> SimCheckWorker(c, p, jobs)
         SideloadReminderWorker::class.java.name -> SideloadReminderWorker(c, p, jobs)
         IntegrityWorker::class.java.name -> IntegrityWorker(c, p, jobs)
         RemoteConfigWorker::class.java.name -> RemoteConfigWorker(c, p, jobs)

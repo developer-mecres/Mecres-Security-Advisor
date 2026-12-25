@@ -15,7 +15,8 @@ object WorkNames {
     const val CHANGE_WATCH = "change_watch"
     const val DAILY_SCAN = "daily_scan"
     const val DEVICE_CHECK = "device_check"
-    const val SIM_CHECK = "sim_check"
+    /** No longer scheduled, only cancelled: DEVICE_CHECK covers it. */
+    const val OLD_SIM_CHECK = "sim_check"
     const val SIDELOAD_REMINDER = "sideload_reminder"
     const val INTEGRITY = "integrity"
     const val REMOTE_CONFIG = "remote_config"

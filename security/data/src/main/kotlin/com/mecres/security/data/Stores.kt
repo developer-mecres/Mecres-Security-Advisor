@@ -9,6 +9,7 @@ import com.mecres.security.model.PermFlags
 import com.mecres.security.model.Severity
 import com.mecres.security.risk.AlertLog
 import com.mecres.security.risk.FindingStore
+import com.mecres.security.risk.Housekeeping
 import com.mecres.security.risk.SimStore
 import com.mecres.security.risk.SnapshotStore
 import kotlinx.coroutines.flow.Flow
@@ -88,20 +89,33 @@ class RoomSnapshotStore(private val db: SecurityDatabase) : SnapshotStore {
     suspend fun setUserTrusted(pkg: String, trusted: Boolean) = dao.setTrusted(pkg, trusted)
 
     override suspend fun replaceAll(apps: List<AppSnapshot>) = db.withTransaction {
-        val trusted = dao.trusted().toSet()
-        dao.clear()
-        dao.upsert(apps.map { it.toEntity(it.packageName in trusted || it.userTrusted) })
+        val old = dao.all().associateBy { it.pkg }
+        saveChanged(apps, old)
+        deleteInChunks(old.keys - apps.map { it.packageName }.toSet())
         state.put(DeviceStateEntity(KEY_FIRST_SCAN, "1", System.currentTimeMillis()))
     }
 
-    override suspend fun upsert(apps: List<AppSnapshot>) {
-        val trusted = dao.trusted().toSet()
-        dao.upsert(apps.map { it.toEntity(it.packageName in trusted || it.userTrusted) })
+    override suspend fun upsert(apps: List<AppSnapshot>) = db.withTransaction { saveChanged(apps, dao.all().associateBy { it.pkg }) }
+
+    override suspend fun remove(packages: Collection<String>) = db.withTransaction { deleteInChunks(packages) }
+
+    /**
+     * Writes only rows that differ, so an unchanged phone causes no writes and no screen refresh.
+     * For an app already stored, the row's own "I trust this app" wins: the user may have changed
+     * it while the scan was running.
+     */
+    private suspend fun saveChanged(apps: List<AppSnapshot>, old: Map<String, AppSnapshotEntity>) {
+        val changed = apps.map { it.toEntity(old[it.packageName]?.userTrusted ?: it.userTrusted) }.filter { old[it.pkg] != it }
+        if (changed.isNotEmpty()) dao.upsert(changed)
     }
 
-    override suspend fun remove(packages: Collection<String>) = dao.delete(packages.toList())
+    /** SQLite limits how many values one statement can take. */
+    private suspend fun deleteInChunks(packages: Collection<String>) = packages.chunked(MAX_SQL_VALUES).forEach { dao.delete(it) }
 
-    companion object { const val KEY_FIRST_SCAN = "first_full_scan_done" }
+    companion object {
+        const val KEY_FIRST_SCAN = "first_full_scan_done"
+        private const val MAX_SQL_VALUES = 500
+    }
 }
 
 class RoomSimStore(private val db: SecurityDatabase, private val now: () -> Instant) : SimStore {
@@ -139,6 +153,18 @@ class IntegrityStore(private val db: SecurityDatabase) {
 
     fun observe(): Flow<IntegrityRecord?> = db.integrity().observeLatest().map { e -> e?.let { IntegrityRecord(Instant.ofEpochMilli(it.checkedAt), it.playProtect, it.appRecognition) } }
 
-    suspend fun save(at: Instant, playProtect: String?, appRecognition: String?) =
+    /** A row dated in the future (the clock was wrong) would stay "latest" and hide this one: it goes first. */
+    suspend fun save(at: Instant, playProtect: String?, appRecognition: String?) = db.withTransaction {
+        db.integrity().deleteAfter(at.toEpochMilli())
         db.integrity().insert(IntegrityResultEntity(checkedAt = at.toEpochMilli(), playProtect = playProtect, appRecognition = appRecognition))
+    }
+}
+
+/** Deletes rows past their use; see [Housekeeping] for how long each is kept. */
+class RoomHousekeeping(private val db: SecurityDatabase) : Housekeeping {
+    override suspend fun prune(now: Instant) = db.withTransaction {
+        db.findings().deleteFixed(now.minus(Housekeeping.KEEP_FIXED).toEpochMilli())
+        db.alertLog().deleteOutside(now.minus(Housekeeping.KEEP_ALERT_LOG).toEpochMilli(), now.plus(Housekeeping.FUTURE_SLACK).toEpochMilli())
+        db.integrity().deleteOld(now.minus(Housekeeping.KEEP_INTEGRITY).toEpochMilli())
+    }
 }

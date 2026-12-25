@@ -32,6 +32,7 @@ class SecurityJobsTest {
         var prefs = AlertPrefs()
         var access: suspend () -> Set<String> = { emptySet() }
         val reported = mutableListOf<String>()
+        var prune: suspend () -> Unit = {}
     }
 
     private fun jobs(f: Fixture, at: Instant = now) = SecurityJobs(
@@ -49,6 +50,7 @@ class SecurityJobsTest {
         clock = { at.atZone(zone) },
         accessChanged = { f.access() },
         failures = { step, _ -> f.reported += step },
+        housekeeping = { f.prune() },
     )
 
     @Test fun `no change since last look does nothing`() = runTest {
@@ -89,6 +91,18 @@ class SecurityJobsTest {
         jobs(f).changeWatch()
         assertThat(f.scans.calls).containsExactly("partial:[com.a]")
         assertThat(f.reported).containsExactly("access-watch")
+    }
+
+    @Test fun `old rows are tidied after a full scan, and failing to is reported, not fatal`() = runTest {
+        val f = Fixture()
+        var pruned = 0
+        f.prune = { pruned++ }
+        jobs(f).fullScan()
+        assertThat(pruned).isEqualTo(1)
+        f.prune = { error("disk full") }
+        jobs(f).fullScan()
+        assertThat(f.reported).containsExactly("housekeeping")
+        assertThat(f.state.lastFullScan).isEqualTo(now)
     }
 
     @Test fun `a reboot means a full scan, then the sequence and boot count are saved`() = runTest {

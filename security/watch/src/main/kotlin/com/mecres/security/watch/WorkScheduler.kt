@@ -28,8 +28,9 @@ class WorkScheduler(private val context: Context) {
             WorkNames.DAILY_SCAN, Duration.ofDays(1), Duration.between(now, Schedules.dailyScanAt(now)),
             Constraints.Builder().setRequiresDeviceIdle(true).setRequiresBatteryNotLow(true).build(),
         )
-        periodic<DeviceCheckWorker>(WorkNames.DEVICE_CHECK, Duration.ofHours(6))
-        periodic<SimCheckWorker>(WorkNames.SIM_CHECK, Duration.ofHours(1))
+        // Device settings and SIM in one job. Versions before 2026-12-25 also had a second, identical one.
+        periodic<DeviceCheckWorker>(WorkNames.DEVICE_CHECK, Duration.ofHours(1))
+        wm.cancelUniqueWork(WorkNames.OLD_SIM_CHECK)
         periodic<SideloadReminderWorker>(WorkNames.SIDELOAD_REMINDER, Duration.ofDays(1), Duration.between(now, Schedules.sideloadReminderAt(now)))
         periodic<RemoteConfigWorker>(WorkNames.REMOTE_CONFIG, Duration.ofDays(1), constraints = network)
     }

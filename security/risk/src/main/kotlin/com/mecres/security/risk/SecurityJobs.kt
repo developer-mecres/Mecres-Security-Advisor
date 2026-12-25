@@ -35,6 +35,7 @@ class SecurityJobs(
     /** Apps whose accessibility or notification access changed (see [AccessWatch]). */
     private val accessChanged: suspend () -> Set<String> = { emptySet() },
     private val failures: FailureReporter = FailureReporter.None,
+    private val housekeeping: Housekeeping = Housekeeping.None,
 ) {
     /** The watch state (sequence, boot count, last full scan) is read and written by several jobs. */
     private val lock = Mutex()
@@ -49,19 +50,19 @@ class SecurityJobs(
             return@withLock
         }
         val changed = action as? WatchAction.Partial
-        val packages = (changed?.packages.orEmpty() + accessChangedOrNone()).distinct()
+        val packages = (changed?.packages.orEmpty() + orReport("access-watch", emptySet()) { accessChanged() }).distinct()
         if (packages.isNotEmpty()) scans.partialScan(packages)
         if (changed != null) watch.save(state.copy(lastSequence = changed.newSequence))
     }
 
-    /** A failed access read must not hold back the scan of newly installed apps. */
-    private suspend fun accessChangedOrNone(): Set<String> = try {
-        accessChanged()
+    /** For side steps: a failure is reported and the main job carries on with [fallback]. */
+    private suspend fun <T> orReport(step: String, fallback: T, block: suspend () -> T): T = try {
+        block()
     } catch (e: CancellationException) {
         throw e
     } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-        failures.reportSafely("access-watch", e)
-        emptySet()
+        failures.reportSafely(step, e)
+        fallback
     }
 
     suspend fun fullScan(): ScanResult = lock.withLock { fullScanLocked() }
@@ -70,6 +71,8 @@ class SecurityJobs(
         val seq = currentSequence()
         val r = scans.fullScan()
         watch.save(watch.load().copy(lastSequence = seq, bootCount = bootCount(), lastFullScan = clock().toInstant()))
+        // The scan is done and saved; failing to tidy up must not make it run again.
+        orReport("housekeeping", Unit) { housekeeping.prune(clock().toInstant()) }
         return r
     }
 

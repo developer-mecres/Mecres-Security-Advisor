@@ -17,6 +17,7 @@ import com.mecres.security.alerts.WindowOverlayController
 import com.mecres.security.data.IntegrityStore
 import com.mecres.security.data.RoomAlertLog
 import com.mecres.security.data.RoomFindingStore
+import com.mecres.security.data.RoomHousekeeping
 import com.mecres.security.data.RoomSimStore
 import com.mecres.security.data.RoomSnapshotStore
 import com.mecres.security.data.SettingsAlertOutbox
@@ -108,9 +109,9 @@ object AppModule {
             sdkThread = Executors.newSingleThreadExecutor { r -> Thread(r, "mecres-telemetry").apply { isDaemon = true } },
         )
 
-    @Provides @Singleton fun worker(): WorkerApi {
+    @Provides @Singleton fun worker(): WorkerApi = LazyWorkerApi {
         val host = BuildConfig.WORKER_BASE_URL.substringAfter("://").substringBefore('/')
-        return WorkerApiFactory.create(BuildConfig.WORKER_BASE_URL, NetworkClients.plain(setOf(host)))
+        WorkerApiFactory.create(BuildConfig.WORKER_BASE_URL, NetworkClients.plain(setOf(host)))
     }
 
     @Provides @Singleton fun tokens(@ApplicationContext context: Context): IntegrityTokens =
@@ -183,7 +184,7 @@ object AppModule {
     @Provides @Singleton
     fun jobs(
         coordinator: ScanCoordinator, settings: SettingsRepository, changes: PackageChanges, findings: RoomFindingStore,
-        alerts: AndroidAlertPresenter, access: AccessWatch, failures: FailureReporter,
+        alerts: AndroidAlertPresenter, access: AccessWatch, failures: FailureReporter, housekeeping: RoomHousekeeping,
     ) = SecurityJobs(
         scans = coordinator,
         watch = SettingsWatchStore(settings),
@@ -196,6 +197,7 @@ object AppModule {
         clock = { ZonedDateTime.now() },
         accessChanged = { access.changedPackages() },
         failures = failures,
+        housekeeping = housekeeping,
     )
 
     @Provides @Singleton

@@ -76,16 +76,16 @@ class ScanCoordinator(
         return result.copy(appCount = present.size)
     }
 
-    /** Device settings, SIM and Play Protect, without re-reading apps (every 6 h / 1 h). */
+    /** Device settings, SIM and Play Protect, without re-reading apps (hourly). */
     override suspend fun deviceCheck(): ScanResult = lock.withLock {
         val known = snapshots.knownPackagesOrNull()
         if (known == null) {
             fullLocked()
         } else {
             deliverPending()
-            val stored = snapshots.all()
             val sim = readSim()
-            val candidates = engine.evaluate(input(stored, known, sim.changed)).filter { !it.type.isAppFinding }
+            // Only the package names are needed (is an antivirus app installed), not every app's row.
+            val candidates = engine.evaluate(input(emptyList(), known, sim.changed)).filter { !it.type.isAppFinding }
             apply(candidates, ReconcileScope.Device, firstScan = false).also { sim.commit() }
         }
     }
@@ -134,7 +134,7 @@ class ScanCoordinator(
         val r = reconciler.reconcile(findings.all(), candidates, now, scope)
         // Noted before saving: once a finding is saved as open it is never "new" again.
         outbox.add(r.newlyOpened.map { PendingAlert(it.type, it.subject, firstScan) })
-        val saved = findings.saveAll(r.findings).associateBy { it.type to it.subject }
+        val saved = (if (r.changed.isEmpty()) emptyList() else findings.saveAll(r.changed)).associateBy { it.type to it.subject }
         val opened = r.newlyOpened.mapNotNull { saved[it.type to it.subject] }
         val fixed = r.newlyFixed.mapNotNull { saved[it.type to it.subject] }
         deliverPending()

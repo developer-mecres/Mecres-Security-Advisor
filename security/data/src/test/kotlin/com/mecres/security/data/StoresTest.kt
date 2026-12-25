@@ -116,4 +116,51 @@ class StoresTest {
         repo.save(t0.plusSeconds(10), "OFF", null)
         assertThat(repo.latest()!!.playProtect).isEqualTo("OFF")
     }
+
+    // ---- Efficiency and housekeeping (2026-12-25) ----
+
+    @Test fun `a full scan drops removed apps and keeps the rest, however many there are`() = runTest {
+        val store = RoomSnapshotStore(db)
+        store.replaceAll((1..1_200).map { app("p$it") })
+        store.replaceAll(listOf(app("p1"), app("new")))
+        assertThat(store.knownPackagesOrNull()).containsExactly("p1", "new")
+    }
+
+    @Test fun `trust the user changed while a scan was running is kept`() = runTest {
+        val store = RoomSnapshotStore(db)
+        store.replaceAll(listOf(app("q", trusted = true)))
+        store.setUserTrusted("q", false)
+        store.upsert(listOf(app("q", trusted = true).copy(versionCode = 4)))
+        assertThat(store.trusted()).isEmpty()
+        assertThat(store.all().single().versionCode).isEqualTo(4)
+    }
+
+    @Test fun `old fixed findings are deleted, open and recent ones stay`() = runTest {
+        val store = RoomFindingStore(db)
+        val old = t0.minus(Duration.ofDays(200))
+        fun f(subject: String, state: FindingState, seen: Instant) = Finding(FindingType.SMS_READ, subject, Severity.P2, state, old, seen)
+        store.saveAll(listOf(f("old", FindingState.FIXED, old), f("recent", FindingState.FIXED, t0), f("open", FindingState.OPEN, old)))
+        RoomHousekeeping(db).prune(t0)
+        assertThat(store.all().map { it.subject }).containsExactly("recent", "open")
+    }
+
+    @Test fun `alert log rows from a wrong clock no longer count against today`() = runTest {
+        val log = RoomAlertLog(db)
+        log.record(1, Severity.P2, t0.plus(Duration.ofDays(300)), "notif")
+        log.record(2, Severity.P2, t0.minus(Duration.ofDays(60)), "notif")
+        log.record(3, Severity.P2, t0, "notif")
+        RoomHousekeeping(db).prune(t0)
+        assertThat(log.countNotified(Severity.P2, Instant.EPOCH)).isEqualTo(1)
+    }
+
+    @Test fun `the newest integrity result is kept however old, and a future one gives way`() = runTest {
+        val repo = IntegrityStore(db)
+        repo.save(t0.minus(Duration.ofDays(90)), "A", null)
+        repo.save(t0.minus(Duration.ofDays(60)), "B", null)
+        RoomHousekeeping(db).prune(t0)
+        assertThat(repo.latest()!!.playProtect).isEqualTo("B")
+        repo.save(t0.plus(Duration.ofDays(300)), "WRONG_CLOCK", null)
+        repo.save(t0, "C", null)
+        assertThat(repo.latest()!!.playProtect).isEqualTo("C")
+    }
 }
