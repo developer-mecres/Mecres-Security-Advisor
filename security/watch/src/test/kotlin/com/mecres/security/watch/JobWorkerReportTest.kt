@@ -39,7 +39,7 @@ class JobWorkerReportTest {
 
     @After fun tidy() = ErrorReports.reset()
 
-    @Test fun aFailedJobIsReportedAndRetried() = runBlocking {
+    @Test fun aFailedJobIsReportedAndRetried() = runBlocking<Unit> {
         ErrorReports.reset()
         TelemetryGate(EventCatalogue(emptyList()), listOf(sink)).setConsent(Consent.Granted)
         val factory = object : WorkerFactory() {
