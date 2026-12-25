@@ -58,6 +58,10 @@ class SentrySink(private val context: Context, private val dsn: String) : Teleme
         PendingTelemetry.purge(listOf(queue))
     }
 
+    override fun captureError(error: Throwable, where: String) {
+        io.sentry.Sentry.captureException(error) { scope -> scope.setTag("where", where) }
+    }
+
     override fun capture(name: String, props: Map<String, Any>) {
         if (name == "text_overflow") io.sentry.Sentry.captureMessage("text_overflow ${props["screen"]} ${props["string_key"]} ${props["locale"]}")
     }

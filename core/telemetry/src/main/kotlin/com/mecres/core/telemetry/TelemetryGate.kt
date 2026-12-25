@@ -1,6 +1,7 @@
 package com.mecres.core.telemetry
 
 import java.io.File
+import java.util.concurrent.CancellationException
 import java.util.concurrent.Executor
 
 /**
@@ -13,6 +14,9 @@ interface TelemetrySink {
     fun start()
     fun stop()
     fun capture(name: String, props: Map<String, Any>)
+
+    /** A caught exception. Only error-reporting SDKs need this. [where] is a fixed code label, never user data. */
+    fun captureError(error: Throwable, where: String) = Unit
 }
 
 /** Deletes an SDK's offline queue folders. Returns how many files went. Never throws. */
@@ -49,6 +53,7 @@ class TelemetryGate(
         if (value == Consent.Granted && !started) {
             started = true
             sdk { sinks.forEach { safe { it.start() } } }
+            ErrorReports.install(this)
         } else if (value != Consent.Granted && started) {
             started = false
             sdk { sinks.forEach { safe { it.stop() } } }
@@ -62,6 +67,12 @@ class TelemetryGate(
         val allowed = catalogue.filter(name, props) ?: return
         val clean = allowed.mapValues { (_, v) -> if (v is String) scrubber.scrub(v) else v }
         sdk { if (canSend()) sinks.forEach { safe { it.capture(name, clean) } } }
+    }
+
+    /** A caught exception, sent only while consent holds. Cancellation is normal control flow, not an error. */
+    fun report(error: Throwable, where: String) {
+        if (!canSend() || error is CancellationException) return
+        sdk { if (canSend()) sinks.forEach { safe { it.captureError(error, where) } } }
     }
 
     private fun sdk(block: () -> Unit) = runCatching { sdkThread.execute(block) }

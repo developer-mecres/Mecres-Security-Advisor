@@ -5,6 +5,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
+import com.mecres.core.telemetry.ErrorReports
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 
@@ -17,8 +18,9 @@ abstract class JobWorker(context: Context, params: WorkerParameters, private val
         Result.success()
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
-    } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
         // A background job must never crash the app; WorkManager retries with backoff.
+        ErrorReports.report(e, "job:${javaClass.simpleName}")
         if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
     }
 
