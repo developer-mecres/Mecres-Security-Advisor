@@ -3,6 +3,8 @@ package com.mecres.security.alerts
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -80,11 +82,32 @@ object FixIntents {
         false
     }
 
+    /**
+     * Settings and uninstall requests must be answered by the phone itself, never by an installed
+     * app that claims the same action. Returns the intent aimed at the system's screen, the intent
+     * unchanged when the rule does not apply or nothing is listed, and null when only other apps
+     * claim it.
+     */
+    fun systemOnly(context: Context, intent: Intent): Intent? {
+        val action = intent.action
+        val protected = intent.component == null && action != null &&
+            (action == Intent.ACTION_DELETE || SYSTEM_ACTION_PREFIXES.any { action.startsWith(it) })
+        if (!protected) return intent
+        val found = context.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        if (found.isEmpty()) return intent
+        val system = found.mapNotNull { it.activityInfo }
+            .firstOrNull { (it.applicationInfo?.flags ?: 0) and ApplicationInfo.FLAG_SYSTEM != 0 } ?: return null
+        return Intent(intent).setClassName(system.packageName, system.name)
+    }
+
+    private val SYSTEM_ACTION_PREFIXES = listOf("android.settings.", "com.google.android.gms.settings.", "miui.")
+
     /** Starts an intent, falling back to the main Settings page if the phone lacks it. */
     fun launch(context: Context, intent: Intent?): Boolean {
         val i = intent ?: return false
         return try {
-            context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val target = systemOnly(context, i) ?: return runCatching { context.startActivity(fallback()) }.isSuccess
+            context.startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             true
         } catch (_: android.content.ActivityNotFoundException) {
             runCatching { context.startActivity(fallback()) }.isSuccess

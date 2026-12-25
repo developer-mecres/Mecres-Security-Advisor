@@ -3,6 +3,9 @@ package com.mecres.security.shield
 import com.mecres.core.ai.ClassifyResult
 import com.mecres.core.ai.OutputValidator
 import com.mecres.core.ai.TextIntelligence
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Never "Safe" (Arif). */
 enum class Verdict { LOOKS_LIKE_SCAM, NO_WARNING_SIGNS }
@@ -22,10 +25,20 @@ data class ScamResult(
  * explanation. All offline: this module has no network library on its classpath.
  * The text is not kept after the result is shown.
  */
-class ScamChecker(private val rules: WarningSignRules, private val ai: TextIntelligence) {
+class ScamChecker(
+    private val rules: WarningSignRules,
+    private val ai: TextIntelligence,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+) {
+    /** Safe to call from the main thread: the work runs on [dispatcher]. */
     suspend fun check(text: String): ScamResult {
         require(text.isNotBlank()) { "Nothing to check" }
-        val t = text.take(MAX_CHARS)
+        return withContext(dispatcher) { analyse(text) }
+    }
+
+    private suspend fun analyse(text: String): ScamResult {
+        val cleaned = TextCleaner.clean(text, MAX_CHARS)
+        val t = cleaned.text
         val signs = rules.detectWeighted(t)
         val ruleScore = signs.values.sum()
 
@@ -49,7 +62,7 @@ class ScamChecker(private val rules: WarningSignRules, private val ai: TextIntel
                 OutputValidator.reasons(ai.explain(t, allowed), allowed, MAX_REASONS).map { WarningSign.valueOf(it) }
             (fromRules + fromAi).distinct().filter { it != WarningSign.HAS_LINK || fromRules.size < MAX_REASONS }.take(MAX_REASONS)
         }
-        return ScamResult(if (scam) Verdict.LOOKS_LIKE_SCAM else Verdict.NO_WARNING_SIGNS, reasons, aiCheck, t.length)
+        return ScamResult(if (scam) Verdict.LOOKS_LIKE_SCAM else Verdict.NO_WARNING_SIGNS, reasons, aiCheck, cleaned.checkedLength)
     }
 
     companion object {

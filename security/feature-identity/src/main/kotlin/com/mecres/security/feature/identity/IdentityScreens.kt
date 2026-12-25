@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -54,6 +55,7 @@ import com.mecres.core.designsystem.MecresTheme
 import com.mecres.core.l10n.Bidi
 import com.mecres.core.ui.AmberBox
 import com.mecres.core.ui.MecresCard
+import com.mecres.core.ui.PinnedActionColumn
 import com.mecres.core.ui.PrimaryButton
 import com.mecres.core.ui.SecondaryButton
 import com.mecres.security.alerts.FixIntents
@@ -231,13 +233,16 @@ fun PasswordSafetyScreen(onDone: () -> Unit) {
         R.string.pm_q2 to listOf(R.string.pm_a2_1, R.string.pm_a2_2, R.string.pm_a2_3),
         R.string.pm_q3 to listOf(R.string.pm_a3_1, R.string.pm_a3_2, R.string.pm_a3_3),
     )
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    val rec = PasswordInterview.recommend(a)
+    val actions: @Composable ColumnScope.() -> Unit = {
+        if (rec != null) PrimaryButton(stringResource(R.string.pm_set_up), onDone, Modifier.fillMaxWidth())
+    }
+    PinnedActionColumn(MecresTheme.sizes.pad, 14.dp, actions) {
         Text(stringResource(R.string.pm_none_found), color = c.sub)
         qs.forEachIndexed { qi, (q, opts) ->
             Text(stringResource(q), style = MaterialTheme.typography.titleSmall)
             com.mecres.core.ui.ChoiceChips(opts.map { stringResource(it) }, a[qi], { sel -> a = a.toMutableList().also { it[qi] = sel } })
         }
-        val rec = PasswordInterview.recommend(a)
         if (rec != null) {
             MecresCard {
                 Text(stringResource(R.string.pm_our_suggestion), color = c.label, style = MaterialTheme.typography.labelLarge)
@@ -252,7 +257,6 @@ fun PasswordSafetyScreen(onDone: () -> Unit) {
                 } else {
                     com.mecres.security.passwords.PasswordAdvisor.crossPlatformChoices.forEach { Text(it, style = MaterialTheme.typography.titleSmall) }
                 }
-                PrimaryButton(stringResource(R.string.pm_set_up), onDone)
             }
         }
     }
@@ -272,15 +276,17 @@ fun LeakScreen() {
     val context = LocalContext.current
     val noBrowser = stringResource(R.string.toast_no_browser)
     val c = MecresTheme.colors
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(MecresTheme.sizes.pad), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_shield_mark), null, Modifier.size(96.dp))
-        Text(stringResource(R.string.id_leak_q), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.leak_body), color = c.sub)
+    val actions: @Composable ColumnScope.() -> Unit = {
         PrimaryButton(stringResource(R.string.leak_open), {
             if (!FixIntents.launchBrowser(context, HIBP_URL)) {
                 android.widget.Toast.makeText(context, noBrowser, android.widget.Toast.LENGTH_LONG).show()
             }
         }, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Filled.OpenInNew)
+    }
+    PinnedActionColumn(MecresTheme.sizes.pad, 14.dp, actions, horizontalAlignment = Alignment.CenterHorizontally) {
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_shield_mark), null, Modifier.size(96.dp))
+        Text(stringResource(R.string.id_leak_q), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.leak_body), color = c.sub)
         Text(stringResource(R.string.leak_browser_note), color = c.sub, style = MaterialTheme.typography.bodySmall)
         MecresCard {
             Text(stringResource(R.string.leak_if), style = MaterialTheme.typography.titleSmall)

@@ -28,9 +28,10 @@ class WarningSignRules {
         val out = LinkedHashMap<WarningSign, Float>()
         fun put(sign: WarningSign, w: Float) { out[sign] = maxOf(out[sign] ?: 0f, w) }
 
-        if (asksForCode(t, hasLink = Links.hosts(t).isNotEmpty())) put(WarningSign.ASKS_FOR_CODE, 2f)
         val hosts = Links.hosts(t)
-        if (hosts.any { Links.isLookalike(it) }) put(WarningSign.LOOKALIKE_LINK, 2f)
+        val deceptive = DeceptiveLinks.found(t)
+        if (asksForCode(t, hasLink = hosts.isNotEmpty() || deceptive)) put(WarningSign.ASKS_FOR_CODE, 2f)
+        if (deceptive || hosts.any { Links.isLookalike(it) }) put(WarningSign.LOOKALIKE_LINK, 2f)
         if (hosts.any { Links.isShortener(it) }) put(WarningSign.LINK_SHORTENER, 1f)
         if (hosts.isNotEmpty() && WarningSign.LOOKALIKE_LINK !in out && WarningSign.LINK_SHORTENER !in out) put(WarningSign.HAS_LINK, 0.5f)
         if (kyc.containsMatchIn(t) || hiKyc.any { t.contains(it) }) put(WarningSign.KYC_UPDATE, 1f)
