@@ -9,6 +9,9 @@ interface BackgroundJobs {
     suspend fun integrityCheck()
     suspend fun refreshConfig()
     suspend fun releaseQuietSummary()
+
+    /** A job failed; it may still be retried. */
+    fun reportFailure(job: String, error: Throwable) = Unit
 }
 
 object WorkNames {

@@ -12,6 +12,7 @@ import com.mecres.core.telemetry.TelemetryGate
 import com.mecres.security.alerts.OverlayController
 import com.mecres.security.data.RoomFindingStore
 import com.mecres.security.data.SettingsRepository
+import com.mecres.security.data.SettingsSerializer
 import com.mecres.security.feature.settings.ConsentSwitch
 import com.mecres.security.risk.AppOpenRoutine
 import com.mecres.security.risk.FailureReporter
@@ -48,6 +49,7 @@ class SecurityAdvisorApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        SettingsSerializer.failures = failures
         scope.launch {
             settings.settings.map { it.consent }.distinctUntilChanged().collect { telemetry.setConsent(ConsentSwitch.toConsent(it)) }
         }

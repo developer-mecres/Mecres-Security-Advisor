@@ -40,4 +40,10 @@ class ChangeWatchPolicyTest {
         assertThat(ChangeWatchPolicy.onAppOpen(s, T0.plus(Duration.ofHours(7)))).isTrue()
         assertThat(ChangeWatchPolicy.onAppOpen(WatchState(null, null, null), T0)).isTrue()
     }
+
+    @Test fun `a last scan in the future (the clock was wrong) counts as overdue`() {
+        val s = WatchState(40, 3, T0.plus(Duration.ofDays(300)))
+        assertThat(ChangeWatchPolicy.decide(s, 3, changed = null, now = T0)).isEqualTo(WatchAction.FullScan)
+        assertThat(ChangeWatchPolicy.onAppOpen(s, T0)).isTrue()
+    }
 }

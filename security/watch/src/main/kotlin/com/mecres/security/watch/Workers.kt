@@ -5,8 +5,10 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
+import com.mecres.security.risk.OperationHung
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import java.io.IOException
 
 /** Shared body: run the job, retry on failure (never crash the process from background). */
 abstract class JobWorker(context: Context, params: WorkerParameters, private val jobs: BackgroundJobs) : CoroutineWorker(context, params) {
@@ -17,10 +19,15 @@ abstract class JobWorker(context: Context, params: WorkerParameters, private val
         Result.success()
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
-    } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
         // A background job must never crash the app; WorkManager retries with backoff.
-        if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
+        val retry = runAttemptCount < MAX_ATTEMPTS
+        if (!(retry && isFlakyNetwork(e))) runCatching { jobs.reportFailure(javaClass.simpleName, e) }
+        if (retry) Result.retry() else Result.failure()
     }
+
+    /** Being offline or on a weak signal is normal: only worth reporting once the retries run out. */
+    private fun isFlakyNetwork(e: Exception) = e is IOException && e !is OperationHung
 
     companion object { const val MAX_ATTEMPTS = 3 }
 }

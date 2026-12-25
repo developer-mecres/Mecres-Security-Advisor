@@ -38,4 +38,8 @@ class SchedulesTest {
         assertThat(Schedules.integrityCheckDue(last, last.plus(Duration.ofHours(23)))).isFalse()
         assertThat(Schedules.integrityCheckDue(last, last.plus(Duration.ofHours(25)))).isTrue()
     }
+
+    @Test fun `a Play Protect check dated in the future doesn't block the next one`() {
+        assertThat(Schedules.integrityCheckDue(T0.plus(Duration.ofDays(30)), T0)).isTrue()
+    }
 }

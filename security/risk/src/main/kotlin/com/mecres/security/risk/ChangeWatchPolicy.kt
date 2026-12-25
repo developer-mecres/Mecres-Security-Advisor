@@ -23,7 +23,7 @@ object ChangeWatchPolicy {
         state.lastSequence == null || state.lastFullScan == null -> WatchAction.FullScan
         bootCount != null && state.bootCount != null && bootCount != state.bootCount -> WatchAction.FullScan
         // The daily scan can be delayed for days by battery limits; catch up from the change watch.
-        Duration.between(state.lastFullScan ?: now, now) > dailyScanOverdue -> WatchAction.FullScan
+        overdue(state.lastFullScan ?: now, now, dailyScanOverdue) -> WatchAction.FullScan
         changed == null -> WatchAction.Nothing
         else -> WatchAction.Partial(changed.packages, changed.sequenceNumber)
     }
@@ -31,6 +31,10 @@ object ChangeWatchPolicy {
     /** On app open, a full scan if the last one is older than 6 hours. */
     fun onAppOpen(state: WatchState, now: Instant): Boolean {
         val last = state.lastFullScan ?: return true
-        return Duration.between(last, now) > fullScanMaxAge
+        return overdue(last, now, fullScanMaxAge)
     }
+
+    /** A time in the future means the clock was wrong then or is wrong now: scan rather than wait for it to come round. */
+    private fun overdue(last: Instant, now: Instant, maxAge: Duration): Boolean =
+        last.isAfter(now) || Duration.between(last, now) > maxAge
 }

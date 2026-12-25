@@ -39,6 +39,7 @@ class ScanCoordinator(
     private val clock: () -> ZonedDateTime,
     private val outbox: AlertOutbox = InMemoryAlertOutbox(),
     private val guard: OperationGuard = OperationGuard(),
+    private val failures: FailureReporter = FailureReporter.None,
 ) : Scans {
     /** Workers, the live install receiver, app open and Check now can all start scans: one at a time. */
     private val lock = Mutex()
@@ -161,7 +162,8 @@ class ScanCoordinator(
         true
     } catch (e: CancellationException) {
         throw e
-    } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        failures.reportSafely("alert", e)
         false
     }
 

@@ -47,4 +47,15 @@ class SettingsTest {
         val p = AppSettings(quietStart = 600, quietEnd = 600).alertPrefs()
         assertThat(p.quietHours.startMinute).isEqualTo(1320)
     }
+
+    @Test fun `a damaged settings file is reported`() = runTest {
+        val steps = mutableListOf<String>()
+        SettingsSerializer.failures = com.mecres.security.risk.FailureReporter { step, _ -> steps += step }
+        try {
+            assertThat(SettingsSerializer.readFrom(ByteArrayInputStream("{nope".toByteArray()))).isEqualTo(AppSettings())
+        } finally {
+            SettingsSerializer.failures = com.mecres.security.risk.FailureReporter.None
+        }
+        assertThat(steps).containsExactly("read-settings")
+    }
 }

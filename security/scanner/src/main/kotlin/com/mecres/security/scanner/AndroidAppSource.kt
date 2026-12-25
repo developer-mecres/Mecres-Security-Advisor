@@ -14,11 +14,13 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import com.mecres.security.model.AppSnapshot
 import com.mecres.security.risk.AppLabels
 import com.mecres.security.risk.AppSource
+import com.mecres.security.risk.FailureReporter
 import com.mecres.security.risk.InstallSource
 import com.mecres.security.risk.NotificationListeners
 import com.mecres.security.risk.PermissionMapper
 import com.mecres.security.risk.SpecialAccess
 import com.mecres.security.risk.SpecialAccessSource
+import com.mecres.security.risk.reportSafely
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -29,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Reads installed apps (section 4). Package metadata only: never opens other apps' files.
  * What Android doesn't expose is simply not seen ("We check what Android lets us see").
  */
-class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessSource {
+class AndroidAppSource(private val context: Context, private val failures: FailureReporter = FailureReporter.None) : AppSource, SpecialAccessSource {
     private val pm: PackageManager = context.packageManager
 
     /** Opening another app's resources for its name is the slowest part of a scan. */
@@ -42,7 +44,7 @@ class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessS
 
     override suspend fun only(packages: Collection<String>): List<AppSnapshot> = withContext(Dispatchers.IO) {
         val ctx = ScanContext()
-        packages.mapNotNull { pkg -> runCatching { packageInfo(pkg) }.getOrNull()?.toSnapshot(ctx) }
+        packages.mapNotNull { pkg -> packageInfoOrNull(pkg)?.toSnapshot(ctx) }
     }
 
     /** The same two reads a scan uses, so the access watch and the scan always agree. */
@@ -67,6 +69,20 @@ class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessS
         if (Build.VERSION.SDK_INT >= 33) pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong()))
         else @Suppress("DEPRECATION") pm.getInstalledPackages(PackageManager.GET_PERMISSIONS)
 
+    /**
+     * Null only when the app is really gone. Any other failure is thrown, so the scan is retried:
+     * taking it for "uninstalled" would mark the app's findings as fixed.
+     */
+    private fun packageInfoOrNull(pkg: String): PackageInfo? = try {
+        packageInfo(pkg)
+    } catch (_: PackageManager.NameNotFoundException) {
+        null
+    }
+
+    /** One app with a broken name must not stop the whole scan: it is listed by its package name. */
+    private fun readLabel(ai: ApplicationInfo?, pkg: String): String =
+        AppLabels.clean(runCatching { ai?.loadLabel(pm) }.onFailure { failures.reportSafely("read-label", it) }.getOrNull(), pkg)
+
     private fun packageInfo(pkg: String): PackageInfo =
         if (Build.VERSION.SDK_INT >= 33) pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong()))
         else @Suppress("DEPRECATION") pm.getPackageInfo(pkg, PackageManager.GET_PERMISSIONS)
@@ -80,7 +96,7 @@ class AndroidAppSource(private val context: Context) : AppSource, SpecialAccessS
         val (installer, initiating) = installSource(packageName)
         return AppSnapshot(
             packageName = packageName,
-            label = labels.get(packageName, lastUpdateTime, ctx.language) { AppLabels.clean(ai?.loadLabel(pm), packageName) },
+            label = labels.get(packageName, lastUpdateTime, ctx.language) { readLabel(ai, packageName) },
             versionCode = if (Build.VERSION.SDK_INT >= 28) longVersionCode else @Suppress("DEPRECATION") versionCode.toLong(),
             installer = installer,
             initiatingInstaller = initiating,

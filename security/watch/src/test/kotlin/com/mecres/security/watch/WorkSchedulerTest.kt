@@ -88,7 +88,10 @@ class WorkSchedulerTest {
     private class FakeJobs : BackgroundJobs {
         val ran = mutableListOf<String>()
         var fail = false
-        private suspend fun r(n: String) { if (fail) error("boom"); ran += n }
+        var failure: Exception = IllegalStateException("boom")
+        val reported = mutableListOf<String>()
+        override fun reportFailure(job: String, error: Throwable) { reported += job }
+        private suspend fun r(n: String) { if (fail) throw failure; ran += n }
         override suspend fun changeWatch() = r("change")
         override suspend fun fullScan() = r("full")
         override suspend fun deviceCheck() = r("device")
@@ -169,5 +172,26 @@ class WorkSchedulerTest {
         val ids = listOf(WorkNames.CHANGE_WATCH, WorkNames.DAILY_SCAN).associateWith { info(it).id }
         s.scheduleAll(now.plusHours(1))
         ids.forEach { (name, id) -> assertThat(info(name).id).isEqualTo(id) }
+    }
+
+    private suspend fun runOnce(jobs: BackgroundJobs, attempt: Int) {
+        TestListenableWorkerBuilder.from(context, IntegrityWorker::class.java).setWorkerFactory(factory(jobs)).setRunAttemptCount(attempt).build().startWork().get()
+    }
+
+    @Test fun `a failing job is reported`() = runTest {
+        val jobs = FakeJobs().apply { fail = true }
+        runOnce(jobs, attempt = 0)
+        assertThat(jobs.reported).containsExactly("IntegrityWorker")
+    }
+
+    @Test fun `a flaky network is reported only when the retries run out, a stuck step at once`() = runTest {
+        val jobs = FakeJobs().apply { fail = true; failure = java.io.IOException("offline") }
+        runOnce(jobs, attempt = 0)
+        assertThat(jobs.reported).isEmpty()
+        runOnce(jobs, attempt = JobWorker.MAX_ATTEMPTS)
+        assertThat(jobs.reported).hasSize(1)
+        jobs.failure = com.mecres.security.risk.OperationHung("read-apps")
+        runOnce(jobs, attempt = 0)
+        assertThat(jobs.reported).hasSize(2)
     }
 }

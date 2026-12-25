@@ -47,6 +47,8 @@ import com.mecres.security.risk.ScanCoordinator
 import com.mecres.security.risk.SecurityConfigProvider
 import com.mecres.security.risk.SecurityJobs
 import com.mecres.security.risk.SummaryScheduler
+import com.mecres.security.risk.reportSafely
+import com.mecres.security.risk.watching
 import com.mecres.security.scanner.AndroidAppSource
 import com.mecres.security.shield.ScamChecker
 import com.mecres.security.shield.WarningSignRules
@@ -72,7 +74,8 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object AppModule {
     /** Failures in app-wide work are handled, never a crash (offline review, see AppScope). */
-    @Provides @Singleton fun appScope(): CoroutineScope = AppScope.create(Dispatchers.Default)
+    @Provides @Singleton fun appScope(failures: FailureReporter): CoroutineScope =
+        AppScope.create(Dispatchers.Default) { failures.reportSafely("app-scope", it) }
 
     /** Caught failures go here. No-op until crash reporting is wired in. */
     @Provides @Singleton fun failureReporter(): FailureReporter = FailureReporter.None
@@ -80,7 +83,7 @@ object AppModule {
     /** One guard for every Android read, so stuck calls are counted in one place. Logs the step name only, never an app name. */
     @Provides @Singleton fun operationGuard(): OperationGuard = OperationGuard(onHang = { Log.w("MecresGuard", "stuck: $it") })
 
-    @Provides @Singleton fun appSource(@ApplicationContext context: Context) = AndroidAppSource(context)
+    @Provides @Singleton fun appSource(@ApplicationContext context: Context, failures: FailureReporter) = AndroidAppSource(context, failures)
 
     @Provides @Singleton fun accessWatch(apps: AndroidAppSource, snapshots: RoomSnapshotStore, guard: OperationGuard) = AccessWatch(apps, snapshots, guard)
 
@@ -158,15 +161,17 @@ object AppModule {
         clock = { ZonedDateTime.now() },
     )
 
+    // One parameter per port of the scan pipeline.
+    @Suppress("LongParameterList")
     @Provides @Singleton
     fun coordinator(
         @ApplicationContext context: Context, device: AndroidDeviceSource, findings: RoomFindingStore, snapshots: RoomSnapshotStore,
         sims: RoomSimStore, playProtect: PlayProtectRepository, config: SecurityConfigProvider, pipeline: AlertPipeline,
-        outbox: SettingsAlertOutbox, apps: AndroidAppSource, guard: OperationGuard,
+        outbox: SettingsAlertOutbox, apps: AndroidAppSource, guard: OperationGuard, failures: FailureReporter,
     ) = ScanCoordinator(
         apps = apps,
         device = device,
-        sims = AndroidSimSource(context),
+        sims = AndroidSimSource(context, failures),
         findings = findings,
         snapshots = snapshots,
         simStore = sims,
@@ -179,6 +184,7 @@ object AppModule {
         clock = { ZonedDateTime.now() },
         outbox = outbox,
         guard = guard,
+        failures = failures,
     )
 
     @Provides @Singleton
@@ -201,7 +207,9 @@ object AppModule {
     )
 
     @Provides @Singleton
-    fun backgroundJobs(jobs: SecurityJobs, playProtect: PlayProtectRepository, pipeline: AlertPipeline): BackgroundJobs = object : BackgroundJobs {
+    fun backgroundJobs(
+        jobs: SecurityJobs, playProtect: PlayProtectRepository, pipeline: AlertPipeline, failures: FailureReporter,
+    ): BackgroundJobs = object : BackgroundJobs {
         override suspend fun changeWatch() = jobs.changeWatch()
         override suspend fun fullScan() { jobs.fullScan() }
         override suspend fun deviceCheck() { jobs.deviceCheck() }
@@ -209,27 +217,29 @@ object AppModule {
         override suspend fun integrityCheck() { playProtect.refreshIfDue() }
         override suspend fun refreshConfig() = Unit // see config(): no remote config route yet
         override suspend fun releaseQuietSummary() = pipeline.releaseHeld()
+        override fun reportFailure(job: String, error: Throwable) = failures.reportSafely(job, error)
     }
 
     /**
      * "Check now" runs in the app's scope: leaving the screen mid-scan doesn't cancel it halfway,
      * and a failure comes back to the screen as an exception instead of crashing the app.
      */
-    @Provides @Singleton fun checkNow(jobs: SecurityJobs, scope: CoroutineScope): CheckNow {
+    @Provides @Singleton fun checkNow(jobs: SecurityJobs, scope: CoroutineScope, failures: FailureReporter): CheckNow {
         // Repeated taps join the scan already running.
-        val scan = SingleFlight(scope) { jobs.fullScan() }
+        val scan = SingleFlight(scope) { failures.watching("check-now") { jobs.fullScan() } }
         return CheckNow { scan.run() }
     }
 
     /** Section 13 "on app open": change watch or stale full scan, device check, Play Protect if due. */
     @Provides @Singleton
-    fun appOpen(jobs: SecurityJobs, scheduler: WorkScheduler, settings: SettingsRepository) = AppOpenRoutine(
+    fun appOpen(jobs: SecurityJobs, scheduler: WorkScheduler, settings: SettingsRepository, failures: FailureReporter) = AppOpenRoutine(
         onboardingDone = { settings.current().onboardingDone },
         scanIfStale = { jobs.onAppOpen() },
         changeWatch = { jobs.changeWatch() },
         deviceCheck = { jobs.deviceCheck() },
         requestIntegrityCheck = { scheduler.integrityOnAppOpen() },
         now = { Instant.now() },
+        failures = failures,
     )
 }
 
