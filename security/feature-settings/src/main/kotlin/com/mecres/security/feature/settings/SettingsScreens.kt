@@ -176,7 +176,6 @@ fun SettingsScreen(
             SwitchRow(stringResource(R.string.set_new_app), stringResource(R.string.set_new_app_sub), s.newAppWarnings, { on -> vm.update { it.copy(newAppWarnings = on) } })
             SwitchRow(stringResource(R.string.set_sim), stringResource(R.string.set_sim_sub), s.simAlerts, { on -> vm.update { it.copy(simAlerts = on) } })
             SwitchRow(stringResource(R.string.set_wifi), stringResource(R.string.set_wifi_sub), s.wifiWarnings, { on -> vm.update { it.copy(wifiWarnings = on) } })
-            NavRow(stringResource(R.string.set_daily), stringResource(R.string.set_daily_sub, TimeText.format(s.dailyCheckMinute, h24, locale)), { picking = "daily" })
             NavRow(stringResource(R.string.set_permissions), null, onPermissions)
         }
         SectionLabel(stringResource(R.string.set_quiet))
@@ -206,7 +205,6 @@ fun SettingsScreen(
         }
     }
     when (picking) {
-        "daily" -> TimeDialog(stringResource(R.string.set_daily_title), s.dailyCheckMinute, h24, { picking = null }) { m -> vm.update { it.copy(dailyCheckMinute = m) }; null }
         "start" -> TimeDialog(stringResource(R.string.set_quiet_start_title), s.quietStart, h24, { picking = null }) { m -> vm.setQuiet(m, s.quietEnd) }
         "end" -> TimeDialog(stringResource(R.string.set_quiet_end_title), s.quietEnd, h24, { picking = null }) { m -> vm.setQuiet(s.quietStart, m) }
     }

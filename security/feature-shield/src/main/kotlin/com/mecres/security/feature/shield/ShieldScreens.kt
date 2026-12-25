@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,13 +50,17 @@ import com.mecres.security.model.PlayProtect
 import com.mecres.security.resources.R
 import com.mecres.security.risk.PlayProtectVerdicts
 import com.mecres.security.risk.SecurityConfigProvider
+import com.mecres.security.shield.CallScreeningPolicy
 import com.mecres.security.shield.ScamChecker
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -64,11 +69,16 @@ import javax.inject.Inject
 class ScamShieldViewModel @Inject constructor(
     private val checker: ScamChecker,
     private val settings: SettingsRepository,
+    private val config: SecurityConfigProvider,
 ) : ViewModel() {
     val result = MutableStateFlow<ScamUi?>(null)
-    val warnCalls: StateFlow<Boolean> = settings.settings.let { f ->
-        kotlinx.coroutines.flow.flow { f.collect { emit(it.warnScamCalls) } }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+    val warnCalls: StateFlow<Boolean> = settings.settings.map { it.warnScamCalls }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    /** The call warning is offered only once there are numbers to check calls against. */
+    val hasNumberData: StateFlow<Boolean> = settings.settings.map { s ->
+        CallScreeningPolicy(s.countries.toSet(), s.callBlocklist.toSet(), config.current().scamNumberPatterns, s.silenceScamCalls).hasNumberData
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private var running: Job? = null
 
@@ -92,6 +102,7 @@ fun ScamShieldScreen(vm: ScamShieldViewModel, ui: ScamUi?, warnCalls: Boolean, s
     val context = LocalContext.current
     val c = MecresTheme.colors
     var text by rememberSaveable(sharedText) { mutableStateOf(sharedText.orEmpty()) }
+    val hasNumbers by vm.hasNumberData.collectAsState()
     var roleHeld by rememberSaveable { mutableStateOf(hasScreeningRole(context)) }
     val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         roleHeld = hasScreeningRole(context)
@@ -105,15 +116,17 @@ fun ScamShieldScreen(vm: ScamShieldViewModel, ui: ScamUi?, warnCalls: Boolean, s
         }
     }
     PinnedActionColumn(MecresTheme.sizes.pad, 12.dp, actions) {
-        com.mecres.core.ui.SectionLabel(stringResource(R.string.scam_calls))
-        MecresCard {
-            SwitchRow(stringResource(R.string.scam_calls_warn), stringResource(R.string.scam_calls_note), warnCalls && roleHeld, onChange = { on ->
-                if (on && !roleHeld) {
-                    val rm = context.getSystemService(RoleManager::class.java)
-                    if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
-                } else vm.setWarnCalls(on)
-            })
-            if (warnCalls && !roleHeld) Text(stringResource(R.string.scam_calls_role_needed), color = c.sub, style = MaterialTheme.typography.bodySmall)
+        if (hasNumbers) {
+            com.mecres.core.ui.SectionLabel(stringResource(R.string.scam_calls))
+            MecresCard {
+                SwitchRow(stringResource(R.string.scam_calls_warn), stringResource(R.string.scam_calls_note), warnCalls && roleHeld, onChange = { on ->
+                    if (on && !roleHeld) {
+                        val rm = context.getSystemService(RoleManager::class.java)
+                        if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
+                    } else vm.setWarnCalls(on)
+                })
+                if (warnCalls && !roleHeld) Text(stringResource(R.string.scam_calls_role_needed), color = c.sub, style = MaterialTheme.typography.bodySmall)
+            }
         }
         com.mecres.core.ui.SectionLabel(stringResource(R.string.scam_check_title))
         MecresCard {
