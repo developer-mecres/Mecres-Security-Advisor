@@ -23,11 +23,17 @@ class ScanCoordinatorTest {
         var apps = mutableListOf<AppSnapshot>()
         var device = DeviceState(false, false, true, LocalDate.of(2026, 12, 1), WifiSecurity.SECURED)
         var sims: List<SimInfo> = listOf(SimInfo(1, 2018, "in", 0, "405857"))
-        val findings = InMemoryFindingStore()
+        var playProtect = PlayProtect.ON
+        val findings = CountingFindings()
         val snapshots = InMemorySnapshotStore()
         val sim = InMemorySimStore()
         val alerted = mutableListOf<Finding>()
         val fixed = mutableListOf<Finding>()
+    }
+
+    private class CountingFindings(private val real: InMemoryFindingStore = InMemoryFindingStore()) : FindingStore by real {
+        var saves = 0
+        override suspend fun saveAll(findings: List<Finding>): List<Finding> { saves++; return real.saveAll(findings) }
     }
 
     private fun coordinator(f: Fakes, now: java.time.Instant = T0) = ScanCoordinator(
@@ -40,7 +46,7 @@ class ScanCoordinatorTest {
         findings = f.findings,
         snapshots = f.snapshots,
         simStore = f.sim,
-        playProtect = object : PlayProtectSource { override suspend fun current() = PlayProtect.ON },
+        playProtect = object : PlayProtectSource { override suspend fun current() = f.playProtect },
         config = { SecurityConfig.Defaults },
         defaultSms = { null },
         engine = RiskEngine("com.mecres.securityadvisor"),
@@ -69,6 +75,35 @@ class ScanCoordinatorTest {
         coordinator(f).partialScan(listOf("com.quickloan.pro"))
         assertThat(f.alerted.single().severity).isEqualTo(Severity.P1)
         assertThat(f.alerted.single().subject).isEqualTo("com.quickloan.pro")
+    }
+
+    @Test fun `accessibility switched on later for a sideloaded app alerts once as P1`() = runTest {
+        val f = Fakes()
+        f.apps += app("com.quickloan.pro", installer = null)
+        coordinator(f).fullScan()
+        f.apps[0] = f.apps[0].copy(flags = com.mecres.security.model.PermFlags.of(com.mecres.security.model.PermFlag.A11Y))
+        coordinator(f).partialScan(listOf("com.quickloan.pro"))
+        coordinator(f).partialScan(listOf("com.quickloan.pro"))
+        assertThat(f.alerted.map { it.type to it.severity }).containsExactly(FindingType.ACCESSIBILITY to Severity.P1)
+    }
+
+    @Test fun `a second identical scan writes no findings`() = runTest {
+        val f = Fakes()
+        f.apps += app("com.quickloan.pro", installer = null)
+        coordinator(f).fullScan()
+        val before = f.findings.saves
+        coordinator(f).fullScan()
+        coordinator(f).deviceCheck()
+        assertThat(f.findings.saves).isEqualTo(before)
+    }
+
+    @Test fun `a device check still sees an installed antivirus app`() = runTest {
+        val f = Fakes()
+        f.playProtect = PlayProtect.OFF
+        f.apps += app("com.bitdefender.security")
+        coordinator(f).fullScan()
+        coordinator(f).deviceCheck()
+        assertThat(f.findings.all().filter { it.type == FindingType.NO_ANTIVIRUS }).isEmpty()
     }
 
     @Test fun `removing the app fixes its finding`() = runTest {

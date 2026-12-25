@@ -20,6 +20,8 @@ data class ReconcileResult(
     val findings: List<Finding>,
     val newlyOpened: List<Finding>,
     val newlyFixed: List<Finding>,
+    /** What has to be written: everything new or different. Being seen again is saved once a day. */
+    val changed: List<Finding>,
 )
 
 /**
@@ -57,9 +59,17 @@ class FindingReconciler(private val eventLifetime: Duration = Duration.ofDays(7)
         for ((key, f) in byKey.toMap()) {
             if (f.state != FindingState.OPEN || key in seen || !inScope(f, scope)) continue
             val stillLive = f.type.isEvent && Duration.between(f.firstSeen, now) <= eventLifetime
-            if (!stillLive) byKey[key] = f.copy(state = FindingState.FIXED).also { fixed += it }
+            if (!stillLive) byKey[key] = f.copy(state = FindingState.FIXED, lastSeen = now).also { fixed += it }
         }
-        return ReconcileResult(byKey.values.toList(), opened, fixed)
+        val before = existing.associateBy { it.type to it.subject }
+        val changed = byKey.filter { (key, f) -> needsSaving(before[key], f) }.values.toList()
+        return ReconcileResult(byKey.values.toList(), opened, fixed, changed)
+    }
+
+    private fun needsSaving(old: Finding?, new: Finding): Boolean = when {
+        old == null || old.copy(lastSeen = new.lastSeen) != new -> true
+        // abs: a clock that was moved back still gets a fresh time.
+        else -> Duration.between(old.lastSeen, new.lastSeen).abs() >= SEEN_AGAIN_EVERY
     }
 
     private fun merged(old: Severity, c: Candidate): Severity =
@@ -70,4 +80,6 @@ class FindingReconciler(private val eventLifetime: Duration = Duration.ofDays(7)
         is ReconcileScope.Packages -> f.type.isAppFinding && f.subject in scope.packages
         ReconcileScope.Device -> !f.type.isAppFinding
     }
+
+    private companion object { val SEEN_AGAIN_EVERY: Duration = Duration.ofDays(1) }
 }

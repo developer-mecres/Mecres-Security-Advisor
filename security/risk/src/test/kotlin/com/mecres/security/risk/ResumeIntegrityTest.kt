@@ -34,6 +34,7 @@ class ResumeIntegrityTest {
         val alerted = mutableListOf<Finding>()
         val outbox = InMemoryAlertOutbox()
         var alertFailure: Throwable? = null
+        val reported = mutableListOf<String>()
     }
 
     private class FlakyFindings : FindingStore {
@@ -82,6 +83,7 @@ class ResumeIntegrityTest {
         },
         clock = { T0.atZone(zone) },
         outbox = w.outbox,
+        failures = { step, _ -> w.reported += step },
     )
 
     private suspend fun killed(block: suspend () -> Unit) { assertThat(runCatching { block() }.exceptionOrNull()).isInstanceOf(Killed::class.java) }
@@ -108,6 +110,7 @@ class ResumeIntegrityTest {
         coordinator(w).deviceCheck()
         assertThat(w.alerted.map { it.subject }).containsExactly("com.quickloan.pro")
         assertThat(w.outbox.all()).isEmpty()
+        assertThat(w.reported).containsExactly("alert")
     }
 
     @Test fun `a SIM change survives the app being killed before the finding is saved`() = runTest {

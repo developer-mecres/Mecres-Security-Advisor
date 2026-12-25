@@ -28,7 +28,7 @@ object Schedules {
         .filter { it.type == FindingType.SIDELOADED && it.state == FindingState.OPEN && it.severity != Severity.P3 }
         .map { it.subject }
 
-    /** Play Protect check on app open, at most once a day (section 7). */
+    /** Play Protect check on app open, at most once a day (section 7). A last check in the future is a wrong clock: check. */
     fun integrityCheckDue(last: Instant?, now: Instant): Boolean =
-        last == null || Duration.between(last, now) >= Duration.ofHours(24)
+        last == null || last.isAfter(now) || Duration.between(last, now) >= Duration.ofHours(24)
 }

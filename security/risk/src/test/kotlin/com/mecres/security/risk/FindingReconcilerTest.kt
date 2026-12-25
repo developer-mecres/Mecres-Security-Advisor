@@ -93,4 +93,24 @@ class FindingReconcilerTest {
         assertThat(out.findings.first { it.subject == "a" }.state).isEqualTo(FindingState.OPEN)
         assertThat(out.findings.first { it.type == FindingType.USB_DEBUGGING }.state).isEqualTo(FindingState.FIXED)
     }
+
+    // ---- Only what changed is written ----
+
+    @Test fun `seeing the same finding again writes nothing until a day has passed`() {
+        val existing = listOf(open(FindingType.SMS_READ, "a", Severity.P2))
+        val c = listOf(Candidate(FindingType.SMS_READ, "a", Severity.P2))
+        assertThat(r.reconcile(existing, c, later).changed).isEmpty()
+        assertThat(r.reconcile(existing, c, T0.plus(Duration.ofHours(25))).changed).hasSize(1)
+        assertThat(r.reconcile(existing, c, T0.minus(Duration.ofDays(400))).changed).hasSize(1)
+    }
+
+    @Test fun `new, fixed and re-ranked findings are written, untouched ones are not`() {
+        val gone = open(FindingType.SMS_READ, "gone", Severity.P2)
+        val worse = open(FindingType.OLD_SECURITY_PATCH, DeviceSubject.SECURITY_PATCH, Severity.P3)
+        val old = open(FindingType.SMS_READ, "old", Severity.P2).copy(state = FindingState.FIXED)
+        val c = listOf(Candidate(FindingType.SMS_READ, "new", Severity.P1), Candidate(worse.type, worse.subject, Severity.P2))
+        val out = r.reconcile(listOf(gone, worse, old), c, later)
+        assertThat(out.changed.map { it.subject }).containsExactly("gone", worse.subject, "new")
+        assertThat(out.changed.single { it.subject == "gone" }.lastSeen).isEqualTo(later)
+    }
 }
