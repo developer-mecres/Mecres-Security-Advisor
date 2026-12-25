@@ -7,6 +7,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.mecres.security.model.Finding
+import com.mecres.security.model.FindingType
 import com.mecres.security.resources.R
 import com.mecres.security.risk.AlertDecision
 import com.mecres.security.risk.AlertPresenter
@@ -72,6 +73,8 @@ class AndroidAlertPresenter(
             .setAutoCancel(true)
             .setContentIntent(openApp(f.id))
         if (silent) b.setSilent(true)
+        // The title is generic for this one, so the header says which app it is about.
+        if (f.type == FindingType.SIDELOADED) b.setSubText(texts.label(f.subject))
         post(f.id.toInt(), b)
     }
 
