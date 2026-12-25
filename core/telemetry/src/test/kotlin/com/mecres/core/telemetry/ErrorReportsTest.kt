@@ -50,7 +50,7 @@ class ErrorReportsTest {
 
     @Test fun aBrokenSinkNeverThrowsAtTheCaller() {
         val bad = object : TelemetrySink by sink {
-            override fun captureError(error: Throwable, where: String) = error("sdk broke")
+            override fun captureError(error: Throwable, where: String): Unit = error("sdk broke")
         }
         TelemetryGate(EventCatalogue(emptyList()), listOf(bad)).setConsent(Consent.Granted)
         ErrorReports.report(IllegalStateException(), "x")
