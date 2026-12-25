@@ -22,13 +22,13 @@ class TelemetryEventsTest {
 
     @After fun tidy() = ErrorReports.reset()
 
-    @Test fun aScanSendsOnlyACountBucket() = runBlocking {
+    @Test fun aScanSendsOnlyACountBucket() = runBlocking<Unit> {
         gate.setConsent(Consent.Granted)
         assertThat(gate.trackScan(5)).isTrue()
         assertThat(events).containsExactly("scan_completed" to mapOf("finding_count_bucket" to "4-10"))
     }
 
-    @Test fun nothingIsSentWithoutConsent() = runBlocking {
+    @Test fun nothingIsSentWithoutConsent() = runBlocking<Unit> {
         assertThat(gate.awaitSendable(tries = 2, gapMillis = 1)).isFalse()
         assertThat(events).isEmpty()
     }

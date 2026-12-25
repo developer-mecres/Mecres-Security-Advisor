@@ -209,7 +209,7 @@ object AppModule {
 
     @Provides @Singleton
     fun backgroundJobs(
-        jobs: SecurityJobs, playProtect: PlayProtectRepository, pipeline: AlertPipeline, failures: FailureReporter,
+        jobs: SecurityJobs, playProtect: PlayProtectRepository, pipeline: AlertPipeline,
     ): BackgroundJobs = object : BackgroundJobs {
         override suspend fun changeWatch() = jobs.changeWatch()
         override suspend fun fullScan() { jobs.fullScan() }

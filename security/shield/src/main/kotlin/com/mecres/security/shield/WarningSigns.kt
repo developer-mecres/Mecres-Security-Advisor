@@ -23,7 +23,7 @@ class WarningSignRules {
     fun detect(text: String): Set<WarningSign> = detectWeighted(text).keys
 
     /** Each sign found with its weight; a message scoring 2 or more looks like a scam. */
-    fun detectWeighted(text: String): Map<WarningSign, Float> {
+    @Suppress("CyclomaticComplexMethod") fun detectWeighted(text: String): Map<WarningSign, Float> {
         val t = text.lowercase()
         val out = LinkedHashMap<WarningSign, Float>()
         fun put(sign: WarningSign, w: Float) { out[sign] = maxOf(out[sign] ?: 0f, w) }
