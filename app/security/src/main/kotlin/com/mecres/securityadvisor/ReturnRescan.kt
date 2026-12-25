@@ -33,6 +33,9 @@ class ReturnRescan(
     @Synchronized
     fun left(what: Rescan) { pending = what }
 
+    /** [left], only when the system screen really opened. */
+    fun leftIf(opened: Boolean, what: Rescan) { if (opened) left(what) }
+
     @Synchronized
     private fun take(): Rescan? = pending.also { pending = null }
 

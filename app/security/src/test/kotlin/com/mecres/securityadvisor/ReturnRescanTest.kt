@@ -13,7 +13,7 @@ class ReturnRescanTest {
     private fun rescan(fails: Boolean = false) =
         ReturnRescan(CoroutineScope(Dispatchers.Unconfined), { check(!fails); scans += it }, { reported += it })
 
-    @Test fun `rescans once on return`() = runBlocking {
+    @Test fun `rescans once on return`() = runBlocking<Unit> {
         val r = rescan()
         r.left(Rescan.App("a"))
         r.returned()?.join()
@@ -25,7 +25,7 @@ class ReturnRescanTest {
         assertThat(rescan().returned()).isNull()
     }
 
-    @Test fun `a failed scan is reported, not thrown`() = runBlocking {
+    @Test fun `a failed scan is reported, not thrown`() = runBlocking<Unit> {
         val r = rescan(fails = true)
         r.left(Rescan.Device)
         r.returned()?.join()

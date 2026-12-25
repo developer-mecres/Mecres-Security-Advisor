@@ -14,23 +14,23 @@ class TrustActionsTest {
         report = { op, _ -> reported += op },
     )
 
-    @Test fun `trust saves then rescans`() = runBlocking {
+    @Test fun `trust saves then rescans`() = runBlocking<Unit> {
         assertThat(actions().set("a", true)).isEqualTo(TrustResult.DONE)
         assertThat(log).containsExactly("save a true", "scan").inOrder()
     }
 
-    @Test fun `taking trust back saves again after a scan that was running`() = runBlocking {
+    @Test fun `taking trust back saves again after a scan that was running`() = runBlocking<Unit> {
         actions().set("a", false)
         assertThat(log).containsExactly("save a false", "scan", "save a false", "scan").inOrder()
     }
 
-    @Test fun `a failed save does not crash, is reported and does not scan`() = runBlocking {
+    @Test fun `a failed save does not crash, is reported and does not scan`() = runBlocking<Unit> {
         assertThat(actions(saveFails = true).set("a", true)).isEqualTo(TrustResult.NOT_SAVED)
         assertThat(log).isEmpty()
         assertThat(reported).containsExactly("save-trust")
     }
 
-    @Test fun `a failed scan does not crash and is reported`() = runBlocking {
+    @Test fun `a failed scan does not crash and is reported`() = runBlocking<Unit> {
         assertThat(actions(scanFails = true).set("a", true)).isEqualTo(TrustResult.NOT_CHECKED)
         assertThat(reported).containsExactly("trust-rescan")
     }

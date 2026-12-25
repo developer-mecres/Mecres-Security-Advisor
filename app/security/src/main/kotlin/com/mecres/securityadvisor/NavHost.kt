@@ -117,7 +117,7 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
                                         f.type.isAppFinding -> nav.navigate(Routes.appDetail(f.subject))
                                         // No system screen for this one (SIM change): our own help screen.
                                         action == FixAction.SAFETY_HELP -> nav.navigate(Routes.HELP)
-                                        else -> if (FixIntents.launch(ctx, FixIntents.forAction(ctx, action, null))) returns.rescan.left(Rescan.Device)
+                                        else -> returns.rescan.leftIf(FixIntents.launch(ctx, FixIntents.forAction(ctx, action, null)), Rescan.Device)
                                     }
                                 }
                                 FixItem.FindMyDevice -> identity.toggle(ChecklistProgress.commonKey("fmd"), true)
