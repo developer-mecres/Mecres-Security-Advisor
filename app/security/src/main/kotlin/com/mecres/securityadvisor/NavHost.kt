@@ -77,6 +77,12 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
     val ctx = LocalContext.current
     val res = androidx.compose.ui.platform.LocalResources.current
     val sim = simCountry()
+    // Coming back from a system fix screen rescans, so what was fixed clears.
+    val returns: ReturnRescanViewModel = activityViewModel()
+    LifecycleResumeEffect(returns) {
+        returns.rescan.returned()
+        onPauseOrDispose {}
+    }
     NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.fillMaxSize()) {
         composable(Routes.HOME) {
             val vm: HomeViewModel = activityViewModel()
@@ -111,7 +117,7 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
                                         f.type.isAppFinding -> nav.navigate(Routes.appDetail(f.subject))
                                         // No system screen for this one (SIM change): our own help screen.
                                         action == FixAction.SAFETY_HELP -> nav.navigate(Routes.HELP)
-                                        else -> FixIntents.launch(ctx, FixIntents.forAction(ctx, action, null))
+                                        else -> if (FixIntents.launch(ctx, FixIntents.forAction(ctx, action, null))) returns.rescan.left(Rescan.Device)
                                     }
                                 }
                                 FixItem.FindMyDevice -> identity.toggle(ChecklistProgress.commonKey("fmd"), true)
@@ -155,6 +161,7 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
                 e.arguments?.getString("pkg").orEmpty(), data, vm.trustedStores(),
                 onTrust = { vm.trust(it) },
                 onUntrust = { vm.untrust(it) },
+                onLeftForFix = { returns.rescan.left(Rescan.App(it)) },
                 onGone = { nav.popBackStack() },
             )
         }
@@ -163,7 +170,12 @@ fun SecurityNavHost(nav: NavHostController, settings: AppSettings, twoPanes: Boo
             val data by vm.data.collectAsStateWithLifecycle()
             SensorsScreen(data) { nav.navigate(Routes.appDetail(it)) }
         }
-        composable(Routes.DEVICES) { DeviceChecksScreen(hiltViewModel()) }
+        composable(Routes.DEVICES) {
+            DeviceChecksScreen(hiltViewModel()) { action ->
+                // "Install unknown apps" can change any app; the rest are device settings.
+                returns.rescan.left(if (action == FixAction.UNKNOWN_SOURCES_FOR_APP) Rescan.Everything else Rescan.Device)
+            }
+        }
         composable(Routes.IDENTITY) {
             val vm: IdentityViewModel = hiltViewModel()
             val data by vm.data.collectAsStateWithLifecycle()

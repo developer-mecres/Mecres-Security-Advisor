@@ -25,8 +25,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import javax.inject.Inject
 
 @HiltViewModel
@@ -65,7 +63,7 @@ class HomeViewModel @Inject constructor(
             total = progress.total,
             findMyDeviceDone = ChecklistProgress.commonKey("fmd") in done,
             passwordManagerFound = passwordManagers.detect(apps.map { it.packageName }.toSet()).isNotEmpty() || ChecklistProgress.commonKey("pm") in done,
-            lastCheck = s.lastCheckMillis?.let { format(it) } ?: "",
+            lastCheck = s.lastCheckMillis?.let { LastCheckText.format(it, Instant.now(), ZoneId.systemDefault()) } ?: "",
             trusted = apps.filter { it.userTrusted }.map { it.packageName }.toSet(),
             snoozed = FixSnooze.active(until, System.currentTimeMillis()),
         )
@@ -121,6 +119,4 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun format(millis: Long): String =
-        Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 }
